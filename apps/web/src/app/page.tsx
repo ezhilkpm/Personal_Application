@@ -25,6 +25,106 @@ function splitEmojiAndTitle(label: string): { icon: string; title: string } {
   return { icon: '✨', title: trimmed };
 }
 
+function filterSubcategoriesForGender(
+  subs: string[],
+  activeGender: 'ALL' | 'MALE' | 'FEMALE' | 'OTHER'
+): string[] {
+  if (activeGender === 'ALL' || activeGender === 'OTHER') return subs;
+  return subs.filter((sub) => {
+    const low = sub.toLowerCase();
+    if (activeGender === 'MALE') {
+      return !/saree|kurti|anarkali|heel|women|girl|makeup|lipstick/.test(low);
+    }
+    if (activeGender === 'FEMALE') {
+      return !/men's|ramraj veshti|beard/.test(low);
+    }
+    return true;
+  });
+}
+
+function getGenderAdaptiveCategoryMeta(
+  cat: VaultCategory,
+  activeGender: 'ALL' | 'MALE' | 'FEMALE' | 'OTHER'
+): { emoji: string; name: string; description: string } {
+  if (activeGender === 'MALE') {
+    if (cat.slug === 'apparel-style') {
+      return {
+        emoji: '👔',
+        name: "Men's Apparel & Style",
+        description: 'Shirts, Jeans, Trousers, Ramraj Veshti, Hoodies & Activewear'
+      };
+    }
+    if (cat.slug === 'footwear-sneakers') {
+      return {
+        emoji: '👞',
+        name: "Men's Footwear & Sneakers",
+        description: 'Formal Oxfords, Sneakers, Running Shoes, Sandals & School Shoes'
+      };
+    }
+    if (cat.slug === 'intimates-loungewear') {
+      return {
+        emoji: '🩲',
+        name: "Men's Innerwear & Loungewear",
+        description: 'Jockey Briefs, Trunks, Boxers, Vests, Thermals & Sleepwear'
+      };
+    }
+    if (cat.slug === 'beauty-grooming') {
+      return {
+        emoji: '🧔',
+        name: "Men's Grooming & Care",
+        description: 'Beard & Trimmer Care, Skincare, Haircare & Fragrances'
+      };
+    }
+    if (cat.slug === 'accessories-essentials') {
+      return {
+        emoji: '⌚',
+        name: "Men's Accessories & Essentials",
+        description: 'Watches, Leather Belts, Wallets, Sunglasses & Backpacks'
+      };
+    }
+  }
+
+  if (activeGender === 'FEMALE') {
+    if (cat.slug === 'apparel-style') {
+      return {
+        emoji: '👗',
+        name: "Women's Apparel & Style",
+        description: 'Sarees, Kurtis, Anarkali, Jeans, Hoodies & Activewear'
+      };
+    }
+    if (cat.slug === 'footwear-sneakers') {
+      return {
+        emoji: '👠',
+        name: "Women's Footwear & Heels",
+        description: 'Heels, Wedges, Ballerinas, Juttis, Sneakers & Sandals'
+      };
+    }
+    if (cat.slug === 'intimates-loungewear') {
+      return {
+        emoji: '👙',
+        name: "Women's Intimates & Loungewear",
+        description: 'Jockey Bras, Camisoles, Slips, Cotton Pyjamas & Nightwear'
+      };
+    }
+    if (cat.slug === 'beauty-grooming') {
+      return {
+        emoji: '💄',
+        name: 'Beauty, Makeup & Skincare',
+        description: 'Zudio & Trends Skincare, Makeup, Haircare & Fragrances'
+      };
+    }
+    if (cat.slug === 'accessories-essentials') {
+      return {
+        emoji: '👜',
+        name: "Women's Bags & Jewelry",
+        description: 'Handbags, Clutches, Jewelry, Sunglasses & Watches'
+      };
+    }
+  }
+
+  return { emoji: cat.emoji, name: cat.name, description: cat.description };
+}
+
 export default function FamilyVaultModernPortal() {
   const [session, setSession] = useState<AuthSession | null>(null);
   const [authMode, setAuthMode] = useState<'LOGIN' | 'REGISTER'>('LOGIN');
@@ -702,77 +802,85 @@ export default function FamilyVaultModernPortal() {
                   if (activeGender === 'ALL') return true;
                   return cat.genderScope === 'ALL' || cat.genderScope === activeGender;
                 })
-                .map((cat) => (
-                <div
-                  key={cat.id}
-                  onClick={() => {
-                    setActiveCategoryId(cat.id);
-                    setActiveSubcategory(null);
-                  }}
-                  className="card"
-                  style={{
-                    padding: 20,
-                    cursor: 'pointer',
-                    display: 'flex',
-                    flexDirection: 'column',
-                    alignItems: 'center',
-                    textAlign: 'center',
-                    gap: 10,
-                    position: 'relative',
-                    transition: 'transform 0.15s ease'
-                  }}
-                >
-                  <div
-                    style={{
-                      width: 68,
-                      height: 68,
-                      borderRadius: 20,
-                      background: '#eff6ff',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      fontSize: 34
-                    }}
-                  >
-                    {cat.emoji}
-                  </div>
-                  <div style={{ fontWeight: 800, fontSize: 15, color: '#0f172a' }}>
-                    {cat.name}
-                  </div>
-                  <div style={{ fontSize: 12, color: '#64748b', lineHeight: 1.4 }}>
-                    {cat.description}
-                  </div>
-                  <div
-                    style={{
-                      fontSize: 11,
-                      fontWeight: 700,
-                      color: '#1d4ed8',
-                      background: '#eff6ff',
-                      padding: '3px 10px',
-                      borderRadius: 999
-                    }}
-                  >
-                    {cat.subcategories.length} Sub-categories →
-                  </div>
+                .map((cat) => {
+                  const activeGender =
+                    session.user.role === 'OWNER'
+                      ? adminGenderView
+                      : session.user.gender || 'ALL';
+                  const meta = getGenderAdaptiveCategoryMeta(cat, activeGender);
+                  const visibleSubs = filterSubcategoriesForGender(cat.subcategories, activeGender);
+                  return (
+                    <div
+                      key={cat.id}
+                      onClick={() => {
+                        setActiveCategoryId(cat.id);
+                        setActiveSubcategory(null);
+                      }}
+                      className="card"
+                      style={{
+                        padding: 20,
+                        cursor: 'pointer',
+                        display: 'flex',
+                        flexDirection: 'column',
+                        alignItems: 'center',
+                        textAlign: 'center',
+                        gap: 10,
+                        position: 'relative',
+                        transition: 'transform 0.15s ease'
+                      }}
+                    >
+                      <div
+                        style={{
+                          width: 68,
+                          height: 68,
+                          borderRadius: 20,
+                          background: '#eff6ff',
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          fontSize: 34
+                        }}
+                      >
+                        {meta.emoji}
+                      </div>
+                      <div style={{ fontWeight: 800, fontSize: 15, color: '#0f172a' }}>
+                        {meta.name}
+                      </div>
+                      <div style={{ fontSize: 12, color: '#64748b', lineHeight: 1.4 }}>
+                        {meta.description}
+                      </div>
+                      <div
+                        style={{
+                          fontSize: 11,
+                          fontWeight: 700,
+                          color: '#1d4ed8',
+                          background: '#eff6ff',
+                          padding: '3px 10px',
+                          borderRadius: 999
+                        }}
+                      >
+                        {visibleSubs.length} Sub-categories →
+                      </div>
 
-                  <div style={{ display: 'flex', gap: 6, marginTop: 4 }}>
-                    <button
-                      className="btn btn-secondary"
-                      style={{ padding: '4px 9px', fontSize: 11 }}
-                      onClick={(e) => openEditCategory(cat, e)}
-                    >
-                      Edit
-                    </button>
-                    <button
-                      className="btn btn-danger"
-                      style={{ padding: '4px 9px', fontSize: 11 }}
-                      onClick={(e) => void handleDeleteCategory(cat, e)}
-                    >
-                      Delete
-                    </button>
-                  </div>
-                </div>
-              ))}
+                      <div style={{ display: 'flex', gap: 6, marginTop: 4 }}>
+                        <button
+                          className="btn btn-secondary"
+                          style={{ padding: '4px 9px', fontSize: 11 }}
+                          onClick={(e) => openEditCategory(cat, e)}
+                        >
+                          Edit
+                        </button>
+                        <button
+                          className="btn btn-danger"
+                          style={{ padding: '4px 9px', fontSize: 11 }}
+                          onClick={(e) => void handleDeleteCategory(cat, e)}
+                        >
+                          Delete
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })}
             </div>
           </div>
         )}
@@ -807,12 +915,23 @@ export default function FamilyVaultModernPortal() {
                   ← Back
                 </button>
                 <div>
-                  <h2 style={{ margin: 0, fontSize: 21, fontWeight: 800 }}>
-                    {activeCategory.emoji} {activeCategory.name}
-                  </h2>
-                  <p style={{ margin: '2px 0 0', fontSize: 12, color: '#64748b' }}>
-                    {activeCategory.description}
-                  </p>
+                  {(() => {
+                    const activeGender =
+                      session.user.role === 'OWNER'
+                        ? adminGenderView
+                        : session.user.gender || 'ALL';
+                    const meta = getGenderAdaptiveCategoryMeta(activeCategory, activeGender);
+                    return (
+                      <>
+                        <h2 style={{ margin: 0, fontSize: 21, fontWeight: 800 }}>
+                          {meta.emoji} {meta.name}
+                        </h2>
+                        <p style={{ margin: '2px 0 0', fontSize: 12, color: '#64748b' }}>
+                          {meta.description}
+                        </p>
+                      </>
+                    );
+                  })()}
                 </div>
               </div>
               <button className="btn btn-primary" onClick={() => setAddingSub((v) => !v)}>
@@ -846,21 +965,12 @@ export default function FamilyVaultModernPortal() {
                 gap: 16
               }}
             >
-              {activeCategory.subcategories
-                .filter((sub) => {
-                  const isAdmin = session.user.role === 'OWNER';
-                  const activeGender = isAdmin ? adminGenderView : session.user.gender || 'ALL';
-                  if (activeGender === 'ALL') return true;
-                  const low = sub.toLowerCase();
-                  if (activeGender === 'MALE') {
-                    return !/saree|kurti|anarkali|heel|women|girl/.test(low);
-                  }
-                  if (activeGender === 'FEMALE') {
-                    return !/men's|ramraj veshti|beard/.test(low);
-                  }
-                  return true;
-                })
-                .map((sub) => {
+              {filterSubcategoriesForGender(
+                activeCategory.subcategories,
+                session.user.role === 'OWNER'
+                  ? adminGenderView
+                  : session.user.gender || 'ALL'
+              ).map((sub) => {
                 const { icon, title } = splitEmojiAndTitle(sub);
                 const count = items.filter(
                   (i) => i.categoryId === activeCategory.id && i.subcategory === sub
