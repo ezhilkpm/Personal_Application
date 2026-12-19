@@ -1,1 +1,28 @@
-﻿<svg xmlns='http://www.w3.org/2000/svg' width='600' height='750' viewBox='0 0 600 750'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0%' stop-color='#f8fafc'/><stop offset='100%' stop-color='#e2e8f0'/></linearGradient></defs><rect width='600' height='750' rx='28' fill='url(#g)'/><rect x='40' y='40' width='520' height='510' rx='24' fill='#ffffff' stroke='#e2e8f0' stroke-width='2'/><path d='M170 220 L190 220 L220 315 Q260 295 300 340 Q340 295 380 315 L410 220 L430 220 L425 365 Q360 395 300 380 Q240 395 175 365 Z' fill='#d6b49c'/><rect x='175' y='365' width='250' height='18' rx='6' fill='#a8866f'/><rect x='40' y='575' width='520' height='135' rx='20' fill='#ffffff' stroke='#e2e8f0' stroke-width='2'/><text x='300' y='628' text-anchor='middle' font-family='Arial, sans-serif' font-size='26' font-weight='bold' fill='#0f172a'>Seamless T-Shirt Bra</text><text x='300' y='668' text-anchor='middle' font-family='Arial, sans-serif' font-size='17' font-weight='600' fill='#334155'>Smooth Molded Foam Cups | Invisible Under Tees</text></svg>
+﻿<svg xmlns="http://www.w3.org/2000/svg" width="600" height="600" viewBox="0 0 600 600">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fafaf9"/><stop offset="100%" stop-color="#f5f5f4"/></linearGradient>
+    <radialGradient id="foamL" cx="45%" cy="45%" r="55%"><stop offset="0%" stop-color="#f3d8c7"/><stop offset="100%" stop-color="#c99e85"/></radialGradient>
+    <radialGradient id="foamR" cx="55%" cy="45%" r="55%"><stop offset="0%" stop-color="#f3d8c7"/><stop offset="100%" stop-color="#c99e85"/></radialGradient>
+  </defs>
+  <rect width="600" height="600" rx="24" fill="url(#bg)"/>
+  <rect x="28" y="28" width="544" height="544" rx="20" fill="#ffffff" stroke="#e7e5e4" stroke-width="2"/>
+  <!-- Slim convertible straps -->
+  <path d="M168 110 L184 110 L198 228 L180 232 Z" fill="#b0846c"/>
+  <path d="M416 110 L432 110 L420 232 L402 228 Z" fill="#b0846c"/>
+  <!-- Smooth Seamless Wings -->
+  <path d="M105 290 L160 265 L168 370 L105 362 Z" fill="#c99e85"/>
+  <path d="M495 290 L440 265 L432 370 L495 362 Z" fill="#c99e85"/>
+  <!-- Molded Foam Cups -->
+  <path d="M155 255 Q195 200 250 245 Q282 272 292 330 L292 372 Q220 392 162 365 Z" fill="url(#foamL)" stroke="#a87c64" stroke-width="2"/>
+  <path d="M445 255 Q405 200 350 245 Q318 272 308 330 L308 372 Q380 392 438 365 Z" fill="url(#foamR)" stroke="#a87c64" stroke-width="2"/>
+  <!-- Underwire curve & low center gore -->
+  <path d="M165 365 Q225 390 292 355" fill="none" stroke="#8c624c" stroke-width="3"/>
+  <path d="M435 365 Q375 390 308 355" fill="none" stroke="#8c624c" stroke-width="3"/>
+  <rect x="290" y="330" width="20" height="42" rx="4" fill="#b0846c"/>
+  <!-- Callouts -->
+  <line x1="225" y1="275" x2="115" y2="185" stroke="#475569" stroke-width="1.5"/>
+  <text x="50" y="175" font-family="Arial, sans-serif" font-size="14" font-weight="bold" fill="#0f172a">Seamless Molded Cup</text>
+  <line x1="300" y1="365" x2="300" y2="445" stroke="#475569" stroke-width="1.5"/>
+  <text x="300" y="468" text-anchor="middle" font-family="Arial, sans-serif" font-size="14" font-weight="bold" fill="#0f172a">Zero Show-Through Under Tees</text>
+  <text x="300" y="535" text-anchor="middle" font-family="Arial, sans-serif" font-size="19" font-weight="bold" fill="#78350f">Seamless T-Shirt Bra</text>
+</svg>

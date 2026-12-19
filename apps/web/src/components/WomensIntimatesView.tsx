@@ -217,7 +217,7 @@ export default function WomensIntimatesView({
                   <img
                     src={st.image}
                     alt={st.name}
-                    style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
+                    style={{ width: '100%', height: '100%', objectFit: 'contain', display: 'block' }}
                   />
                 </div>
                 <div style={{ fontWeight: 800, fontSize: 14, color: '#0f172a' }}>{st.name}</div>
@@ -256,7 +256,7 @@ export default function WomensIntimatesView({
               <img
                 src={selectedStyle.image}
                 alt={selectedStyle.name}
-                style={{ width: '100%', maxHeight: 320, objectFit: 'cover', display: 'block' }}
+                style={{ width: '100%', maxHeight: 340, objectFit: 'contain', display: 'block' }}
               />
             </div>
             <div style={{ display: 'grid', gap: 10 }}>

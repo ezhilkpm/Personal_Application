@@ -1,1 +1,35 @@
-﻿<svg xmlns='http://www.w3.org/2000/svg' width='600' height='750' viewBox='0 0 600 750'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0%' stop-color='#fdf2f8'/><stop offset='100%' stop-color='#fce7f3'/></linearGradient></defs><rect width='600' height='750' rx='28' fill='url(#g)'/><rect x='40' y='40' width='520' height='510' rx='24' fill='#ffffff' stroke='#e2e8f0' stroke-width='2'/><path d='M160 210 L185 210 L215 310 Q255 280 300 330 Q345 280 385 310 L415 210 L440 210 L435 370 Q365 405 300 385 Q235 405 165 370 Z' fill='#db2777' opacity='0.85'/><rect x='165' y='370' width='270' height='22' rx='8' fill='#9d174d'/><rect x='40' y='575' width='520' height='135' rx='20' fill='#ffffff' stroke='#e2e8f0' stroke-width='2'/><text x='300' y='628' text-anchor='middle' font-family='Arial, sans-serif' font-size='26' font-weight='bold' fill='#0f172a'>Full Coverage Everyday Bra</text><text x='300' y='668' text-anchor='middle' font-family='Arial, sans-serif' font-size='17' font-weight='600' fill='#9d174d'>Broad Side Wings &amp; Complete Bust Support</text></svg>
+﻿<svg xmlns="http://www.w3.org/2000/svg" width="600" height="600" viewBox="0 0 600 600">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fff1f2"/><stop offset="100%" stop-color="#ffe4e6"/></linearGradient>
+    <linearGradient id="cup" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#f43f5e"/><stop offset="100%" stop-color="#be123c"/></linearGradient>
+    <linearGradient id="wing" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#9f1239"/><stop offset="100%" stop-color="#e11d48"/></linearGradient>
+  </defs>
+  <rect width="600" height="600" rx="24" fill="url(#bg)"/>
+  <rect x="28" y="28" width="544" height="544" rx="20" fill="#ffffff" stroke="#fecdd3" stroke-width="2"/>
+  <!-- Straps with sliders -->
+  <path d="M172 110 L194 110 L208 220 L184 225 Z" fill="#be123c"/>
+  <path d="M406 110 L428 110 L416 225 L392 220 Z" fill="#be123c"/>
+  <rect x="175" y="145" width="24" height="10" rx="3" fill="#fda4af" stroke="#881337" stroke-width="1.5"/>
+  <rect x="401" y="145" width="24" height="10" rx="3" fill="#fda4af" stroke="#881337" stroke-width="1.5"/>
+  <!-- Broad side wings -->
+  <path d="M95 275 L155 245 L165 375 L95 365 Z" fill="url(#wing)"/>
+  <path d="M505 275 L445 245 L435 375 L505 365 Z" fill="url(#wing)"/>
+  <!-- Full Coverage Cups -->
+  <path d="M150 245 Q185 185 240 215 Q275 235 288 295 L288 372 Q215 395 155 365 Z" fill="url(#cup)" stroke="#881337" stroke-width="2"/>
+  <path d="M450 245 Q415 185 360 215 Q325 235 312 295 L312 372 Q385 395 445 365 Z" fill="url(#cup)" stroke="#881337" stroke-width="2"/>
+  <!-- Seams & Center Gore -->
+  <path d="M165 312 Q220 295 282 325" fill="none" stroke="#fda4af" stroke-width="2" stroke-dasharray="4,3"/>
+  <path d="M435 312 Q380 295 318 325" fill="none" stroke="#fda4af" stroke-width="2" stroke-dasharray="4,3"/>
+  <rect x="286" y="295" width="28" height="78" rx="4" fill="#9f1239"/>
+  <circle cx="300" cy="312" r="5" fill="#fecdd3"/>
+  <!-- Reinforced Underband -->
+  <path d="M95 365 Q300 402 505 365 L505 392 Q300 428 95 392 Z" fill="#881337"/>
+  <!-- Callouts -->
+  <line x1="205" y1="225" x2="115" y2="175" stroke="#475569" stroke-width="1.5"/>
+  <text x="50" y="168" font-family="Arial, sans-serif" font-size="14" font-weight="bold" fill="#0f172a">Full Cup Coverage</text>
+  <line x1="115" y1="320" x2="70" y2="445" stroke="#475569" stroke-width="1.5"/>
+  <text x="48" y="468" font-family="Arial, sans-serif" font-size="14" font-weight="bold" fill="#0f172a">Broad Side Wings</text>
+  <line x1="300" y1="395" x2="300" y2="450" stroke="#475569" stroke-width="1.5"/>
+  <text x="300" y="472" text-anchor="middle" font-family="Arial, sans-serif" font-size="14" font-weight="bold" fill="#0f172a">Reinforced Underband</text>
+  <text x="300" y="535" text-anchor="middle" font-family="Arial, sans-serif" font-size="19" font-weight="bold" fill="#881337">Full Coverage Everyday Bra</text>
+</svg>
