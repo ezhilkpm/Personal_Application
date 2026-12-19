@@ -21,6 +21,7 @@ interface Props {
     notes: string
   ) => Promise<void>;
   onDeleteItem: (itemId: string) => Promise<void>;
+  onEditItem?: (item: VaultItem) => void;
   onUploadProof: (itemId: string, file: File | null) => Promise<void>;
   onDownloadProof: (attId: string, fileName: string) => Promise<void>;
 }
@@ -286,6 +287,7 @@ export default function FootwearView({
   items,
   onSaveToVault,
   onDeleteItem,
+  onEditItem,
   onUploadProof,
   onDownloadProof
 }: Props) {
@@ -452,12 +454,16 @@ export default function FootwearView({
         <div className="card" style={{ padding: 16, display: 'grid', gap: 10 }}>
           <h4 style={{ margin: 0, fontSize: 14, fontWeight: 800 }}>Saved {activeSubcategory} Records ({items.length})</h4>
           {items.map((item) => (
-            <div key={item.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, padding: 10, borderRadius: 10, background: '#f8fafc', border: '1px solid #e2e8f0', flexWrap: 'wrap' }}>
+            <div
+              key={item.id}
+              onClick={() => onEditItem?.(item)}
+              style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, padding: 10, borderRadius: 10, background: '#f8fafc', border: '1px solid #e2e8f0', flexWrap: 'wrap', cursor: onEditItem ? 'pointer' : 'default' }}
+            >
               <div>
                 <div style={{ fontWeight: 700, fontSize: 13 }}>{item.title}</div>
                 {item.notes && <div style={{ fontSize: 11, color: '#64748b' }}>{item.notes}</div>}
                 {item.attachments.length > 0 && (
-                  <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 4 }}>
+                  <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 4 }} onClick={(e) => e.stopPropagation()}>
                     {item.attachments.map((att) => (
                       <button
                         key={att.id}
@@ -471,7 +477,16 @@ export default function FootwearView({
                   </div>
                 )}
               </div>
-              <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
+              <div style={{ display: 'flex', gap: 6, alignItems: 'center' }} onClick={(e) => e.stopPropagation()}>
+                {onEditItem && (
+                  <button
+                    className="btn btn-secondary"
+                    style={{ padding: '4px 10px', fontSize: 11 }}
+                    onClick={() => onEditItem(item)}
+                  >
+                    ✏️ Edit
+                  </button>
+                )}
                 <label className="btn btn-secondary" style={{ padding: '4px 10px', fontSize: 11, cursor: 'pointer' }}>
                   + Proof
                   <input

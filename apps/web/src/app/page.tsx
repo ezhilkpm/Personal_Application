@@ -286,8 +286,9 @@ export default function FamilyVaultModernPortal() {
   const [newSubName, setNewSubName] = useState('');
   const [addingSub, setAddingSub] = useState(false);
 
-  // Item Create Modal
+  // Item Create / Edit Modal
   const [itemModalOpen, setItemModalOpen] = useState(false);
+  const [editingItem, setEditingItem] = useState<VaultItem | null>(null);
   const [itemTitle, setItemTitle] = useState('');
   const [itemNotes, setItemNotes] = useState('');
   const [itemAttrs, setItemAttrs] = useState('brand: , size: ');
@@ -559,9 +560,37 @@ export default function FamilyVaultModernPortal() {
     }
   }
 
+  function openAddItemModal() {
+    setEditingItem(null);
+    setItemTitle('');
+    setItemNotes('');
+    setItemAttrs('brand: , size: ');
+    setItemError('');
+    setProductImagePreview(null);
+    setProductImageFile(null);
+    setProductImageLabel('');
+    setItemModalOpen(true);
+  }
+
+  function openEditItemModal(item: VaultItem) {
+    setEditingItem(item);
+    setItemTitle(item.title);
+    setItemNotes(item.notes || '');
+    const attrStr = Object.entries(item.attributes || {})
+      .map(([k, v]) => `${k}: ${String(v)}`)
+      .join(', ');
+    setItemAttrs(attrStr || 'brand: , size: ');
+    setItemError('');
+    setProductImagePreview(null);
+    setProductImageFile(null);
+    setProductImageLabel('');
+    setItemModalOpen(true);
+  }
+
   function closeItemModal() {
     stopCamera();
     setItemModalOpen(false);
+    setEditingItem(null);
     setItemError('');
     setProductImagePreview(null);
     setProductImageFile(null);
@@ -579,31 +608,44 @@ export default function FamilyVaultModernPortal() {
     setSavingItem(true);
     try {
       const attrs = parseItemAttrs(itemAttrs);
-      let created = await createClient(session.token).createItem({
-        memberId: session.user.memberId,
-        categoryId: activeCategory.id,
-        subcategory: activeSubcategory,
-        title: itemTitle.trim(),
-        attributes: attrs,
-        notes: itemNotes.trim()
-      });
+      let savedItem: VaultItem;
+      if (editingItem) {
+        savedItem = await createClient(session.token).updateItem(editingItem.id, {
+          title: itemTitle.trim(),
+          attributes: attrs,
+          notes: itemNotes.trim()
+        });
+      } else {
+        savedItem = await createClient(session.token).createItem({
+          memberId: session.user.memberId,
+          categoryId: activeCategory.id,
+          subcategory: activeSubcategory,
+          title: itemTitle.trim(),
+          attributes: attrs,
+          notes: itemNotes.trim()
+        });
+      }
 
       if (productImageFile) {
         const att = await createClient(session.token).uploadProof(
-          created.id,
+          savedItem.id,
           productImageFile,
           productImageFile.name
         );
-        created = { ...created, attachments: [att, ...created.attachments] };
+        savedItem = { ...savedItem, attachments: [att, ...savedItem.attachments] };
       } else if (productImagePreview) {
         const blobRes = await fetch(productImagePreview);
         const blob = await blobRes.blob();
         const fileName = productImageLabel || 'product-image.png';
-        const att = await createClient(session.token).uploadProof(created.id, blob, fileName);
-        created = { ...created, attachments: [att, ...created.attachments] };
+        const att = await createClient(session.token).uploadProof(savedItem.id, blob, fileName);
+        savedItem = { ...savedItem, attachments: [att, ...savedItem.attachments] };
       }
 
-      setItems((prev) => [created, ...prev]);
+      if (editingItem) {
+        setItems((prev) => prev.map((it) => (it.id === savedItem.id ? savedItem : it)));
+      } else {
+        setItems((prev) => [savedItem, ...prev]);
+      }
       setItemTitle('');
       setItemNotes('');
       setItemAttrs('brand: , size: ');
@@ -1310,7 +1352,7 @@ export default function FamilyVaultModernPortal() {
                   {activeSubcategory}
                 </h2>
               </div>
-              <button className="btn btn-primary" onClick={() => setItemModalOpen(true)}>
+              <button className="btn btn-primary" onClick={openAddItemModal}>
                 + Add Record
               </button>
             </div>
@@ -1334,6 +1376,7 @@ export default function FamilyVaultModernPortal() {
                   setItems((prev) => [created, ...prev]);
                 }}
                 onDeleteItem={handleDeleteItem}
+                onEditItem={openEditItemModal}
                 onUploadProof={handleUploadProof}
                 onDownloadProof={handleDownloadProof}
               />
@@ -1356,6 +1399,7 @@ export default function FamilyVaultModernPortal() {
                   setItems((prev) => [created, ...prev]);
                 }}
                 onDeleteItem={handleDeleteItem}
+                onEditItem={openEditItemModal}
                 onUploadProof={handleUploadProof}
                 onDownloadProof={handleDownloadProof}
               />
@@ -1399,6 +1443,7 @@ export default function FamilyVaultModernPortal() {
                   setItems((prev) => [created, ...prev]);
                 }}
                 onDeleteItem={handleDeleteItem}
+                onEditItem={openEditItemModal}
                 onUploadProof={handleUploadProof}
                 onDownloadProof={handleDownloadProof}
               />
@@ -1492,16 +1537,30 @@ export default function FamilyVaultModernPortal() {
                     }}
                   >
                     {visibleItems.map((item) => (
-                      <div key={item.id} className="card" style={{ padding: 16, display: 'grid', gap: 10 }}>
-                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+                      <div
+                        key={item.id}
+                        className="card"
+                        onClick={() => openEditItemModal(item)}
+                        style={{ padding: 16, display: 'grid', gap: 10, cursor: 'pointer' }}
+                      >
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 8 }}>
                           <h3 style={{ margin: 0, fontSize: 15, fontWeight: 800 }}>{item.title}</h3>
-                          <button
-                            className="btn btn-danger"
-                            style={{ padding: '4px 8px', fontSize: 11 }}
-                            onClick={() => void handleDeleteItem(item.id)}
-                          >
-                            Delete
-                          </button>
+                          <div style={{ display: 'flex', gap: 6, flexShrink: 0 }} onClick={(e) => e.stopPropagation()}>
+                            <button
+                              className="btn btn-secondary"
+                              style={{ padding: '4px 8px', fontSize: 11 }}
+                              onClick={() => openEditItemModal(item)}
+                            >
+                              ✏️ Edit
+                            </button>
+                            <button
+                              className="btn btn-danger"
+                              style={{ padding: '4px 8px', fontSize: 11 }}
+                              onClick={() => void handleDeleteItem(item.id)}
+                            >
+                              Delete
+                            </button>
+                          </div>
                         </div>
                         {Object.keys(item.attributes).length > 0 && (
                           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
@@ -1524,12 +1583,15 @@ export default function FamilyVaultModernPortal() {
                           <p style={{ margin: 0, fontSize: 12, color: '#475569' }}>{item.notes}</p>
                         )}
 
-                        <div style={{ borderTop: '1px solid #e2e8f0', paddingTop: 10 }}>
+                        <div
+                          style={{ borderTop: '1px solid #e2e8f0', paddingTop: 10 }}
+                          onClick={(e) => e.stopPropagation()}
+                        >
                           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                             <span style={{ fontSize: 11, fontWeight: 700 }}>
                               📎 Encrypted Proofs ({item.attachments.length})
                             </span>
-                            <label className="btn btn-secondary" style={{ padding: '4px 8px', fontSize: 11 }}>
+                            <label className="btn btn-secondary" style={{ padding: '4px 8px', fontSize: 11, cursor: 'pointer' }}>
                               + Upload File
                               <input
                                 type="file"
@@ -1654,7 +1716,7 @@ export default function FamilyVaultModernPortal() {
         >
           <div className="card" style={{ width: '100%', maxWidth: 480, padding: 20, maxHeight: '90vh', overflowY: 'auto' }}>
             <h3 style={{ margin: '0 0 12px', fontSize: 16, fontWeight: 800 }}>
-              Add Record to {activeSubcategory}
+              {editingItem ? `Edit Record in ${activeSubcategory}` : `Add Record to ${activeSubcategory}`}
             </h3>
             {itemError && (
               <div style={{ marginBottom: 10, padding: '8px 10px', borderRadius: 8, background: '#fee2e2', color: '#991b1b', fontSize: 12, fontWeight: 600 }}>
@@ -1773,7 +1835,7 @@ export default function FamilyVaultModernPortal() {
                   Cancel
                 </button>
                 <button type="submit" className="btn btn-primary" disabled={savingItem}>
-                  {savingItem ? 'Saving...' : 'Save Record'}
+                  {savingItem ? 'Saving...' : editingItem ? 'Save Changes' : 'Save Record'}
                 </button>
               </div>
             </form>

@@ -12,6 +12,7 @@ interface Props {
     notes: string
   ) => Promise<void>;
   onDeleteItem: (itemId: string) => Promise<void>;
+  onEditItem?: (item: VaultItem) => void;
   onUploadProof: (itemId: string, file: File | null) => Promise<void>;
   onDownloadProof: (attId: string, fileName: string) => Promise<void>;
 }
@@ -119,6 +120,7 @@ export default function WomensIntimatesView({
   items,
   onSaveToVault,
   onDeleteItem,
+  onEditItem,
   onUploadProof,
   onDownloadProof
 }: Props) {
@@ -333,14 +335,26 @@ export default function WomensIntimatesView({
           <h4 style={{ margin: 0, fontSize: 14, fontWeight: 800 }}>Saved Innerwear Records ({items.length})</h4>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: 12 }}>
             {items.map((item) => (
-              <div key={item.id} className="card" style={{ padding: 14, display: 'grid', gap: 8 }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+              <div
+                key={item.id}
+                className="card"
+                onClick={() => onEditItem?.(item)}
+                style={{ padding: 14, display: 'grid', gap: 8, cursor: onEditItem ? 'pointer' : 'default' }}
+              >
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 6 }}>
                   <strong style={{ fontSize: 13 }}>{item.title}</strong>
-                  <button className="btn btn-danger" style={{ padding: '3px 8px', fontSize: 10 }} onClick={() => void onDeleteItem(item.id)}>
-                    Delete
-                  </button>
+                  <div style={{ display: 'flex', gap: 4, flexShrink: 0 }} onClick={(e) => e.stopPropagation()}>
+                    {onEditItem && (
+                      <button className="btn btn-secondary" style={{ padding: '3px 8px', fontSize: 10 }} onClick={() => onEditItem(item)}>
+                        ✏️ Edit
+                      </button>
+                    )}
+                    <button className="btn btn-danger" style={{ padding: '3px 8px', fontSize: 10 }} onClick={() => void onDeleteItem(item.id)}>
+                      Delete
+                    </button>
+                  </div>
                 </div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }} onClick={(e) => e.stopPropagation()}>
                   <span style={{ fontSize: 11 }}>📎 Proofs ({item.attachments.length})</span>
                   <label className="btn btn-secondary" style={{ padding: '3px 8px', fontSize: 10 }}>
                     + Upload
