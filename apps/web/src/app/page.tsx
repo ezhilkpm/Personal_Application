@@ -734,7 +734,21 @@ export default function FamilyVaultModernPortal() {
                 gap: 16
               }}
             >
-              {activeCategory.subcategories.map((sub) => {
+              {activeCategory.subcategories
+                .filter((sub) => {
+                  const isAdmin = session.user.role === 'OWNER';
+                  const activeGender = isAdmin ? adminGenderView : session.user.gender || 'ALL';
+                  if (activeGender === 'ALL') return true;
+                  const low = sub.toLowerCase();
+                  if (activeGender === 'MALE') {
+                    return !/saree|kurti|anarkali|heel|women|girl/.test(low);
+                  }
+                  if (activeGender === 'FEMALE') {
+                    return !/men's|ramraj veshti|beard/.test(low);
+                  }
+                  return true;
+                })
+                .map((sub) => {
                 const { icon, title } = splitEmojiAndTitle(sub);
                 const count = items.filter(
                   (i) => i.categoryId === activeCategory.id && i.subcategory === sub

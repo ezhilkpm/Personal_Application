@@ -459,6 +459,217 @@ export const INDIAN_CLOTHING_STYLES: ClothingStyleGuide[] = [
       recommendedSize: `Normal Size ${s.tshirtTag} (Engineered Oversized Cut)`,
       fitInstruction: `Do NOT size up—order ${s.tshirtTag} for the intended boxy drape on your ${s.chestInches}" chest.`
     })
+  },
+  {
+    id: 'tshirt-henley-vneck',
+    type: 'TSHIRTS',
+    name: 'Henley & V-Neck Casual Tee (Zudio / Jockey)',
+    emoji: '👕',
+    tagline: '2-3 Button Placket or Clean V-Neckline in Soft Cotton',
+    riseOrCollar: 'Buttoned Henley or Ribbed V-Neck',
+    hemOrSleeve: 'Short or Full Push-Up Sleeve',
+    fabricRecommendation: '100% Combed Cotton Jersey (180 GSM)',
+    bestFor: 'Smart casual layering under denim jackets or solo with chinos',
+    requiredMeasurements: ['Chest (inches)', 'Shoulder (inches)'],
+    buyingGuideOnline: 'Check sleeve length and neckline depth on product model.',
+    buyingGuideOffline: 'Ensure V-neck tip sits cleanly above chest center without sagging.',
+    trialRoomChecks: [
+      'Placket Lay: Henley buttons should lie flat without pulling apart.',
+      'Shoulder Fit: Seam aligns cleanly at shoulder edge.'
+    ],
+    computePersonalRecommendation: (s) => ({
+      recommendedSize: `Size ${s.tshirtTag} (Chest ${s.chestInches}")`,
+      fitInstruction: `Select ${s.tshirtTag} for a clean contour over your ${s.chestInches}" chest.`
+    })
+  },
+  {
+    id: 'tshirt-dryfit-active',
+    type: 'TSHIRTS',
+    name: 'Dry-Fit Sports & Gym Tee (Jockey / Amazon)',
+    emoji: '👕',
+    tagline: 'Moisture-Wicking Mesh Knit for Running & Workouts',
+    riseOrCollar: 'Raglan Sleeve Crew Neck',
+    hemOrSleeve: 'Athletic Raglan Cut with Side Slits',
+    fabricRecommendation: 'Polyester-Elastane Micro-Mesh (Quick Dry)',
+    bestFor: 'Gym, running, badminton & humid summer travel',
+    requiredMeasurements: ['Chest (inches)'],
+    buyingGuideOnline: 'Pick true size for athletic fit or size up 1 if you prefer loose gym wear.',
+    buyingGuideOffline: 'Raise arms overhead to verify zero underarm seam chafing.',
+    trialRoomChecks: [
+      'Armhole Comfort: Raglan sleeve should allow full 180° shoulder rotation.',
+      'Opacity: Stretch lightly over chest to ensure mesh stays opaque.'
+    ],
+    computePersonalRecommendation: (s) => ({
+      recommendedSize: `Active Size ${s.tshirtTag} (Chest ${s.chestInches}")`,
+      fitInstruction: `Use ${s.tshirtTag} for regular athletic fit across ${s.chestInches}" chest.`
+    })
+  },
+
+  // ==================== SAREES & BLOUSES (FEMALE) ====================
+  {
+    id: 'saree-kanchipuram',
+    type: 'SAREES',
+    genderScope: 'FEMALE',
+    name: 'Kanchipuram Pure Silk Saree (6.25m)',
+    emoji: '🥻',
+    tagline: 'Heavy Korvai Zari Temple Border with Contrasting Pallu',
+    riseOrCollar: 'Traditional 6.25m Drape + Unstitched Blouse Piece',
+    hemOrSleeve: '7–9 Crisp Front Pleats at Ankle',
+    fabricRecommendation: '100% Pure Mulberry Silk (Silk Mark Certified)',
+    bestFor: 'Weddings, festivals & grand family occasions',
+    requiredMeasurements: ['Bust (inches) for Blouse', 'Underbust (inches)', 'Height (cm) for Fall/Pico'],
+    buyingGuideOnline: 'Verify Silk Mark tag & check saree + blouse total length (6.25m).',
+    buyingGuideOffline: 'Inspect reverse zari weave softness so it does not scratch skin.',
+    trialRoomChecks: [
+      'Pleat Crispness: Squeeze pleats in fist—pure silk holds crisp folds.',
+      'Pallu Balance: Drape over left shoulder to check zari weight comfort.'
+    ],
+    computePersonalRecommendation: (s) => ({
+      recommendedSize: `6.25m Saree + Blouse Size ${Math.max(30, s.chestInches)} (Height ${s.heightCm} cm)`,
+      fitInstruction: `Use ${s.heightCm} cm height for fall/pico placement and ${s.chestInches}" bust for blouse tailoring.`
+    })
+  },
+  {
+    id: 'saree-princess-blouse',
+    type: 'SAREES',
+    genderScope: 'FEMALE',
+    name: 'Princess Cut Padded Saree Blouse',
+    emoji: '🥻',
+    tagline: 'Seamless Curved Bust Seam with Cotton Inner Lining',
+    riseOrCollar: 'Boat, Sweetheart or Deep U-Neck (14"–15" length)',
+    hemOrSleeve: 'Elbow-Length or Sleeveless',
+    fabricRecommendation: 'Raw Silk / Cotton Silk with 100% Pure Cotton Lining',
+    bestFor: 'All bust sizes needing structured support without dart puckering',
+    requiredMeasurements: ['Full Bust (inches)', 'Underbust (inches)', 'Shoulder (inches)'],
+    buyingGuideOnline: 'Check exact Bust & Waist inches in size chart (avoid generic S/M/L).',
+    buyingGuideOffline: 'Inhale deeply with back hooks fastened—hooks must not gap.',
+    trialRoomChecks: [
+      'Armhole Pinch: Raise arms—no digging into front or rear armpit crease.',
+      'Back Hook Alignment: Zero horizontal gaping between hooks.'
+    ],
+    computePersonalRecommendation: (s) => ({
+      recommendedSize: `Blouse Size ${s.chestInches} (Shoulder ${s.shoulderInches}")`,
+      fitInstruction: `Match ${s.chestInches}" full bust and ${s.waistInches}" underbust/waist for a tailored fit.`
+    })
+  },
+
+  // ==================== CHUDITHAR & KURTIS (FEMALE) ====================
+  {
+    id: 'chudithar-kurti-palazzo',
+    type: 'CHUDITHAR',
+    genderScope: 'FEMALE',
+    name: 'Straight Kurti & Palazzo Set (Trends / Zudio / Pantaloons)',
+    emoji: '👗',
+    tagline: 'Calf-Length Printed/Embroidered Kurti with Breezy Palazzo',
+    riseOrCollar: 'Mandarin / V-Neck Kurti + Elasticated Palazzo Waist',
+    hemOrSleeve: 'Side-Slit Kurti + Wide 20" Palazzo Hem',
+    fabricRecommendation: '100% Pure Cotton, Modal or Liva Viscose',
+    bestFor: 'Daily office wear, college & Indian summer comfort',
+    requiredMeasurements: ['Bust / Chest (inches)', 'Hip (inches)', 'Inseam (inches)'],
+    buyingGuideOnline: 'Rayon/Viscose palazzos shrink ~1" in length on first wash—do not hem short initially.',
+    buyingGuideOffline: 'Verify side slits start at hip bone without exposing skin when sitting.',
+    trialRoomChecks: [
+      'Bust Ease: At least 1" pinchable ease across bustline.',
+      'Palazzo Sit Test: Sit on chair to confirm crotch depth does not pull.'
+    ],
+    computePersonalRecommendation: (s) => ({
+      recommendedSize: `Kurti ${s.shirtTag} (Bust ${s.chestInches}", Hip ${s.hipInches}")`,
+      fitInstruction: `Pick size matching ${s.chestInches}" bust and ${s.hipInches}" hip with ${s.inseamInches}" palazzo length.`
+    })
+  },
+  {
+    id: 'chudithar-anarkali',
+    type: 'CHUDITHAR',
+    genderScope: 'FEMALE',
+    name: 'Floor-Length Anarkali & Sharara Suit (Pantaloons / Trends)',
+    emoji: '👗',
+    tagline: 'Fitted Bodice with 16–32 Panel Festive Umbrella Flare',
+    riseOrCollar: 'Fitted Yoke & High Waist',
+    hemOrSleeve: '360° Flared Skirt + Churidar / Dupatta',
+    fabricRecommendation: 'Georgette, Chanderi Silk or Cotton Blend with Cotton Lining',
+    bestFor: 'Festivals, receptions & family functions',
+    requiredMeasurements: ['Bust (inches)', 'Natural Waist (inches)', 'Height (cm)'],
+    buyingGuideOnline: 'Check inner lining material—pure cotton lining prevents heat buildup.',
+    buyingGuideOffline: 'Take a deep breath while zipped to confirm bodice comfort.',
+    trialRoomChecks: [
+      'Bodice Inhale Test: Zero horizontal tension across bust.',
+      'Hem Clearance: Ensure floor-length flare clears footwear by 0.5".'
+    ],
+    computePersonalRecommendation: (s) => ({
+      recommendedSize: `Anarkali ${s.shirtTag} (Bust ${s.chestInches}", Waist ${s.waistInches}")`,
+      fitInstruction: `Fit to ${s.chestInches}" bust and ${s.waistInches}" waist; height ${s.heightCm} cm determines heel height.`
+    })
+  },
+
+  // ==================== TRADITIONAL & FESTIVE (RAMRAJ / TRENDS) ====================
+  {
+    id: 'trad-ramraj-veshti',
+    type: 'TRADITIONAL',
+    genderScope: 'MALE',
+    name: 'Ramraj Double Muzham Cotton / Silk Veshti & Shirt',
+    emoji: '🪔',
+    tagline: '4-Meter Traditional Wrap with Zari Border or Velcro Readymade Dhoti',
+    riseOrCollar: 'Double Veshti (8 Muzham / 4m) or Velcro Waist (28"–42")',
+    hemOrSleeve: 'Ankle-Length Gold Kasavu / Mayilkan Border',
+    fabricRecommendation: '100% Pure Combed Cotton or Pure Art/Mulberry Silk',
+    bestFor: 'Temple visits, Pongal, Diwali, weddings & family ceremonies',
+    requiredMeasurements: ['Waist (inches)', 'Chest (inches) for Matching Silk Shirt', 'Collar (inches)'],
+    buyingGuideOnline: 'For weddings, choose Double-Layer Cotton or Silk so fabric is non-transparent.',
+    buyingGuideOffline: 'Check matching shirt collar & chest; for boys/quick wear, pick Velcro Pocket Dhoti.',
+    trialRoomChecks: [
+      'Border Symmetry: Gold zari border aligns evenly along outer fold.',
+      'Waist Security: Use inner adjustable dhoti belt or velcro wrap for slip-proof comfort.'
+    ],
+    computePersonalRecommendation: (s) => ({
+      recommendedSize: `4m Double Veshti (Velcro Waist ${s.waistInches}") + Shirt Size ${s.shirtTag}`,
+      fitInstruction: `Pair standard 4m Double Veshti (or Velcro Waist ${s.waistInches}") with Shirt Size ${s.shirtTag} (Collar ${s.collarInches}").`
+    })
+  },
+  {
+    id: 'trad-ramraj-kurta-pyjama',
+    type: 'TRADITIONAL',
+    genderScope: 'MALE',
+    name: 'Ethnic Kurta Pyjama & Nehru Jacket Set (Ramraj / Pantaloons)',
+    emoji: '🪔',
+    tagline: 'Mandarin Collar Knee-Length Kurta with Churidar or Straight Pyjama',
+    riseOrCollar: 'Mandarin Band Collar with Concealed Placket',
+    hemOrSleeve: 'Side-Slit Knee-Length Kurta',
+    fabricRecommendation: 'Cotton Silk Jacquard or Pure Linen Cotton',
+    bestFor: 'Festivals, sangeet, puja & family gatherings',
+    requiredMeasurements: ['Chest (inches)', 'Shoulder (inches)', 'Waist (inches)', 'Inseam (inches)'],
+    buyingGuideOnline: 'Kurta chest is usually 2"–3" looser than formal shirts for airy drape.',
+    buyingGuideOffline: 'Sit down in kurta to check side slits and pyjama thigh comfort.',
+    trialRoomChecks: [
+      'Collar Comfort: Mandarin band must not rub neck when buttoned.',
+      'Shoulder Seam: Sits cleanly on shoulder bone for Nehru jacket layering.'
+    ],
+    computePersonalRecommendation: (s) => ({
+      recommendedSize: `Kurta ${s.shirtTag} (Chest ${s.chestInches}") + Pyjama Waist ${s.waistInches}"`,
+      fitInstruction: `Choose Kurta ${s.shirtTag} with ${s.waistInches}" drawstring pyjama (${s.inseamInches}" inseam).`
+    })
+  },
+  {
+    id: 'trad-pattu-pavadai',
+    type: 'TRADITIONAL',
+    genderScope: 'FEMALE',
+    name: 'Pattu Pavadai & Langa Voni Set',
+    emoji: '🪔',
+    tagline: 'Traditional Pleated Silk Skirt with Zari Border & Soft Lined Blouse',
+    riseOrCollar: 'High-Waist Drawstring Skirt + Fitted Blouse',
+    hemOrSleeve: 'Ankle-Length Pleated Flare with Temple Border',
+    fabricRecommendation: 'Kanchi Pattu / Art Silk with 100% Soft Cotton Inner Lining',
+    bestFor: 'Festivals, temple ceremonies & weddings',
+    requiredMeasurements: ['Waist (inches)', 'Bust / Chest (inches)', 'Height (cm)'],
+    buyingGuideOnline: 'Look for 1.5"–2" internal folding tuck hem in skirt for growth allowance.',
+    buyingGuideOffline: 'Feel inner lining over zari border to ensure zero skin irritation.',
+    trialRoomChecks: [
+      'Lining Softness: Zari threads must be completely covered by cotton lining.',
+      'Skirt Length: Sits 1" above ankle to prevent tripping.'
+    ],
+    computePersonalRecommendation: (s) => ({
+      recommendedSize: `Waist ${s.waistInches}" Skirt + Blouse ${s.chestInches}" (Height ${s.heightCm} cm)`,
+      fitInstruction: `Match ${s.waistInches}" waist tie and ${s.heightCm} cm length.`
+    })
   }
 ];
 

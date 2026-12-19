@@ -139,140 +139,228 @@ function seedAdminOnly(db: DatabaseSync) {
     now
   );
 
-  // Seed modern top-level icon categories if empty
-  const catCount = (
-    db.prepare('SELECT COUNT(*) as cnt FROM categories WHERE family_id = ?').get(familyId) as {
-      cnt: number;
-    }
-  ).cnt;
+  // Seed & sync modern top-level icon categories (Reliance Trends, Zudio, Jockey, Ramraj, Pantaloons, Amazon)
+  const insertCat = db.prepare(
+    `INSERT OR IGNORE INTO categories
+     (id, family_id, name, slug, emoji, description, parent_group, privacy_level, gender_scope, subcategories_json, is_system_default, sort_order, created_at, updated_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?, ?, ?)`
+  );
+  const updateDefaultSubs = db.prepare(
+    `UPDATE categories SET name = ?, emoji = ?, description = ?, subcategories_json = ?, sort_order = ?, updated_at = ?
+     WHERE id = ? AND family_id = ? AND is_system_default = 1 AND deleted_at IS NULL`
+  );
 
-  if (catCount === 0) {
-    const insertCat = db.prepare(
-      `INSERT OR IGNORE INTO categories
-       (id, family_id, name, slug, emoji, description, parent_group, privacy_level, gender_scope, subcategories_json, is_system_default, sort_order, created_at, updated_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?, ?, ?)`
+  const modernCategories = [
+    {
+      id: 'cat_apparel',
+      name: 'Apparel & Style',
+      slug: 'apparel-style',
+      emoji: '👗',
+      description: 'Reliance Trends, Zudio, Pantaloons & Ramraj Clothing Collections',
+      parentGroup: 'CLOTHING_AND_PERSONAL',
+      privacyLevel: 'PUBLIC_FAMILY',
+      genderScope: 'ALL',
+      subcategories: [
+        '👕 Clothing & Wardrobe',
+        '🧥 Winterwear, Hoodies & Jackets',
+        '🪔 Ramraj Veshti, Dhoti & Kurta',
+        '🥻 Sarees, Blouses & Ethnic',
+        '👗 Kurtis, Anarkali & Fusion',
+        '🏋️ Activewear & Athleisure',
+        '🏫 School & Office Uniforms'
+      ],
+      sortOrder: 1
+    },
+    {
+      id: 'cat_footwear',
+      name: 'Footwear & Sneakers',
+      slug: 'footwear-sneakers',
+      emoji: '👟',
+      description: 'Zudio, Bata, Trends & Amazon Footwear Sizes & Styles',
+      parentGroup: 'CLOTHING_AND_PERSONAL',
+      privacyLevel: 'PUBLIC_FAMILY',
+      genderScope: 'ALL',
+      subcategories: [
+        '👟 Casual Sneakers & Canvas',
+        '🏃 Running & Sports Shoes',
+        '👞 Formal Oxfords & Loafers',
+        '🩴 Flip-Flops, Slides & Sandals',
+        '👠 Heels, Wedges & Ballerinas',
+        '🥿 Ethnic Kolhapuris & Juttis',
+        '🎒 School Shoes'
+      ],
+      sortOrder: 2
+    },
+    {
+      id: 'cat_intimates',
+      name: 'Intimates & Loungewear',
+      slug: 'intimates-loungewear',
+      emoji: '🩲',
+      description: 'Jockey & Amazon Innerwear, Bras, Thermals & Sleepwear',
+      parentGroup: 'CLOTHING_AND_PERSONAL',
+      privacyLevel: 'RESTRICTED_PARENTS',
+      genderScope: 'ALL',
+      subcategories: [
+        "🩲 Men's Briefs, Trunks & Boxers",
+        "👕 Men's Vests & Thermals",
+        "👙 Women's Everyday, T-Shirt & Sports Bras",
+        "🩱 Women's Camisoles, Slips & Briefs",
+        '🛌 Cotton Pyjama Sets & Nightwear',
+        "🧒 Kids' Innerwear & Vests"
+      ],
+      sortOrder: 3
+    },
+    {
+      id: 'cat_beauty',
+      name: 'Beauty & Grooming',
+      slug: 'beauty-grooming',
+      emoji: '💄',
+      description: 'Zudio Beauty, Trends & Amazon Skincare, Makeup & Grooming',
+      parentGroup: 'CLOTHING_AND_PERSONAL',
+      privacyLevel: 'PUBLIC_FAMILY',
+      genderScope: 'ALL',
+      subcategories: [
+        '🧴 Skincare (Face Wash, Moisturizer, SPF)',
+        '💋 Makeup (Lipstick, Kajal, Compact, Nails)',
+        '💇 Haircare (Shampoo, Serum, Hair Oils)',
+        '🌸 Fragrances, Deodorants & Mists',
+        "🧔 Men's Beard, Shaving & Trimmer Care"
+      ],
+      sortOrder: 4
+    },
+    {
+      id: 'cat_accessories',
+      name: 'Accessories & Essentials',
+      slug: 'accessories-essentials',
+      emoji: '⌚',
+      description: 'Pantaloons, Zudio & Amazon Watches, Bags, Belts & Jewelry',
+      parentGroup: 'CLOTHING_AND_PERSONAL',
+      privacyLevel: 'PUBLIC_FAMILY',
+      genderScope: 'ALL',
+      subcategories: [
+        '⌚ Watches & Smartwatches',
+        '🕶️ Sunglasses & Eyewear',
+        '🧳 Handbags, Backpacks & Wallets',
+        '🎀 Belts, Ties, Caps & Scarves',
+        '💍 Jewelry & Valuables'
+      ],
+      sortOrder: 5
+    },
+    {
+      id: 'cat_wellness',
+      name: 'Health & Wellness',
+      slug: 'health-wellness',
+      emoji: '🩺',
+      description: 'Prescriptions, Doctors, Vitals, Insurance & Lab Reports',
+      parentGroup: 'HEALTH',
+      privacyLevel: 'PUBLIC_FAMILY',
+      genderScope: 'ALL',
+      subcategories: [
+        '💊 Daily Prescriptions & Refills',
+        '🏥 Doctor & Clinic Contacts',
+        '🧪 Lab Reports & Scans',
+        '🩹 First Aid & SOS',
+        '🛡️ Health Insurance & Policy'
+      ],
+      sortOrder: 6
+    },
+    {
+      id: 'cat_mobility',
+      name: 'Mobility & Vehicles',
+      slug: 'mobility-vehicles',
+      emoji: '🚘',
+      description: 'RC Book, Insurance, Service Logs, FASTag & Driving Licenses',
+      parentGroup: 'ASSETS_AND_MOTORS',
+      privacyLevel: 'PUBLIC_FAMILY',
+      genderScope: 'ALL',
+      subcategories: [
+        '📄 RC Book & Registration',
+        '🛡️ Vehicle Insurance & Claims',
+        '🔧 Service, Oil & Tyre Logs',
+        '🪪 Driving Licenses',
+        '🛣️ FASTag & Fuel Mileage'
+      ],
+      sortOrder: 7
+    },
+    {
+      id: 'cat_pantry',
+      name: 'Home, Pantry & Bills',
+      slug: 'home-pantry',
+      emoji: '🛒',
+      description: 'Groceries, Monthly Bills, Warranties & Price Tracker',
+      parentGroup: 'FINANCE_AND_GROCERY',
+      privacyLevel: 'PUBLIC_FAMILY',
+      genderScope: 'ALL',
+      subcategories: [
+        '🥬 Monthly Groceries & Staples',
+        '🧾 Utility Bills & Receipts',
+        '⚖️ Online vs Store Price Compare',
+        '🏠 Home Appliances & Warranties'
+      ],
+      sortOrder: 8
+    },
+    {
+      id: 'cat_travel',
+      name: 'Travel & Journeys',
+      slug: 'travel-journeys',
+      emoji: '✈️',
+      description: 'Trips, Tickets, Stays, Drivers & Itineraries',
+      parentGroup: 'TRAVEL_AND_EDUCATION',
+      privacyLevel: 'PUBLIC_FAMILY',
+      genderScope: 'ALL',
+      subcategories: [
+        '🎫 Flight, Train & Bus Tickets',
+        '🏨 Hotels & Stays',
+        '🗺️ Sightseeing & Food Spots',
+        '🚖 Cab Drivers & Local Contacts'
+      ],
+      sortOrder: 9
+    },
+    {
+      id: 'cat_learning',
+      name: 'Learning & Identity Vault',
+      slug: 'learning-credentials',
+      emoji: '🎓',
+      description: 'Education, Certificates, Aadhaar, PAN & Passports',
+      parentGroup: 'TRAVEL_AND_EDUCATION',
+      privacyLevel: 'PUBLIC_FAMILY',
+      genderScope: 'ALL',
+      subcategories: [
+        '🏫 School & College Records',
+        '📜 Mark Sheets & Certificates',
+        '🪪 Aadhaar, PAN & Passports',
+        '💰 Fee Receipts & Scholarships'
+      ],
+      sortOrder: 10
+    }
+  ];
+
+  for (const c of modernCategories) {
+    insertCat.run(
+      c.id,
+      familyId,
+      c.name,
+      c.slug,
+      c.emoji,
+      c.description,
+      c.parentGroup,
+      c.privacyLevel,
+      c.genderScope,
+      JSON.stringify(c.subcategories),
+      c.sortOrder,
+      now,
+      now
     );
-
-    const modernCategories = [
-      {
-        id: 'cat_apparel',
-        name: 'Apparel & Style',
-        slug: 'apparel-style',
-        emoji: '👗',
-        description: 'Clothing, Footwear, Beauty, Accessories & Intimates',
-        parentGroup: 'CLOTHING_AND_PERSONAL',
-        privacyLevel: 'PUBLIC_FAMILY',
-        genderScope: 'ALL',
-        subcategories: [
-          '👕 Clothing & Wardrobe',
-          '👟 Footwear & Sneakers',
-          '💄 Beauty & Grooming',
-          '⌚ Accessories & Essentials',
-          '🩲 Intimates & Loungewear'
-        ],
-        sortOrder: 1
-      },
-      {
-        id: 'cat_wellness',
-        name: 'Health & Wellness',
-        slug: 'health-wellness',
-        emoji: '🩺',
-        description: 'Prescriptions, Doctors, Vitals & Lab Reports',
-        parentGroup: 'HEALTH',
-        privacyLevel: 'PUBLIC_FAMILY',
-        genderScope: 'ALL',
-        subcategories: [
-          '💊 Daily Prescriptions',
-          '🏥 Doctor & Clinic Contacts',
-          '🧪 Lab Reports & Scans',
-          '🩹 First Aid & SOS'
-        ],
-        sortOrder: 2
-      },
-      {
-        id: 'cat_mobility',
-        name: 'Mobility & Vehicles',
-        slug: 'mobility-vehicles',
-        emoji: '🚘',
-        description: 'RC Book, Insurance, Service Logs & Driving Licenses',
-        parentGroup: 'ASSETS_AND_MOTORS',
-        privacyLevel: 'PUBLIC_FAMILY',
-        genderScope: 'ALL',
-        subcategories: [
-          '📄 RC & Registration',
-          '🛡️ Insurance & Claims',
-          '🔧 Service & Oil Logs',
-          '🪪 Driving Licenses'
-        ],
-        sortOrder: 3
-      },
-      {
-        id: 'cat_pantry',
-        name: 'Home & Pantry',
-        slug: 'home-pantry',
-        emoji: '🛒',
-        description: 'Groceries, Monthly Bills & Price Tracker',
-        parentGroup: 'FINANCE_AND_GROCERY',
-        privacyLevel: 'PUBLIC_FAMILY',
-        genderScope: 'ALL',
-        subcategories: [
-          '🥬 Fresh Groceries & Staples',
-          '🧾 Monthly Bills & Receipts',
-          '⚖️ Online vs Store Compare'
-        ],
-        sortOrder: 4
-      },
-      {
-        id: 'cat_travel',
-        name: 'Travel & Journeys',
-        slug: 'travel-journeys',
-        emoji: '✈️',
-        description: 'Trips, Tickets, Stays & Itineraries',
-        parentGroup: 'TRAVEL_AND_EDUCATION',
-        privacyLevel: 'PUBLIC_FAMILY',
-        genderScope: 'ALL',
-        subcategories: [
-          '🎫 Flight & Train Tickets',
-          '🏨 Stays & Bookings',
-          '🗺️ Sightseeing & Food Spots'
-        ],
-        sortOrder: 5
-      },
-      {
-        id: 'cat_learning',
-        name: 'Learning & Credentials',
-        slug: 'learning-credentials',
-        emoji: '🎓',
-        description: 'Education, Certificates & Identity Vault',
-        parentGroup: 'TRAVEL_AND_EDUCATION',
-        privacyLevel: 'PUBLIC_FAMILY',
-        genderScope: 'ALL',
-        subcategories: [
-          '🏫 School & College Records',
-          '📜 Certificates & Mark Sheets',
-          '🪪 Identity & Passports'
-        ],
-        sortOrder: 6
-      }
-    ];
-
-    for (const c of modernCategories) {
-      insertCat.run(
-        c.id,
-        familyId,
-        c.name,
-        c.slug,
-        c.emoji,
-        c.description,
-        c.parentGroup,
-        c.privacyLevel,
-        c.genderScope,
-        JSON.stringify(c.subcategories),
-        c.sortOrder,
-        now,
-        now
-      );
-    }
+    updateDefaultSubs.run(
+      c.name,
+      c.emoji,
+      c.description,
+      JSON.stringify(c.subcategories),
+      c.sortOrder,
+      now,
+      c.id,
+      familyId
+    );
   }
 }
 
