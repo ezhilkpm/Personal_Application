@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 320" width="400" height="320">
+  <rect width="400" height="320" rx="18" fill="#f1f5f9"/>
+  <path d="M68 158 L146 132 L205 164 Q288 168 312 206 L306 226 L66 226 Z" fill="#0f172a" stroke="#020617" stroke-width="2.5"/>
+  <line x1="158" y1="146" x2="184" y2="162" stroke="#cbd5e1" stroke-width="3"/>
+  <line x1="170" y1="156" x2="196" y2="172" stroke="#cbd5e1" stroke-width="3"/>
+  <text x="200" y="274" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" font-weight="700" fill="#0f172a">Lace-Up Formal School Shoes (Classes 6–12)</text>
+</svg>

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 320" width="400" height="320">
+  <rect width="400" height="320" rx="18" fill="#fef2f2"/>
+  <!-- Structured Tote / Handbag -->
+  <path d="M145 105 Q175 55 205 105" fill="none" stroke="#7f1d1d" stroke-width="6"/>
+  <path d="M105 105 L245 105 L258 232 L92 232 Z" rx="12" fill="#991b1b" stroke="#7f1d1d" stroke-width="3"/>
+  <rect x="155" y="135" width="40" height="12" rx="4" fill="#fbbf24"/>
+  <!-- Leather Wallet -->
+  <rect x="268" y="162" width="84" height="62" rx="8" fill="#78350f" stroke="#451a03" stroke-width="2.5"/>
+  <line x1="274" y1="176" x2="346" y2="176" stroke="#d97706" stroke-width="1.5" stroke-dasharray="3,2"/>
+  <text x="200" y="282" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" font-weight="700" fill="#0f172a">Handbags, Backpacks &amp; Wallets</text>
+</svg>

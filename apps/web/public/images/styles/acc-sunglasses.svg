@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 320" width="400" height="320">
+  <rect width="400" height="320" rx="18" fill="#eff6ff"/>
+  <!-- Polarized Aviator Sunglasses -->
+  <path d="M75 125 Q125 110 175 130 L170 182 Q125 205 80 175 Z" fill="#1e293b" stroke="#0f172a" stroke-width="4"/>
+  <path d="M225 130 Q275 110 325 125 L320 175 Q275 205 230 182 Z" fill="#1e293b" stroke="#0f172a" stroke-width="4"/>
+  <path d="M175 134 Q200 124 225 134" fill="none" stroke="#0f172a" stroke-width="4"/>
+  <line x1="92" y1="142" x2="128" y2="168" stroke="#38bdf8" stroke-width="3" opacity="0.5"/>
+  <line x1="242" y1="142" x2="278" y2="168" stroke="#38bdf8" stroke-width="3" opacity="0.5"/>
+  <text x="200" y="255" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" font-weight="700" fill="#0f172a">Sunglasses &amp; Eyewear (UV400 Polarized)</text>
+</svg>

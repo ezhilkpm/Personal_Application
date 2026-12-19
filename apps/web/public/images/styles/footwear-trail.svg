@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 320" width="400" height="320">
+  <rect width="400" height="320" rx="18" fill="#ecfdf5"/>
+  <path d="M68 158 L142 128 L205 162 Q292 164 316 206 L310 226 L64 226 Z" fill="#065f46" stroke="#064e3b" stroke-width="2.5"/>
+  <path d="M64 216 L314 216 L310 232 L68 232 Z" fill="#0f172a"/>
+  <text x="200" y="274" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" font-weight="700" fill="#064e3b">Outdoor Trail &amp; Trekking Shoes (Deep Grip)</text>
+</svg>

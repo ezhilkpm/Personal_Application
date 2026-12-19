@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 320" width="400" height="320">
+  <rect width="400" height="320" rx="18" fill="#fdf2f8"/>
+  <!-- Lipstick -->
+  <rect x="112" y="138" width="44" height="96" rx="4" fill="#0f172a"/>
+  <rect x="118" y="114" width="32" height="24" fill="#fbbf24"/>
+  <path d="M122 114 L122 72 L146 86 L146 114 Z" fill="#be185d"/>
+  <!-- Compact Powder -->
+  <circle cx="258" cy="185" r="52" fill="#f472b6" stroke="#9d174d" stroke-width="3"/>
+  <circle cx="258" cy="185" r="40" fill="#fce7f3"/>
+  <text x="200" y="284" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" font-weight="700" fill="#831843">Makeup, Lipsticks &amp; Shade Codes</text>
+</svg>

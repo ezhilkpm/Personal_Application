@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 320" width="400" height="320">
+  <rect width="400" height="320" rx="18" fill="#f0fdf4"/>
+  <rect x="112" y="76" width="176" height="22" rx="4" fill="#14532d"/>
+  <path d="M112 98 L288 98 L300 228 L214 228 L200 165 L186 228 L100 228 Z" fill="#15803d" stroke="#14532d" stroke-width="2.5"/>
+  <line x1="154" y1="98" x2="154" y2="228" stroke="#86efac" stroke-width="2" opacity="0.5"/>
+  <line x1="246" y1="98" x2="246" y2="228" stroke="#86efac" stroke-width="2" opacity="0.5"/>
+  <text x="200" y="274" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" font-weight="700" fill="#14532d">Boxers &amp; Breathable Lounge Shorts</text>
+</svg>

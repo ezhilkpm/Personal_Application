@@ -148,16 +148,28 @@ function getSubcategoryVisualGuide(
       buyingGuide: 'Pick 100% super-combed cotton with soft fabric-covered waistband to prevent skin marks during school sports.'
     };
   }
-  if (low.includes('brief') || low.includes('trunk') || low.includes('boxer') || low.includes('vest') || low.includes('thermal') || low.includes('bra') || low.includes('camisole')) {
+  if (low.includes('brief') || low.includes('trunk')) {
     return {
-      image: low.includes('vest') || low.includes('thermal')
-        ? '/images/styles/kids-innerwear.jpg'
-        : '/images/styles/pyjama-lounge.jpg',
-      brands: 'Jockey, Van Heusen, Enamor, Damensch, Amazon',
-      sizeTip: low.includes('bra')
-        ? 'Measure Underbust (even band size) & Full Bust (cup = Bust - Band difference).'
-        : 'Men/Women waist sizing: S (28-30"), M (32-34"), L (36-38"), XL (40-42").',
+      image: '/images/styles/mens-briefs.svg',
+      brands: 'Jockey, Van Heusen, Damensch, XYXX, Amazon',
+      sizeTip: 'Men/Unisex waist sizing: S (28-30"), M (32-34"), L (36-38"), XL (40-42").',
       buyingGuide: 'Look for tagless labels, breathable micromodal or combed cotton, and anti-roll waistbands.'
+    };
+  }
+  if (low.includes('boxer')) {
+    return {
+      image: '/images/styles/mens-boxers.svg',
+      brands: 'Jockey, Zudio, Marks & Spencer, Damensch, Amazon',
+      sizeTip: 'Waist sizing: S (28-30"), M (32-34"), L (36-38"), XL (40-42").',
+      buyingGuide: 'Pick 100% woven cotton or soft jersey boxers with concealed button fly and side pockets.'
+    };
+  }
+  if (low.includes('vest') || low.includes('thermal')) {
+    return {
+      image: '/images/styles/mens-thermals.svg',
+      brands: 'Jockey, Lux Cozi, Rupa, Van Heusen, Decathlon',
+      sizeTip: 'Chest sizing: S (80-85cm), M (90-95cm), L (100-105cm), XL (110cm).',
+      buyingGuide: 'Choose 100% combed cotton vests for summer and cotton-fleece thermals for winter.'
     };
   }
   if (categorySlug === 'footwear-sneakers' || low.includes('shoe') || low.includes('sneaker') || low.includes('sandal') || low.includes('heel') || low.includes('jutti')) {
@@ -178,16 +190,36 @@ function getSubcategoryVisualGuide(
     };
   }
   if (categorySlug === 'beauty-grooming' || low.includes('skincare') || low.includes('makeup') || low.includes('haircare') || low.includes('fragrance') || low.includes('beard')) {
+    const beautyImg = low.includes('makeup') || low.includes('lipstick')
+      ? '/images/styles/beauty-makeup.svg'
+      : low.includes('hair')
+      ? '/images/styles/beauty-haircare.svg'
+      : low.includes('fragrance') || low.includes('perfume')
+      ? '/images/styles/beauty-fragrance.svg'
+      : low.includes('beard') || low.includes('shav') || low.includes('trimmer')
+      ? '/images/styles/beauty-beard.svg'
+      : '/images/styles/beauty-grooming.jpg';
     return {
-      image: '/images/styles/beauty-grooming.jpg',
+      image: beautyImg,
       brands: 'Zudio Beauty, Minimalist, Loreal, Nivea, Beardo, Amazon',
       sizeTip: 'Record exact shade code (e.g. Warm Ivory / Matte 04), skin type (Oily/Dry/Combination), and batch expiry date.',
       buyingGuide: 'Always check PA++/SPF rating for sunscreens and patch-test new serums or fragrances.'
     };
   }
-  if (categorySlug === 'accessories-essentials' || low.includes('watch') || low.includes('sunglass') || low.includes('bag') || low.includes('belt') || low.includes('jewelry')) {
+  if (categorySlug === 'accessories-essentials' || low.includes('watch') || low.includes('sunglass') || low.includes('eyewear') || low.includes('bag') || low.includes('wallet') || low.includes('belt') || low.includes('tie') || low.includes('jewelry')) {
+    const accImg = low.includes('watch')
+      ? '/images/styles/acc-watches.svg'
+      : low.includes('sunglass') || low.includes('eyewear')
+      ? '/images/styles/acc-sunglasses.svg'
+      : low.includes('bag') || low.includes('backpack') || low.includes('wallet') || low.includes('clutch')
+      ? '/images/styles/acc-bags.svg'
+      : low.includes('belt') || low.includes('tie') || low.includes('cap') || low.includes('scarf')
+      ? '/images/styles/acc-belts-ties.svg'
+      : low.includes('jewelry') || low.includes('jewel')
+      ? '/images/styles/acc-jewelry.svg'
+      : '/images/styles/accessories-sample.jpg';
     return {
-      image: '/images/styles/accessories-sample.jpg',
+      image: accImg,
       brands: 'Titan, Fastrack, Pantaloons, Zudio, Wildcraft, Amazon',
       sizeTip: 'Watches: 38–42mm dial for medium wrists. Belts: buy 2" larger than trouser waist (e.g. 32" waist -> 34" belt).',
       buyingGuide: 'Check UV400 polarized lens rating on sunglasses and genuine/full-grain leather stitching on belts & wallets.'

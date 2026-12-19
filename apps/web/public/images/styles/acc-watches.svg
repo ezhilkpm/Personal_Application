@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 320" width="400" height="320">
+  <rect width="400" height="320" rx="18" fill="#f1f5f9"/>
+  <!-- Analog Watch -->
+  <rect x="115" y="45" width="38" height="210" rx="8" fill="#334155"/>
+  <circle cx="134" cy="150" r="46" fill="#e2e8f0" stroke="#0f172a" stroke-width="5"/>
+  <circle cx="134" cy="150" r="38" fill="#ffffff"/>
+  <line x1="134" y1="150" x2="134" y2="124" stroke="#0f172a" stroke-width="3" stroke-linecap="round"/>
+  <line x1="134" y1="150" x2="154" y2="158" stroke="#dc2626" stroke-width="2" stroke-linecap="round"/>
+  <!-- Smartwatch -->
+  <rect x="242" y="52" width="42" height="196" rx="10" fill="#1e293b"/>
+  <rect x="232" y="108" width="62" height="82" rx="16" fill="#0f172a" stroke="#38bdf8" stroke-width="3"/>
+  <text x="263" y="146" text-anchor="middle" font-family="system-ui, sans-serif" font-size="14" font-weight="800" fill="#38bdf8">10:09</text>
+  <text x="263" y="164" text-anchor="middle" font-family="system-ui, sans-serif" font-size="9" fill="#94a3b8">8,420 steps</text>
+  <text x="200" y="294" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" font-weight="700" fill="#0f172a">Watches &amp; Smartwatches</text>
+</svg>

@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 320" width="400" height="320">
+  <rect width="400" height="320" rx="18" fill="#f8fafc"/>
+  <path d="M150 58 Q200 78 250 58 L314 102 L298 192 L264 186 L264 242 L136 242 L136 186 L102 192 L86 102 Z" fill="#475569" stroke="#1e293b" stroke-width="2.5"/>
+  <text x="200" y="284" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" font-weight="700" fill="#0f172a">Vests &amp; Thermal Wear (Warm Cotton-Fleece)</text>
+</svg>

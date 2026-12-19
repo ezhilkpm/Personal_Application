@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 320" width="400" height="320">
+  <rect width="400" height="320" rx="18" fill="#f8fafc"/>
+  <path d="M68 162 L146 136 L205 166 Q288 170 312 206 L306 226 L66 226 Z" fill="#ffffff" stroke="#64748b" stroke-width="2.5"/>
+  <rect x="66" y="216" width="242" height="12" rx="4" fill="#cbd5e1"/>
+  <text x="200" y="274" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" font-weight="700" fill="#334155">White Canvas &amp; Mesh PT School Shoes</text>
+</svg>

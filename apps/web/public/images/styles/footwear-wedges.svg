@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 320" width="400" height="320">
+  <rect width="400" height="320" rx="18" fill="#fdf2f8"/>
+  <path d="M90 120 Q150 185 265 182 L310 198 L302 222 L84 222 Z" fill="#9d174d" stroke="#831843" stroke-width="2.5"/>
+  <path d="M95 190 L295 190 L295 224 L92 224 Z" fill="#d97706" opacity="0.85"/>
+  <text x="200" y="274" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" font-weight="700" fill="#831843">Platform Wedges &amp; Ethnic Wedges</text>
+</svg>

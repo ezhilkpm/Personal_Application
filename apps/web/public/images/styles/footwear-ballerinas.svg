@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 320" width="400" height="320">
+  <rect width="400" height="320" rx="18" fill="#fefce8"/>
+  <path d="M72 178 Q125 204 225 182 Q285 170 315 196 L305 216 L74 216 Z" fill="#be123c" stroke="#881337" stroke-width="2.5"/>
+  <ellipse cx="268" cy="176" rx="14" ry="7" fill="#fbbf24"/>
+  <text x="200" y="274" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" font-weight="700" fill="#881337">Cushioned Ballerinas, Loafers &amp; Mules</text>
+</svg>

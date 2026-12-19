@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 320" width="400" height="320">
+  <rect width="400" height="320" rx="18" fill="#ecfdf5"/>
+  <!-- Shampoo & Hair Serum Bottle -->
+  <rect x="122" y="96" width="68" height="140" rx="14" fill="#059669" stroke="#065f46" stroke-width="2.5"/>
+  <rect x="142" y="68" width="28" height="28" rx="4" fill="#0f172a"/>
+  <rect x="224" y="128" width="46" height="108" rx="10" fill="#f59e0b" stroke="#b45309" stroke-width="2.5"/>
+  <rect x="236" y="102" width="22" height="26" rx="4" fill="#78350f"/>
+  <text x="200" y="284" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" font-weight="700" fill="#065f46">Haircare, Shampoos &amp; Serums</text>
+</svg>

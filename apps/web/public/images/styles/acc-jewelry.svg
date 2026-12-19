@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 320" width="400" height="320">
+  <rect width="400" height="320" rx="18" fill="#fdf4ff"/>
+  <!-- Gold Necklace & Pendant -->
+  <path d="M115 70 Q200 185 285 70" fill="none" stroke="#d97706" stroke-width="5"/>
+  <polygon points="200,145 218,170 200,198 182,170" fill="#f59e0b" stroke="#b45309" stroke-width="2.5"/>
+  <!-- Gold Ring -->
+  <circle cx="135" cy="215" r="24" fill="none" stroke="#d97706" stroke-width="6"/>
+  <polygon points="135,178 145,190 135,198 125,190" fill="#38bdf8" stroke="#0284c7" stroke-width="1.5"/>
+  <text x="200" y="282" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" font-weight="700" fill="#0f172a">Jewelry &amp; Valuables (22K Gold / Silver)</text>
+</svg>

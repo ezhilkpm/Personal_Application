@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 320" width="400" height="320">
+  <rect width="400" height="320" rx="18" fill="#fffbeb"/>
+  <ellipse cx="200" cy="186" rx="128" ry="38" fill="#92400e" stroke="#78350f" stroke-width="3"/>
+  <path d="M135 162 Q200 132 265 162" fill="none" stroke="#d97706" stroke-width="14" stroke-linecap="round"/>
+  <circle cx="295" cy="184" r="14" fill="none" stroke="#b45309" stroke-width="6"/>
+  <text x="200" y="274" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" font-weight="700" fill="#78350f">Handcrafted Leather Kolhapuri Chappals</text>
+</svg>
