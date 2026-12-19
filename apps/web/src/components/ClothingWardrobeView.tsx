@@ -7,6 +7,7 @@ import {
   ClothingTypeKey,
   DEFAULT_PERSONAL_SIZES,
   getClothingTypesForViewer,
+  getSampleImageForStyle,
   getStylesForViewer,
   PersonalClothingSizes,
   VaultItem
@@ -370,6 +371,7 @@ export default function ClothingWardrobeView({
             >
               {stylesForType.map((style) => {
                 const rec = style.computePersonalRecommendation(sizes);
+                const sampleImg = getSampleImageForStyle(style);
                 return (
                   <div
                     key={style.id}
@@ -384,6 +386,27 @@ export default function ClothingWardrobeView({
                       gap: 10
                     }}
                   >
+                    <div
+                      style={{
+                        borderRadius: 12,
+                        overflow: 'hidden',
+                        border: '1px solid #e2e8f0',
+                        background: '#f8fafc',
+                        height: 220
+                      }}
+                    >
+                      <img
+                        src={sampleImg}
+                        alt={style.name}
+                        style={{
+                          width: '100%',
+                          height: '100%',
+                          objectFit: 'cover',
+                          objectPosition: 'top',
+                          display: 'block'
+                        }}
+                      />
+                    </div>
                     <div>
                       <div style={{ fontWeight: 800, fontSize: 15 }}>
                         {style.emoji} {style.name}
@@ -458,30 +481,76 @@ export default function ClothingWardrobeView({
             </button>
           </div>
 
-          {/* Personalized Size & Instruction Box */}
-          {(() => {
-            const rec = selectedStyle.computePersonalRecommendation(sizes);
-            return (
+          {/* Style Sample Image + Personalized Size & Instruction Box */}
+          <div
+            style={{
+              display: 'grid',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))',
+              gap: 16,
+              alignItems: 'center'
+            }}
+          >
+            <div
+              style={{
+                borderRadius: 14,
+                overflow: 'hidden',
+                border: '1px solid #cbd5e1',
+                background: '#f8fafc'
+              }}
+            >
+              <img
+                src={getSampleImageForStyle(selectedStyle)}
+                alt={selectedStyle.name}
+                style={{
+                  width: '100%',
+                  maxHeight: 340,
+                  objectFit: 'cover',
+                  objectPosition: 'top',
+                  display: 'block'
+                }}
+              />
               <div
                 style={{
+                  padding: '6px 10px',
+                  fontSize: 11,
+                  fontWeight: 700,
+                  color: '#1e40af',
                   background: '#eff6ff',
-                  border: '1px solid #bfdbfe',
-                  borderRadius: 14,
-                  padding: 16
+                  textAlign: 'center'
                 }}
               >
-                <div style={{ fontSize: 12, fontWeight: 800, color: '#1e40af', textTransform: 'uppercase' }}>
-                  🎯 Personalized Recommendation Using Your Saved Size
-                </div>
-                <div style={{ fontSize: 18, fontWeight: 900, color: '#0f172a', marginTop: 4 }}>
-                  {rec.recommendedSize}
-                </div>
-                <p style={{ margin: '6px 0 0', fontSize: 13, color: '#1e3a8a' }}>
-                  {rec.fitInstruction}
-                </p>
+                📸 Style Sample Model — {selectedStyle.name}
               </div>
-            );
-          })()}
+            </div>
+
+            {(() => {
+              const rec = selectedStyle.computePersonalRecommendation(sizes);
+              return (
+                <div
+                  style={{
+                    background: '#eff6ff',
+                    border: '1px solid #bfdbfe',
+                    borderRadius: 14,
+                    padding: 16,
+                    height: '100%',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    justifyContent: 'center'
+                  }}
+                >
+                  <div style={{ fontSize: 12, fontWeight: 800, color: '#1e40af', textTransform: 'uppercase' }}>
+                    🎯 Personalized Recommendation Using Your Saved Size
+                  </div>
+                  <div style={{ fontSize: 18, fontWeight: 900, color: '#0f172a', marginTop: 6 }}>
+                    {rec.recommendedSize}
+                  </div>
+                  <p style={{ margin: '8px 0 0', fontSize: 13, color: '#1e3a8a', lineHeight: 1.5 }}>
+                    {rec.fitInstruction}
+                  </p>
+                </div>
+              );
+            })()}
+          </div>
 
           {/* Required Measurements + Visual Measurement Guide Image */}
           <div

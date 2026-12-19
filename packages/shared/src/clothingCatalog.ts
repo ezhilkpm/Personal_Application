@@ -39,6 +39,7 @@ export interface ClothingStyleGuide {
   genderScope?: 'ALL' | 'MALE' | 'FEMALE';
   name: string;
   emoji: string;
+  sampleImage?: string;
   tagline: string;
   riseOrCollar: string;
   hemOrSleeve: string;
@@ -726,6 +727,32 @@ export const INDIAN_CLOTHING_STYLES: ClothingStyleGuide[] = [
     })
   }
 ];
+
+export function getSampleImageForStyle(style: ClothingStyleGuide): string {
+  if (style.sampleImage) return style.sampleImage;
+  const id = style.id;
+  if (id.includes('bootcut')) return '/images/styles/bootcut-jeans.jpg';
+  if (id.includes('mom-fit') || id.includes('wide-palazzo')) return '/images/styles/womens-mom-jeans.jpg';
+  if (id.includes('formal-trousers') || id.includes('chinos') || id.includes('oxford') || id.includes('linen')) {
+    return '/images/styles/mens-oxford-shirt.jpg';
+  }
+  if (id.includes('polo') || id.includes('henley')) return '/images/styles/polo-crewneck.jpg';
+  if (id.includes('oversized')) return '/images/styles/oversized-tee.jpg';
+  if (id.includes('dryfit') || id.includes('decathlon') || id.includes('track')) {
+    return '/images/styles/decathlon-trek.jpg';
+  }
+  if (id.includes('saree')) return '/images/styles/womens-saree.jpg';
+  if (id.includes('chudithar')) return '/images/styles/kurti-palazzo.jpg';
+  if (id.includes('pattu-pavadai')) return '/images/styles/womens-saree.jpg';
+  if (id.includes('trad')) return '/images/styles/traditional-kurta.jpg';
+  if (style.type === 'PANTS') return '/images/styles/straight-jeans.jpg';
+  if (style.type === 'SHIRTS') return '/images/styles/mens-oxford-shirt.jpg';
+  if (style.type === 'TSHIRTS') return '/images/styles/polo-crewneck.jpg';
+  if (style.type === 'SAREES') return '/images/styles/womens-saree.jpg';
+  if (style.type === 'CHUDITHAR') return '/images/styles/kurti-palazzo.jpg';
+  if (style.type === 'DECATHLON') return '/images/styles/decathlon-trek.jpg';
+  return '/images/styles/traditional-kurta.jpg';
+}
 
 export function getClothingTypesForViewer(
   viewerGender?: 'MALE' | 'FEMALE' | 'OTHER',
