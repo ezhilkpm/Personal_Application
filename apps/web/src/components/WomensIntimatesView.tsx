@@ -1,9 +1,10 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { VaultItem } from '@family-vault/shared';
 
 interface Props {
+  activeSubcategory: string;
   items: VaultItem[];
   onSaveToVault: (
     title: string,
@@ -17,6 +18,7 @@ interface Props {
 
 interface InnerwearStyleCard {
   id: string;
+  group: 'BRAS' | 'CAMISOLES_BRIEFS';
   name: string;
   image: string;
   coverage: string;
@@ -28,6 +30,7 @@ interface InnerwearStyleCard {
 const WOMENS_INNERWEAR_STYLES: InnerwearStyleCard[] = [
   {
     id: 'bra-full-coverage',
+    group: 'BRAS',
     name: 'Full Coverage Everyday Bra',
     image: '/images/styles/bra-full-coverage.svg',
     coverage: 'Full Cup Coverage • Broad Side Wings',
@@ -37,6 +40,7 @@ const WOMENS_INNERWEAR_STYLES: InnerwearStyleCard[] = [
   },
   {
     id: 'bra-tshirt',
+    group: 'BRAS',
     name: 'Seamless T-Shirt Bra',
     image: '/images/styles/bra-tshirt.svg',
     coverage: 'Smooth Molded Foam Cups • Zero Show-Through',
@@ -46,6 +50,7 @@ const WOMENS_INNERWEAR_STYLES: InnerwearStyleCard[] = [
   },
   {
     id: 'bra-demi',
+    group: 'BRAS',
     name: 'Demi / Balconette Bra',
     image: '/images/styles/bra-demi.svg',
     coverage: 'Half Cup • Wide-Set Straps',
@@ -55,6 +60,7 @@ const WOMENS_INNERWEAR_STYLES: InnerwearStyleCard[] = [
   },
   {
     id: 'bra-sports',
+    group: 'BRAS',
     name: 'High-Impact Sports Bra',
     image: '/images/styles/bra-sports.svg',
     coverage: 'Compression + Racerback Encapsulation',
@@ -64,6 +70,7 @@ const WOMENS_INNERWEAR_STYLES: InnerwearStyleCard[] = [
   },
   {
     id: 'bra-wireless',
+    group: 'BRAS',
     name: 'Wireless Comfort Bralette',
     image: '/images/styles/bra-wireless.svg',
     coverage: 'Wire-Free Soft Band • Gentle Support',
@@ -73,6 +80,7 @@ const WOMENS_INNERWEAR_STYLES: InnerwearStyleCard[] = [
   },
   {
     id: 'womens-camisole',
+    group: 'CAMISOLES_BRIEFS',
     name: 'Super-Combed Cotton Camisoles & Slips',
     image: '/images/styles/womens-camisole.svg',
     coverage: 'Adjustable Straps • Breathable Cotton',
@@ -82,21 +90,13 @@ const WOMENS_INNERWEAR_STYLES: InnerwearStyleCard[] = [
   },
   {
     id: 'womens-briefs',
+    group: 'CAMISOLES_BRIEFS',
     name: 'Hipster, Bikini & High-Waist Cotton Briefs',
     image: '/images/styles/womens-briefs.svg',
     coverage: 'Soft Anti-Roll Waistband • Tagless',
     brands: 'Jockey, Van Heusen, Enamor, Zudio',
     idealFor: 'Daily wear, saree petticoats & high-rise jeans',
     buyingTip: 'Match Hip measurement in inches (S=34-36", M=36-38", L=38-40", XL=40-42").'
-  },
-  {
-    id: 'womens-pyjama',
-    name: 'Cotton Pyjama Sets & Loungewear',
-    image: '/images/styles/pyjama-lounge.jpg',
-    coverage: 'Relaxed Combed Cotton • Drawstring Waist',
-    brands: 'Jockey, Zudio, Pantaloons, Amazon',
-    idealFor: 'Sleepwear, travel & relaxed home comfort',
-    buyingTip: 'Pre-shrunk cotton-modal blends stay soft across 50+ washes.'
   }
 ];
 
@@ -115,6 +115,7 @@ function calculateBraSize(underbust: number, bust: number) {
 }
 
 export default function WomensIntimatesView({
+  activeSubcategory,
   items,
   onSaveToVault,
   onDeleteItem,
@@ -126,72 +127,117 @@ export default function WomensIntimatesView({
   const [selectedStyle, setSelectedStyle] = useState<InnerwearStyleCard | null>(null);
   const [notice, setNotice] = useState('');
 
+  useEffect(() => {
+    setSelectedStyle(null);
+  }, [activeSubcategory]);
+
+  const isCamisoleBriefs = /camisole|slip|brief/i.test(activeSubcategory);
+  const filteredStyles = WOMENS_INNERWEAR_STYLES.filter(
+    (st) => st.group === (isCamisoleBriefs ? 'CAMISOLES_BRIEFS' : 'BRAS')
+  );
+
   const calc = calculateBraSize(underbust, bust);
 
   return (
     <div style={{ display: 'grid', gap: 16 }}>
-      {/* Interactive Bra Sizing Calculator */}
-      <div
-        className="card"
-        style={{
-          padding: 18,
-          background: 'linear-gradient(135deg, #fdf2f8 0%, #f5f3ff 100%)',
-          borderColor: '#fbcfe8',
-          display: 'grid',
-          gap: 12
-        }}
-      >
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8 }}>
-          <div>
-            <div style={{ fontWeight: 800, fontSize: 15, color: '#831843' }}>
-              📐 Interactive Bra &amp; Innerwear Size Calculator
+      {!isCamisoleBriefs ? (
+        /* Interactive Bra Sizing Calculator */
+        <div
+          className="card"
+          style={{
+            padding: 18,
+            background: 'linear-gradient(135deg, #fdf2f8 0%, #f5f3ff 100%)',
+            borderColor: '#fbcfe8',
+            display: 'grid',
+            gap: 12
+          }}
+        >
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8 }}>
+            <div>
+              <div style={{ fontWeight: 800, fontSize: 15, color: '#831843' }}>
+                📐 Interactive Bra &amp; Innerwear Size Calculator
+              </div>
+              <div style={{ fontSize: 12, color: '#6b21a8' }}>
+                Adjust your Underbust &amp; Full Bust measurements to find your exact size &amp; sister sizes
+              </div>
             </div>
-            <div style={{ fontSize: 12, color: '#6b21a8' }}>
-              Adjust your Underbust &amp; Full Bust measurements to find your exact size &amp; sister sizes
+            <div style={{ background: '#ffffff', padding: '8px 14px', borderRadius: 12, border: '1px solid #f9a8d4', textAlign: 'right' }}>
+              <div style={{ fontSize: 10, fontWeight: 700, color: '#9d174d', textTransform: 'uppercase' }}>
+                Calculated Fit Size
+              </div>
+              <div style={{ fontSize: 22, fontWeight: 900, color: '#be185d' }}>{calc.size}</div>
+              <div style={{ fontSize: 11, color: '#6b7280' }}>Sister Sizes: {calc.sisters}</div>
             </div>
           </div>
-          <div style={{ background: '#ffffff', padding: '8px 14px', borderRadius: 12, border: '1px solid #f9a8d4', textAlign: 'right' }}>
-            <div style={{ fontSize: 10, fontWeight: 700, color: '#9d174d', textTransform: 'uppercase' }}>
-              Calculated Fit Size
-            </div>
-            <div style={{ fontSize: 22, fontWeight: 900, color: '#be185d' }}>{calc.size}</div>
-            <div style={{ fontSize: 11, color: '#6b7280' }}>Sister Sizes: {calc.sisters}</div>
-          </div>
-        </div>
 
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 14 }}>
-          <div>
-            <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, fontWeight: 700, marginBottom: 4 }}>
-              <span>1. Underbust (in):</span>
-              <span>{underbust.toFixed(1)}&quot;</span>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 14 }}>
+            <div>
+              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, fontWeight: 700, marginBottom: 4 }}>
+                <span>1. Underbust (in):</span>
+                <span>{underbust.toFixed(1)}&quot;</span>
+              </div>
+              <input
+                type="range"
+                min={26}
+                max={44}
+                step={0.5}
+                value={underbust}
+                onChange={(e) => setUnderbust(Number(e.target.value))}
+                style={{ width: '100%' }}
+              />
             </div>
-            <input
-              type="range"
-              min={26}
-              max={44}
-              step={0.5}
-              value={underbust}
-              onChange={(e) => setUnderbust(Number(e.target.value))}
-              style={{ width: '100%' }}
-            />
-          </div>
-          <div>
-            <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, fontWeight: 700, marginBottom: 4 }}>
-              <span>2. Full Bust (in):</span>
-              <span>{bust.toFixed(1)}&quot;</span>
+            <div>
+              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, fontWeight: 700, marginBottom: 4 }}>
+                <span>2. Full Bust (in):</span>
+                <span>{bust.toFixed(1)}&quot;</span>
+              </div>
+              <input
+                type="range"
+                min={28}
+                max={50}
+                step={0.5}
+                value={bust}
+                onChange={(e) => setBust(Number(e.target.value))}
+                style={{ width: '100%' }}
+              />
             </div>
-            <input
-              type="range"
-              min={28}
-              max={50}
-              step={0.5}
-              value={bust}
-              onChange={(e) => setBust(Number(e.target.value))}
-              style={{ width: '100%' }}
-            />
           </div>
         </div>
-      </div>
+      ) : (
+        /* Hip & Waist Size Guide for Camisoles, Slips & Briefs */
+        <div
+          className="card"
+          style={{
+            padding: 18,
+            background: 'linear-gradient(135deg, #ecfdf5 0%, #eff6ff 100%)',
+            borderColor: '#a7f3d0',
+            display: 'grid',
+            gap: 10
+          }}
+        >
+          <div style={{ fontWeight: 800, fontSize: 15, color: '#065f46' }}>
+            📏 Hip &amp; Waist Size Guide (Camisoles, Slips &amp; Briefs)
+          </div>
+          <div style={{ fontSize: 12, color: '#047857' }}>
+            Measure around the fullest part of your hips (for briefs) and bust (for camisoles/slips).
+          </div>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(120px, 1fr))', gap: 8 }}>
+            {[
+              { sz: 'S', hip: '34-36"', bust: '32-34"' },
+              { sz: 'M', hip: '36-38"', bust: '34-36"' },
+              { sz: 'L', hip: '38-40"', bust: '36-38"' },
+              { sz: 'XL', hip: '40-42"', bust: '38-40"' },
+              { sz: 'XXL', hip: '42-45"', bust: '40-43"' }
+            ].map((row) => (
+              <div key={row.sz} style={{ background: '#ffffff', padding: '8px 10px', borderRadius: 10, border: '1px solid #d1fae5', fontSize: 11 }}>
+                <div style={{ fontWeight: 800, color: '#065f46', fontSize: 13 }}>{row.sz}</div>
+                <div style={{ color: '#374151' }}>Hip: {row.hip}</div>
+                <div style={{ color: '#6b7280' }}>Bust: {row.bust}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
 
       {notice && (
         <div style={{ padding: '8px 12px', background: '#dcfce7', color: '#166534', borderRadius: 8, fontSize: 12, fontWeight: 700 }}>
@@ -199,14 +245,16 @@ export default function WomensIntimatesView({
         </div>
       )}
 
-      {/* All Women's Innerwear Categories & Styles with Sample Images */}
+      {/* Filtered Women's Innerwear Categories & Styles with Sample Images */}
       {!selectedStyle ? (
         <div>
           <h3 style={{ margin: '0 0 12px', fontSize: 16, fontWeight: 800 }}>
-            All Women&apos;s Innerwear &amp; Loungewear Styles ({WOMENS_INNERWEAR_STYLES.length})
+            {isCamisoleBriefs
+              ? `Women's Camisoles, Slips & Briefs (${filteredStyles.length})`
+              : `Women's Everyday, T-Shirt & Sports Bras (${filteredStyles.length})`}
           </h3>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(240px, 1fr))', gap: 14 }}>
-            {WOMENS_INNERWEAR_STYLES.map((st) => (
+            {filteredStyles.map((st) => (
               <div
                 key={st.id}
                 onClick={() => setSelectedStyle(st)}

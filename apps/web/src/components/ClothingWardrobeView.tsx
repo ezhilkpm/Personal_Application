@@ -17,6 +17,7 @@ import VirtualFitScanner from './VirtualFitScanner';
 interface Props {
   token: string;
   items: VaultItem[];
+  initialType?: ClothingTypeKey | null;
   viewerGender?: 'MALE' | 'FEMALE' | 'OTHER';
   userAge?: number;
   isAdmin?: boolean;
@@ -35,6 +36,7 @@ const SIZE_STORAGE_KEY = 'pfv_personal_clothing_sizes';
 export default function ClothingWardrobeView({
   token,
   items,
+  initialType = null,
   viewerGender,
   userAge,
   isAdmin,
@@ -46,9 +48,14 @@ export default function ClothingWardrobeView({
   const [sizes, setSizes] = useState<PersonalClothingSizes>(DEFAULT_PERSONAL_SIZES);
   const [editingSizes, setEditingSizes] = useState(false);
   const [showGuideImage, setShowGuideImage] = useState(false);
-  const [selectedType, setSelectedType] = useState<ClothingTypeKey | null>(null);
+  const [selectedType, setSelectedType] = useState<ClothingTypeKey | null>(initialType ?? null);
   const [selectedStyle, setSelectedStyle] = useState<ClothingStyleGuide | null>(null);
   const [savedNotice, setSavedNotice] = useState('');
+
+  useEffect(() => {
+    setSelectedType(initialType ?? null);
+    setSelectedStyle(null);
+  }, [initialType]);
 
   useEffect(() => {
     if (typeof window === 'undefined') return;

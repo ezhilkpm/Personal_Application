@@ -1152,6 +1152,7 @@ export default function FamilyVaultModernPortal() {
               activeSubcategory.toLowerCase().includes('bra') ||
               activeSubcategory.toLowerCase().includes('camisole')) ? (
               <WomensIntimatesView
+                activeSubcategory={activeSubcategory}
                 items={visibleItems}
                 onSaveToVault={async (title, attributes, notes) => {
                   const created = await createClient(session.token).createItem({
@@ -1176,6 +1177,13 @@ export default function FamilyVaultModernPortal() {
               <ClothingWardrobeView
                 token={session.token}
                 items={visibleItems}
+                initialType={
+                  activeSubcategory.toLowerCase().includes('ramraj')
+                    ? 'TRADITIONAL'
+                    : /quechua|domyos|activewear/i.test(activeSubcategory)
+                      ? 'DECATHLON'
+                      : null
+                }
                 viewerGender={
                   session.user.role === 'OWNER'
                     ? adminGenderView === 'ALL'
