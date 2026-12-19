@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { PersonalClothingSizes } from '@family-vault/shared';
 import { getApiBaseUrl } from '../lib/offlineSync';
 
@@ -45,6 +45,12 @@ export default function VirtualFitScanner({
   const [error, setError] = useState('');
   const [result, setResult] = useState<TryOnResult | null>(null);
 
+  // Live Camera Snap state
+  const [snapTarget, setSnapTarget] = useState<'PRODUCT' | 'USER' | null>(null);
+  const [facingMode, setFacingMode] = useState<'user' | 'environment'>('user');
+  const videoRef = useRef<HTMLVideoElement | null>(null);
+  const streamRef = useRef<MediaStream | null>(null);
+
   useEffect(() => {
     if (initialProductQuery) setProductQuery(initialProductQuery);
   }, [initialProductQuery]);
@@ -56,10 +62,77 @@ export default function VirtualFitScanner({
     }
   }, []);
 
+  useEffect(() => {
+    return () => {
+      stopCameraStream();
+    };
+  }, []);
+
+  function stopCameraStream() {
+    if (streamRef.current) {
+      streamRef.current.getTracks().forEach((t) => t.stop());
+      streamRef.current = null;
+    }
+  }
+
+  async function startCamera(target: 'PRODUCT' | 'USER', mode: 'user' | 'environment') {
+    setError('');
+    stopCameraStream();
+    setSnapTarget(target);
+    setFacingMode(mode);
+
+    if (typeof navigator === 'undefined' || !navigator.mediaDevices?.getUserMedia) {
+      setError('Live camera is not available in this browser. Please use Upload Photo instead.');
+      setSnapTarget(null);
+      return;
+    }
+
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: mode },
+        audio: false
+      });
+      streamRef.current = stream;
+      if (videoRef.current) {
+        videoRef.current.srcObject = stream;
+        await videoRef.current.play();
+      }
+    } catch {
+      setError('Camera permission denied or no camera found. You can still upload a photo.');
+      setSnapTarget(null);
+    }
+  }
+
+  function captureSnap() {
+    const video = videoRef.current;
+    if (!video || !snapTarget) return;
+    const width = video.videoWidth || 640;
+    const height = video.videoHeight || 480;
+    const canvas = document.createElement('canvas');
+    canvas.width = width;
+    canvas.height = height;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    ctx.drawImage(video, 0, 0, width, height);
+    const dataUrl = canvas.toDataURL('image/jpeg', 0.9);
+    if (snapTarget === 'USER') {
+      setUserPhoto(dataUrl);
+    } else {
+      setProductPhoto(dataUrl);
+    }
+    stopCameraStream();
+    setSnapTarget(null);
+  }
+
+  function closeCamera() {
+    stopCameraStream();
+    setSnapTarget(null);
+  }
+
   async function handleGenerateFit(e: React.FormEvent) {
     e.preventDefault();
     if (!productQuery.trim() && !productPhoto) {
-      setError('Enter a product name/model (e.g. Decathlon Quechua MH100) or upload a product photo.');
+      setError('Enter a product name/model (e.g. Decathlon Quechua MH100) or scan/snap a product photo.');
       return;
     }
     setError('');
@@ -112,7 +185,7 @@ export default function VirtualFitScanner({
           📷 Scan Model Details &amp; Gemini Virtual Fit Preview
         </div>
         <div style={{ fontSize: 12, color: '#475569', marginTop: 2 }}>
-          Enter or scan any product (e.g. Decathlon Quechua MH100, Bootcut Jeans, Ramraj Veshti) to see how it fits you before buying.
+          Upload a photo or take a live camera snap of yourself &amp; the product to see how it fits you before buying.
         </div>
       </div>
 
@@ -133,9 +206,10 @@ export default function VirtualFitScanner({
           />
         </div>
 
+        {/* Upload & Live Camera Take Snap Controls */}
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
           <label className="btn btn-secondary" style={{ fontSize: 12 }}>
-            {productPhoto ? '✓ Product Photo Scanned' : '🏷️ Scan Product / Tag Photo'}
+            {productPhoto ? '✓ Product Photo Uploaded' : '🏷️ Upload Product Photo'}
             <input
               type="file"
               accept="image/*"
@@ -146,8 +220,17 @@ export default function VirtualFitScanner({
               }}
             />
           </label>
+          <button
+            type="button"
+            className="btn btn-secondary"
+            style={{ fontSize: 12 }}
+            onClick={() => void startCamera('PRODUCT', 'environment')}
+          >
+            📷 Take Snap (Product)
+          </button>
+
           <label className="btn btn-secondary" style={{ fontSize: 12 }}>
-            {userPhoto ? '✓ Your Photo Ready' : '🤳 Upload Your Photo (Optional)'}
+            {userPhoto ? '✓ Your Photo Uploaded' : '🖼️ Upload Your Photo'}
             <input
               type="file"
               accept="image/*"
@@ -158,11 +241,115 @@ export default function VirtualFitScanner({
               }}
             />
           </label>
+          <button
+            type="button"
+            className="btn btn-secondary"
+            style={{ fontSize: 12 }}
+            onClick={() => void startCamera('USER', 'user')}
+          >
+            🤳 Take Snap (Live Selfie)
+          </button>
+
           <button type="submit" className="btn btn-primary" disabled={loading}>
             {loading ? 'Generating Fit Preview...' : '✨ Show How It Fits Me'}
           </button>
         </div>
+
+        {/* Thumbnail Previews of Uploaded / Snapped Photos */}
+        {(productPhoto || userPhoto) && (
+          <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
+            {productPhoto && (
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8, background: '#fff', padding: 6, borderRadius: 10, border: '1px solid #cbd5e1' }}>
+                <img src={productPhoto} alt="Product Snap" style={{ width: 44, height: 44, objectFit: 'cover', borderRadius: 6 }} />
+                <span style={{ fontSize: 11, fontWeight: 700 }}>Product</span>
+                <button type="button" onClick={() => setProductPhoto('')} style={{ border: 'none', background: 'transparent', cursor: 'pointer', color: '#b91c1c', fontWeight: 700 }}>✕</button>
+              </div>
+            )}
+            {userPhoto && (
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8, background: '#fff', padding: 6, borderRadius: 10, border: '1px solid #cbd5e1' }}>
+                <img src={userPhoto} alt="Your Snap" style={{ width: 44, height: 44, objectFit: 'cover', borderRadius: 6 }} />
+                <span style={{ fontSize: 11, fontWeight: 700 }}>Your Photo</span>
+                <button type="button" onClick={() => setUserPhoto('')} style={{ border: 'none', background: 'transparent', cursor: 'pointer', color: '#b91c1c', fontWeight: 700 }}>✕</button>
+              </div>
+            )}
+          </div>
+        )}
       </form>
+
+      {/* Live Camera Snap Modal */}
+      {snapTarget && (
+        <div
+          style={{
+            position: 'fixed',
+            inset: 0,
+            background: 'rgba(15, 23, 42, 0.78)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            padding: 16,
+            zIndex: 70
+          }}
+        >
+          <div
+            style={{
+              width: '100%',
+              maxWidth: 480,
+              background: '#ffffff',
+              borderRadius: 18,
+              padding: 18,
+              display: 'grid',
+              gap: 12,
+              boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.45)'
+            }}
+          >
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <strong style={{ fontSize: 15, color: '#0f172a' }}>
+                {snapTarget === 'USER' ? '🤳 Take Live Snap (Your Photo)' : '📷 Take Live Snap (Product / Tag)'}
+              </strong>
+              <button
+                type="button"
+                onClick={closeCamera}
+                style={{ border: 'none', background: 'transparent', fontSize: 18, cursor: 'pointer', color: '#64748b' }}
+              >
+                ✕
+              </button>
+            </div>
+
+            <div style={{ borderRadius: 12, overflow: 'hidden', background: '#0f172a' }}>
+              <video
+                ref={videoRef}
+                autoPlay
+                playsInline
+                muted
+                style={{ width: '100%', maxHeight: 340, objectFit: 'cover', display: 'block' }}
+              />
+            </div>
+
+            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+              <button
+                type="button"
+                className="btn btn-primary"
+                style={{ flex: 1 }}
+                onClick={captureSnap}
+              >
+                📸 Capture Snap
+              </button>
+              <button
+                type="button"
+                className="btn btn-secondary"
+                onClick={() =>
+                  void startCamera(snapTarget, facingMode === 'user' ? 'environment' : 'user')
+                }
+              >
+                🔄 Switch Camera
+              </button>
+              <button type="button" className="btn btn-danger" onClick={closeCamera}>
+                Cancel
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {error && (
         <div style={{ background: '#fee2e2', color: '#b91c1c', padding: 8, borderRadius: 8, fontSize: 12 }}>
