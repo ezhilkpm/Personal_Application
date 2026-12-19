@@ -11,10 +11,13 @@ import {
   PersonalClothingSizes,
   VaultItem
 } from '@family-vault/shared';
+import VirtualFitScanner from './VirtualFitScanner';
 
 interface Props {
+  token: string;
   items: VaultItem[];
   viewerGender?: 'MALE' | 'FEMALE' | 'OTHER';
+  userAge?: number;
   isAdmin?: boolean;
   onSaveStyleToVault: (
     title: string,
@@ -29,8 +32,10 @@ interface Props {
 const SIZE_STORAGE_KEY = 'pfv_personal_clothing_sizes';
 
 export default function ClothingWardrobeView({
+  token,
   items,
   viewerGender,
+  userAge,
   isAdmin,
   onSaveStyleToVault,
   onDeleteItem,
@@ -275,6 +280,15 @@ export default function ClothingWardrobeView({
           </form>
         )}
       </div>
+
+      {/* Gemini Product Scan & Virtual Try-On */}
+      <VirtualFitScanner
+        token={token}
+        userGender={viewerGender}
+        userAge={userAge}
+        userSizes={sizes}
+        initialProductQuery={selectedStyle?.name || ''}
+      />
 
       {/* LEVEL A: CLOTHING TYPES ICON GRID (PANTS, SHIRTS, T-SHIRTS, ETC.) */}
       {!selectedType && (

@@ -4,7 +4,8 @@ export type ClothingTypeKey =
   | 'TSHIRTS'
   | 'SAREES'
   | 'CHUDITHAR'
-  | 'TRADITIONAL';
+  | 'TRADITIONAL'
+  | 'DECATHLON';
 
 export interface PersonalClothingSizes {
   waistInches: number;
@@ -101,6 +102,13 @@ export const CLOTHING_TYPES: Array<{
     title: 'Traditional & Festive',
     emoji: '🪔',
     subtitle: 'Double Veshti, Silk Kurta Pyjama & Pattu Pavadai'
+  },
+  {
+    key: 'DECATHLON',
+    genderScope: 'ALL',
+    title: 'Decathlon Sports & Trek',
+    emoji: '🏕️',
+    subtitle: 'Quechua Jackets, Kiprun Running, Domyos Gym & Nabaiji Swim'
   }
 ];
 
@@ -669,6 +677,52 @@ export const INDIAN_CLOTHING_STYLES: ClothingStyleGuide[] = [
     computePersonalRecommendation: (s) => ({
       recommendedSize: `Waist ${s.waistInches}" Skirt + Blouse ${s.chestInches}" (Height ${s.heightCm} cm)`,
       fitInstruction: `Match ${s.waistInches}" waist tie and ${s.heightCm} cm length.`
+    })
+  },
+
+  // ==================== DECATHLON SPORTS & OUTDOOR ====================
+  {
+    id: 'decathlon-quechua-jacket',
+    type: 'DECATHLON',
+    name: 'Decathlon Quechua MH100 Waterproof Trekking Jacket',
+    emoji: '🏕️',
+    tagline: '2-Layer Waterproof Breathable Shell with Underarm Vents',
+    riseOrCollar: 'High Storm Collar + Adjustable Hood',
+    hemOrSleeve: 'Velcro Storm Cuffs + Drop-Tail Hem',
+    fabricRecommendation: '100% Polyester with 5,000mm Waterproof Coating',
+    bestFor: 'Monsoon travel, hill stations, trekking & bike commutes',
+    requiredMeasurements: ['Chest (inches) + 2" layering allowance', 'Shoulder (inches)', 'Height (cm)'],
+    buyingGuideOnline: 'Decathlon European sizing runs slightly snug—if wearing a fleece underneath, size up 1.',
+    buyingGuideOffline: 'Try over a hoodie or sweatshirt in-store to confirm elbow & shoulder articulation.',
+    trialRoomChecks: [
+      'Layering Room: Zip fully over a mid-layer fleece; chest must not bind.',
+      'Hood Turn: Turn head left/right—hood should follow head without blocking side vision.'
+    ],
+    computePersonalRecommendation: (s) => ({
+      recommendedSize: `Decathlon EU ${s.chestInches >= 41 ? 'XL (42–44)' : s.chestInches >= 38 ? 'L (40)' : 'M (38)'}`,
+      fitInstruction: `For your ${s.chestInches}" chest & ${s.heightCm} cm height, pick ${s.chestInches >= 41 ? 'XL' : s.chestInches >= 38 ? 'L' : 'M'} so you can layer a fleece underneath.`
+    })
+  },
+  {
+    id: 'decathlon-domyos-track',
+    type: 'DECATHLON',
+    name: 'Decathlon Domyos Gym & Running Track Pants',
+    emoji: '🏃',
+    tagline: 'Lightweight Breathable Stretch Fabric with Zippered Pockets',
+    riseOrCollar: 'Elasticated Drawstring Waist',
+    hemOrSleeve: 'Tapered Ankle with Zip Cuff',
+    fabricRecommendation: '87% Recycled Polyester + 13% Elastane',
+    bestFor: 'Gym workouts, running, badminton & travel',
+    requiredMeasurements: ['Waist (inches)', 'Inseam (inches)'],
+    buyingGuideOnline: 'Check Decathlon India EU waist chart (S=29-30, M=31-32, L=33-35, XL=36-38).',
+    buyingGuideOffline: 'Perform 5 deep lunges—fabric should stretch without pulling down rear waist.',
+    trialRoomChecks: [
+      'Zipper Pocket Check: Phone fits securely without bouncing while jogging.',
+      'Calf Taper: Stretches smoothly over calves.'
+    ],
+    computePersonalRecommendation: (s) => ({
+      recommendedSize: `Decathlon ${s.waistInches <= 30 ? 'S (30")' : s.waistInches <= 32 ? 'M (32")' : s.waistInches <= 35 ? 'L (34")' : 'XL (36"+)'}`,
+      fitInstruction: `Matched to your ${s.waistInches}" waist & ${s.inseamInches}" inseam.`
     })
   }
 ];

@@ -332,6 +332,25 @@ function seedAdminOnly(db: DatabaseSync) {
         '💰 Fee Receipts & Scholarships'
       ],
       sortOrder: 10
+    },
+    {
+      id: 'cat_decathlon',
+      name: 'Decathlon Sports & Outdoor',
+      slug: 'decathlon-sports',
+      emoji: '🏕️',
+      description: 'Quechua Trekking, Kiprun Running, Domyos Gym, Nabaiji Swim & Cycling',
+      parentGroup: 'CLOTHING_AND_PERSONAL',
+      privacyLevel: 'PUBLIC_FAMILY',
+      genderScope: 'ALL',
+      subcategories: [
+        '🥾 Quechua Trekking & Rain Jackets',
+        '🏃 Kiprun Running Shoes & Gear',
+        '🏋️ Domyos Gym, Yoga & Track Pants',
+        '🏊 Nabaiji Swimwear & Goggles',
+        '🚴 Van Rysel / Rockrider Cycling & Helmets',
+        '🏸 Artengo Badminton & Racket Sports'
+      ],
+      sortOrder: 11
     }
   ];
 

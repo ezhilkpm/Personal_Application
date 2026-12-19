@@ -833,8 +833,13 @@ export default function FamilyVaultModernPortal() {
               </button>
             </div>
 
-            {activeSubcategory.toLowerCase().includes('clothing') ? (
+            {activeSubcategory.toLowerCase().includes('clothing') ||
+            activeSubcategory.toLowerCase().includes('ramraj') ||
+            activeSubcategory.toLowerCase().includes('quechua') ||
+            activeSubcategory.toLowerCase().includes('domyos') ||
+            activeSubcategory.toLowerCase().includes('activewear') ? (
               <ClothingWardrobeView
+                token={session.token}
                 items={visibleItems}
                 viewerGender={
                   session.user.role === 'OWNER'
@@ -843,6 +848,7 @@ export default function FamilyVaultModernPortal() {
                       : adminGenderView
                     : session.user.gender
                 }
+                userAge={session.user.age}
                 isAdmin={session.user.role === 'OWNER' && adminGenderView === 'ALL'}
                 onSaveStyleToVault={async (title, attributes, notes) => {
                   const created = await createClient(session.token).createItem({

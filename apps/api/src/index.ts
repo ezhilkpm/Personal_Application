@@ -645,6 +645,182 @@ Return ONLY valid JSON with keys:
     res.json(validateCategoryLocally(query));
   });
 
+  // --- GEMINI AI PRODUCT SCAN & VIRTUAL TRY-ON FIT GENERATOR ---
+  app.post('/api/ai/virtual-tryon', requireAuth, async (req: AuthedRequest, res) => {
+    const {
+      productQuery,
+      userGender,
+      userAge,
+      userSizes,
+      productPhotoBase64,
+      userPhotoBase64,
+      geminiApiKey
+    } = req.body as {
+      productQuery?: string;
+      userGender?: string;
+      userAge?: number;
+      userSizes?: Record<string, string | number>;
+      productPhotoBase64?: string;
+      userPhotoBase64?: string;
+      geminiApiKey?: string;
+    };
+
+    const queryText = (productQuery || '').trim();
+    if (!queryText && !productPhotoBase64) {
+      res.status(400).json({ error: 'Provide a product name/model code or scan a product photo.' });
+      return;
+    }
+
+    const genderLabel = userGender === 'FEMALE' ? 'Indian woman' : 'Indian man';
+    const ageLabel = userAge ? `${userAge}-year-old` : 'adult';
+    const sizesSummary = userSizes
+      ? `Waist ${userSizes.waistInches || 32}", Hip ${userSizes.hipInches || 38}", Chest ${userSizes.chestInches || 40}", Height ${userSizes.heightCm || 172} cm, Inseam ${userSizes.inseamInches || 30}"`
+      : 'Standard fit';
+
+    let fitSummary = `Recommended size for ${queryText || 'scanned product'} based on ${sizesSummary}:`;
+    let recommendedSize = userSizes?.shirtTag ? String(userSizes.shirtTag) : 'L / Waist 32';
+    let fitChecks: string[] = [
+      'Check shoulder/waist seam alignment in natural standing posture.',
+      'Perform 60-second sit & arm-raise test for comfort ease.'
+    ];
+    let generatedImageDataUrl = '';
+    let source: 'GEMINI_AI' | 'LOCAL_PREVIEW' = 'LOCAL_PREVIEW';
+
+    const apiKey = geminiApiKey || process.env.GEMINI_API_KEY;
+    if (apiKey) {
+      try {
+        // 1. Text + Vision analysis of scanned product & fit
+        const analysisParts: Array<{ text?: string; inlineData?: { mimeType: string; data: string } }> = [
+          {
+            text: `You are an Indian retail & Decathlon/Trends/Zudio/Jockey/Ramraj/Pantaloons/Amazon fit expert.
+Analyze the product "${queryText || 'shown in image'}" for a ${ageLabel} ${genderLabel} with measurements: ${sizesSummary}.
+Return ONLY JSON:
+{
+  "recommendedSize": "exact size to buy (e.g. EU L / Waist 32 x 30)",
+  "fitSummary": "2-sentence fit explanation",
+  "fitChecks": ["check 1", "check 2", "check 3"]
+}`
+          }
+        ];
+        if (productPhotoBase64) {
+          const clean = productPhotoBase64.replace(/^data:image\/\w+;base64,/, '');
+          analysisParts.push({ inlineData: { mimeType: 'image/jpeg', data: clean } });
+        }
+
+        const textRes = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
+          {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [{ parts: analysisParts }],
+              generationConfig: { responseMimeType: 'application/json' }
+            })
+          }
+        );
+
+        if (textRes.ok) {
+          const tData = (await textRes.json()) as {
+            candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
+          };
+          const raw = tData.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (raw) {
+            const parsed = JSON.parse(raw) as {
+              recommendedSize?: string;
+              fitSummary?: string;
+              fitChecks?: string[];
+            };
+            if (parsed.recommendedSize) recommendedSize = parsed.recommendedSize;
+            if (parsed.fitSummary) fitSummary = parsed.fitSummary;
+            if (Array.isArray(parsed.fitChecks) && parsed.fitChecks.length > 0) {
+              fitChecks = parsed.fitChecks;
+            }
+          }
+        }
+
+        // 2. Generate Virtual Try-On image showing the user wearing the product
+        const imgParts: Array<{ text?: string; inlineData?: { mimeType: string; data: string } }> = [
+          {
+            text: `Create a high-resolution studio fashion fit-preview photograph of a ${ageLabel} ${genderLabel} (${sizesSummary}) wearing: ${queryText || 'the scanned apparel item'}. Full-body standing pose on clean light gray studio background so the garment drape, length, and fit are clearly visible.`
+          }
+        ];
+        if (userPhotoBase64) {
+          const cleanUser = userPhotoBase64.replace(/^data:image\/\w+;base64,/, '');
+          imgParts.push({ inlineData: { mimeType: 'image/jpeg', data: cleanUser } });
+        }
+        if (productPhotoBase64) {
+          const cleanProd = productPhotoBase64.replace(/^data:image\/\w+;base64,/, '');
+          imgParts.push({ inlineData: { mimeType: 'image/jpeg', data: cleanProd } });
+        }
+
+        const imgRes = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash-exp-image-generation:generateContent?key=${encodeURIComponent(apiKey)}`,
+          {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [{ parts: imgParts }],
+              generationConfig: { responseModalities: ['TEXT', 'IMAGE'] }
+            })
+          }
+        );
+
+        if (imgRes.ok) {
+          const iData = (await imgRes.json()) as {
+            candidates?: Array<{
+              content?: { parts?: Array<{ inlineData?: { mimeType?: string; data?: string } }> };
+            }>;
+          };
+          const imgPart = iData.candidates?.[0]?.content?.parts?.find((p) => p.inlineData?.data);
+          if (imgPart?.inlineData?.data) {
+            const mime = imgPart.inlineData.mimeType || 'image/png';
+            generatedImageDataUrl = `data:${mime};base64,${imgPart.inlineData.data}`;
+            source = 'GEMINI_AI';
+          }
+        }
+      } catch {
+        // Fallback to local studio fit preview below
+      }
+    }
+
+    if (!generatedImageDataUrl) {
+      const safeTitle = (queryText || 'Scanned Product').replace(/[<>&"']/g, '').slice(0, 36);
+      const safeSize = recommendedSize.replace(/[<>&"']/g, '').slice(0, 28);
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="640" height="420" viewBox="0 0 640 420">
+        <defs>
+          <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#f8fafc"/>
+            <stop offset="100%" stop-color="#e0f2fe"/>
+          </linearGradient>
+        </defs>
+        <rect width="640" height="420" rx="20" fill="url(#bg)"/>
+        <circle cx="170" cy="85" r="32" fill="#1e293b"/>
+        <path d="M120 130 Q170 115 220 130 L245 240 L215 245 L205 175 L205 365 L175 365 L175 255 L165 255 L165 365 L135 365 L135 175 L125 245 L95 240 Z" fill="#1d4ed8" opacity="0.9"/>
+        <line x1="128" y1="165" x2="212" y2="165" stroke="#fbbf24" stroke-width="2" stroke-dasharray="5,4"/>
+        <line x1="135" y1="240" x2="205" y2="240" stroke="#fbbf24" stroke-width="2" stroke-dasharray="5,4"/>
+        <rect x="280" y="45" width="320" height="330" rx="16" fill="#ffffff" stroke="#cbd5e1"/>
+        <text x="305" y="85" font-family="Arial, sans-serif" font-size="13" font-weight="bold" fill="#1d4ed8">VIRTUAL FIT PREVIEW</text>
+        <text x="305" y="118" font-family="Arial, sans-serif" font-size="18" font-weight="bold" fill="#0f172a">${safeTitle}</text>
+        <text x="305" y="152" font-family="Arial, sans-serif" font-size="13" fill="#475569">Profile: ${ageLabel} ${genderLabel}</text>
+        <rect x="305" y="175" width="270" height="64" rx="10" fill="#ecfdf5" stroke="#a7f3d0"/>
+        <text x="320" y="200" font-family="Arial, sans-serif" font-size="12" font-weight="bold" fill="#065f46">RECOMMENDED SIZE TO BUY</text>
+        <text x="320" y="224" font-family="Arial, sans-serif" font-size="16" font-weight="bold" fill="#047857">${safeSize}</text>
+        <text x="305" y="275" font-family="Arial, sans-serif" font-size="12" fill="#334155">Add your Gemini API Key in the scanner</text>
+        <text x="305" y="295" font-family="Arial, sans-serif" font-size="12" fill="#334155">to generate a photorealistic AI try-on photo.</text>
+      </svg>`;
+      generatedImageDataUrl = `data:image/svg+xml;base64,${Buffer.from(svg, 'utf8').toString('base64')}`;
+    }
+
+    res.json({
+      productQuery: queryText || 'Scanned Product',
+      recommendedSize,
+      fitSummary,
+      fitChecks,
+      generatedImageDataUrl,
+      source
+    });
+  });
+
   // --- OFFLINE/ONLINE SYNC ENGINE ---
   app.get('/api/sync', requireAuth, (req: AuthedRequest, res) => {
     const familyId = req.user!.familyId;
