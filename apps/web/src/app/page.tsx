@@ -3,6 +3,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { AuthSession, VaultCategory, VaultItem } from '@family-vault/shared';
 import ClothingWardrobeView from '../components/ClothingWardrobeView';
+import WomensIntimatesView from '../components/WomensIntimatesView';
 import {
   clearPendingQueues,
   createClient,
@@ -159,9 +160,18 @@ function getSubcategoryVisualGuide(
     };
   }
   if (categorySlug === 'footwear-sneakers' || low.includes('shoe') || low.includes('sneaker') || low.includes('sandal') || low.includes('heel') || low.includes('jutti')) {
+    const footImg = low.includes('heel') || low.includes('wedge') || low.includes('ballerina')
+      ? '/images/styles/womens-heels.svg'
+      : low.includes('jutti') || low.includes('kolhapuri')
+      ? '/images/styles/ethnic-juttis.svg'
+      : low.includes('running') || low.includes('sport')
+      ? '/images/styles/running-shoes.svg'
+      : low.includes('flip') || low.includes('slide') || low.includes('sandal')
+      ? '/images/styles/slides-sandals.jpg'
+      : '/images/styles/footwear-sample.jpg';
     return {
-      image: '/images/styles/footwear-sample.jpg',
-      brands: 'Bata, Zudio, Reliance Trends, Skechers, Decathlon, Amazon',
+      image: footImg,
+      brands: 'Bata, Zudio, Reliance Trends, Skechers, Metro, Decathlon, Amazon',
       sizeTip: 'Measure foot length in cm (heel to longest toe) and leave 0.8–1.0 cm toe clearance (e.g. 26.5 cm = UK 8 / EU 42).',
       buyingGuide: 'Try shoes in the evening when feet are slightly expanded; check arch support and flexible forefoot.'
     };
@@ -1137,7 +1147,28 @@ export default function FamilyVaultModernPortal() {
               </button>
             </div>
 
-            {activeSubcategory.toLowerCase().includes('clothing') ||
+            {activeCategory.slug === 'intimates-loungewear' &&
+            (activeSubcategory.toLowerCase().includes('women') ||
+              activeSubcategory.toLowerCase().includes('bra') ||
+              activeSubcategory.toLowerCase().includes('camisole')) ? (
+              <WomensIntimatesView
+                items={visibleItems}
+                onSaveToVault={async (title, attributes, notes) => {
+                  const created = await createClient(session.token).createItem({
+                    memberId: session.user.memberId,
+                    categoryId: activeCategory.id,
+                    subcategory: activeSubcategory,
+                    title,
+                    attributes,
+                    notes
+                  });
+                  setItems((prev) => [created, ...prev]);
+                }}
+                onDeleteItem={handleDeleteItem}
+                onUploadProof={handleUploadProof}
+                onDownloadProof={handleDownloadProof}
+              />
+            ) : activeSubcategory.toLowerCase().includes('clothing') ||
             activeSubcategory.toLowerCase().includes('ramraj') ||
             activeSubcategory.toLowerCase().includes('quechua') ||
             activeSubcategory.toLowerCase().includes('domyos') ||
