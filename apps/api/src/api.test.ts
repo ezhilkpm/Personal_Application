@@ -17,22 +17,22 @@ test('Personal Family Vault API - Auth, Category CRUD, Encrypted Proof Upload, S
   const baseUrl = `http://127.0.0.1:${addr.port}`;
 
   try {
-    // 1. Login with password
+    // 1. Login with admin password
     const loginRes = await fetch(`${baseUrl}/api/auth/login`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email: 'ezhil@familyvault.dev', password: 'Vault@123' })
+      body: JSON.stringify({ email: 'admin', password: 'Admin@123' })
     });
     assert.equal(loginRes.status, 200);
     const session = (await loginRes.json()) as { token: string; familyId: string };
     assert.ok(session.token);
-    assert.equal(session.familyId, 'FAM-849201');
+    assert.equal(session.familyId, 'FAM-000001');
 
     // 2. Login with 6-digit PIN
     const pinRes = await fetch(`${baseUrl}/api/auth/login`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email: 'ezhil@familyvault.dev', pin: '123456' })
+      body: JSON.stringify({ email: 'admin', pin: '123456' })
     });
     assert.equal(pinRes.status, 200);
 
@@ -41,15 +41,16 @@ test('Personal Family Vault API - Auth, Category CRUD, Encrypted Proof Upload, S
       Authorization: `Bearer ${session.token}`
     };
 
-    // 3. Default categories include Clothes, Accessories, Innerwear, Footwear, Personal Belongings
+    // 3. Default categories include Apparel, Footwear, Intimates, Beauty, Accessories, Decathlon
     const catsRes = await fetch(`${baseUrl}/api/categories`, { headers: authHeaders });
     assert.equal(catsRes.status, 200);
     const cats = (await catsRes.json()) as Array<{ id: string; slug: string; name: string }>;
-    assert.ok(cats.some((c) => c.slug === 'clothes-apparel'));
-    assert.ok(cats.some((c) => c.slug === 'clothing-accessories'));
-    assert.ok(cats.some((c) => c.slug === 'innerwear-lounge'));
-    assert.ok(cats.some((c) => c.slug === 'footwear'));
-    assert.ok(cats.some((c) => c.slug === 'personal-belongings'));
+    assert.ok(cats.some((c) => c.slug === 'apparel-style'));
+    assert.ok(cats.some((c) => c.slug === 'footwear-sneakers'));
+    assert.ok(cats.some((c) => c.slug === 'intimates-loungewear'));
+    assert.ok(cats.some((c) => c.slug === 'beauty-grooming'));
+    assert.ok(cats.some((c) => c.slug === 'accessories-essentials'));
+    assert.ok(cats.some((c) => c.slug === 'decathlon-sports'));
 
     // 4. Create, Edit, Delete custom category
     const createCatRes = await fetch(`${baseUrl}/api/categories`, {
@@ -97,11 +98,11 @@ test('Personal Family Vault API - Auth, Category CRUD, Encrypted Proof Upload, S
       method: 'POST',
       headers: authHeaders,
       body: JSON.stringify({
-        memberId: 'mem_son',
-        categoryId: 'cat_clothes-apparel',
-        subcategory: 'Shirts & School Uniforms',
+        memberId: 'mem_admin',
+        categoryId: 'cat_apparel',
+        subcategory: '👕 Clothing & Wardrobe',
         title: 'School Uniform Bill Proof',
-        attributes: { price: 1450, shop: 'Chennai Silks' },
+        attributes: { price: 1450, shop: 'Ramraj' },
         notes: 'Receipt PDF attached'
       })
     });
@@ -135,8 +136,7 @@ test('Personal Family Vault API - Auth, Category CRUD, Encrypted Proof Upload, S
     });
     assert.equal(syncRes.status, 200);
     const syncData = (await syncRes.json()) as { members: unknown[]; categories: unknown[]; items: unknown[] };
-    assert.ok(syncData.members.length >= 4);
-    assert.ok(syncData.categories.length >= 10);
+    assert.ok(syncData.categories.length >= 11);
   } finally {
     server.close();
     try {

@@ -37,6 +37,42 @@ import {
 
 const API_URL = process.env.EXPO_PUBLIC_API_URL || 'http://localhost:4100';
 
+function filterMobileSubcategories(
+  subs: string[],
+  activeGender: 'ALL' | 'MALE' | 'FEMALE' | 'OTHER'
+): string[] {
+  if (activeGender === 'ALL' || activeGender === 'OTHER') return subs;
+  return subs.filter((sub) => {
+    const low = sub.toLowerCase();
+    if (activeGender === 'MALE') {
+      return !/saree|kurti|anarkali|heel|women|girl|makeup|lipstick/.test(low);
+    }
+    if (activeGender === 'FEMALE') {
+      return !/men's|ramraj veshti|beard/.test(low);
+    }
+    return true;
+  });
+}
+
+function getMobileCategoryMeta(
+  cat: VaultCategory,
+  activeGender: 'ALL' | 'MALE' | 'FEMALE' | 'OTHER'
+) {
+  if (activeGender === 'MALE') {
+    if (cat.slug === 'apparel-style') return { emoji: '👔', name: "Men's Apparel & Style" };
+    if (cat.slug === 'footwear-sneakers') return { emoji: '👞', name: "Men's Footwear" };
+    if (cat.slug === 'beauty-grooming') return { emoji: '🧔', name: "Men's Grooming & Care" };
+  }
+  if (activeGender === 'FEMALE') {
+    if (cat.slug === 'apparel-style') return { emoji: '👗', name: "Women's Apparel & Style" };
+    if (cat.slug === 'footwear-sneakers') return { emoji: '👠', name: "Women's Footwear & Heels" };
+    if (cat.slug === 'intimates-loungewear') return { emoji: '👙', name: "Women's Intimates" };
+    if (cat.slug === 'beauty-grooming') return { emoji: '💄', name: 'Beauty & Skincare' };
+    if (cat.slug === 'accessories-essentials') return { emoji: '👜', name: "Women's Bags & Jewelry" };
+  }
+  return { emoji: cat.emoji, name: cat.name };
+}
+
 export default function MobileVaultApp() {
   const [initializing, setInitializing] = useState(true);
   const [session, setSession] = useState<AuthSession | null>(null);
@@ -484,23 +520,28 @@ export default function MobileVaultApp() {
       </View>
 
       <ScrollView contentContainerStyle={{ padding: 14, gap: 12 }}>
-        {/* LEVEL 1: CATEGORY ICON GRID */}
+        {/* LEVEL 1: CATEGORY ICON GRID (GENDER-ADAPTIVE) */}
         {!activeCategory && (
           <View style={styles.grid}>
-            {visibleCategories.map((cat) => (
-              <TouchableOpacity
-                key={cat.id}
-                style={styles.iconCard}
-                onPress={() => {
-                  setActiveCategoryId(cat.id);
-                  setActiveSubcategory(null);
-                }}
-              >
-                <Text style={styles.iconEmoji}>{cat.emoji}</Text>
-                <Text style={styles.iconTitle}>{cat.name}</Text>
-                <Text style={styles.iconSub}>{cat.subcategories.length} Sub-categories</Text>
-              </TouchableOpacity>
-            ))}
+            {visibleCategories.map((cat) => {
+              const activeGender = isAdmin ? 'ALL' : session.user.gender || 'ALL';
+              const meta = getMobileCategoryMeta(cat, activeGender);
+              const visibleSubs = filterMobileSubcategories(cat.subcategories, activeGender);
+              return (
+                <TouchableOpacity
+                  key={cat.id}
+                  style={styles.iconCard}
+                  onPress={() => {
+                    setActiveCategoryId(cat.id);
+                    setActiveSubcategory(null);
+                  }}
+                >
+                  <Text style={styles.iconEmoji}>{meta.emoji}</Text>
+                  <Text style={styles.iconTitle}>{meta.name}</Text>
+                  <Text style={styles.iconSub}>{visibleSubs.length} Sub-categories</Text>
+                </TouchableOpacity>
+              );
+            })}
           </View>
         )}
 
@@ -516,7 +557,10 @@ export default function MobileVaultApp() {
               </TouchableOpacity>
             </View>
             <View style={styles.grid}>
-              {activeCategory.subcategories.map((sub) => (
+              {filterMobileSubcategories(
+                activeCategory.subcategories,
+                isAdmin ? 'ALL' : session.user.gender || 'ALL'
+              ).map((sub) => (
                 <TouchableOpacity
                   key={sub}
                   style={styles.iconCard}
@@ -549,7 +593,11 @@ export default function MobileVaultApp() {
               </Text>
             </TouchableOpacity>
 
-            {activeSubcategory.toLowerCase().includes('clothing') ? (
+            {activeSubcategory.toLowerCase().includes('clothing') ||
+            activeSubcategory.toLowerCase().includes('ramraj') ||
+            activeSubcategory.toLowerCase().includes('quechua') ||
+            activeSubcategory.toLowerCase().includes('domyos') ||
+            activeSubcategory.toLowerCase().includes('activewear') ? (
               !selectedClothingType ? (
                 <View style={styles.grid}>
                   {visibleClothingTypes.map((ct) => (
