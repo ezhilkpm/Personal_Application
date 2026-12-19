@@ -1,6 +1,6 @@
 import * as SQLite from 'expo-sqlite';
 import {
-  DEFAULT_FAMILY_CATEGORIES,
+  AuthSession,
   FamilyMember,
   SyncPullResponse,
   VaultCategory,
@@ -8,6 +8,14 @@ import {
 } from '@family-vault/shared';
 
 const DB_NAME = 'personal_family_vault_encrypted.db';
+
+export type MobileSecurityMode = 'BIOMETRIC' | 'PIN' | 'DEVICE_LOCK';
+
+export interface MobileSecurityConfig {
+  configured: boolean;
+  mode: MobileSecurityMode;
+  pin?: string;
+}
 
 let dbInstance: SQLite.SQLiteDatabase | null = null;
 
@@ -38,6 +46,56 @@ export async function getMobileDb(): Promise<SQLite.SQLiteDatabase> {
   `);
   dbInstance = db;
   return db;
+}
+
+export async function saveAuthSessionToMobileDb(session: AuthSession | null) {
+  const db = await getMobileDb();
+  if (!session) {
+    await db.runAsync('DELETE FROM kv_meta WHERE key = ?', ['auth_session']);
+    return;
+  }
+  await db.runAsync(
+    'INSERT OR REPLACE INTO kv_meta (key, value) VALUES (?, ?)',
+    ['auth_session', JSON.stringify(session)]
+  );
+}
+
+export async function loadAuthSessionFromMobileDb(): Promise<AuthSession | null> {
+  const db = await getMobileDb();
+  const row = await db.getFirstAsync<{ value: string }>(
+    'SELECT value FROM kv_meta WHERE key = ?',
+    ['auth_session']
+  );
+  if (!row) return null;
+  try {
+    return JSON.parse(row.value) as AuthSession;
+  } catch {
+    return null;
+  }
+}
+
+export async function saveSecurityConfigToMobileDb(config: MobileSecurityConfig) {
+  const db = await getMobileDb();
+  await db.runAsync(
+    'INSERT OR REPLACE INTO kv_meta (key, value) VALUES (?, ?)',
+    ['security_config', JSON.stringify(config)]
+  );
+}
+
+export async function loadSecurityConfigFromMobileDb(): Promise<MobileSecurityConfig> {
+  const db = await getMobileDb();
+  const row = await db.getFirstAsync<{ value: string }>(
+    'SELECT value FROM kv_meta WHERE key = ?',
+    ['security_config']
+  );
+  if (!row) {
+    return { configured: false, mode: 'DEVICE_LOCK' };
+  }
+  try {
+    return JSON.parse(row.value) as MobileSecurityConfig;
+  } catch {
+    return { configured: false, mode: 'DEVICE_LOCK' };
+  }
 }
 
 export async function saveSyncSnapshotToMobileDb(snapshot: SyncPullResponse) {
@@ -74,34 +132,13 @@ export async function loadOfflineSnapshotFromMobileDb(): Promise<{
   const catRows = await db.getAllAsync<{ payload: string }>('SELECT payload FROM local_categories');
   const itemRows = await db.getAllAsync<{ payload: string }>('SELECT payload FROM local_items');
 
-  const categories = catRows.map((r) => JSON.parse(r.payload) as VaultCategory).filter((c) => !c.deletedAt);
-  if (categories.length === 0) {
-    const now = new Date().toISOString();
-    return {
-      members: memberRows.map((r) => JSON.parse(r.payload) as FamilyMember),
-      categories: DEFAULT_FAMILY_CATEGORIES.map((t, i) => ({
-        id: `cat_${t.slug}`,
-        familyId: 'FAM-849201',
-        name: t.name,
-        slug: t.slug,
-        emoji: t.emoji,
-        description: t.description,
-        parentGroup: t.parentGroup,
-        privacyLevel: t.privacyLevel,
-        genderScope: t.genderScope,
-        subcategories: t.subcategories,
-        isSystemDefault: true,
-        sortOrder: i + 1,
-        createdAt: now,
-        updatedAt: now
-      })),
-      items: itemRows.map((r) => JSON.parse(r.payload) as VaultItem)
-    };
-  }
-
   return {
     members: memberRows.map((r) => JSON.parse(r.payload) as FamilyMember),
-    categories,
-    items: itemRows.map((r) => JSON.parse(r.payload) as VaultItem).filter((i) => !i.deletedAt)
+    categories: catRows
+      .map((r) => JSON.parse(r.payload) as VaultCategory)
+      .filter((c) => !c.deletedAt),
+    items: itemRows
+      .map((r) => JSON.parse(r.payload) as VaultItem)
+      .filter((i) => !i.deletedAt)
   };
 }

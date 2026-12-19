@@ -430,6 +430,33 @@ export default function FamilyVaultModernPortal() {
           >
             Admin Login: <code>admin</code> / <code>Admin@123</code>
           </div>
+
+          <div
+            style={{
+              marginTop: 14,
+              padding: 14,
+              background: '#eff6ff',
+              border: '1px solid #bfdbfe',
+              borderRadius: 12,
+              display: 'grid',
+              gap: 8
+            }}
+          >
+            <div style={{ fontWeight: 800, fontSize: 13, color: '#1e3a8a' }}>
+              📱 Get the Mobile App (Android)
+            </div>
+            <div style={{ fontSize: 11, color: '#334155' }}>
+              Sign in once, then set Fingerprint, Face ID, or 6-Digit PIN unlock with local encrypted DB sync.
+            </div>
+            <a
+              href="/downloads/Personal-Family-Vault.apk"
+              download="Personal-Family-Vault.apk"
+              className="btn btn-primary"
+              style={{ textDecoration: 'none', textAlign: 'center' }}
+            >
+              ⬇️ Download Android App (.apk)
+            </a>
+          </div>
         </div>
       </div>
     );
@@ -508,6 +535,14 @@ export default function FamilyVaultModernPortal() {
           <button className="btn btn-secondary" onClick={() => void syncNow(session)}>
             🔄 Sync
           </button>
+          <a
+            href="/downloads/Personal-Family-Vault.apk"
+            download="Personal-Family-Vault.apk"
+            className="btn btn-secondary"
+            style={{ textDecoration: 'none' }}
+          >
+            📱 Get App
+          </a>
           <button className="btn btn-danger" onClick={handleLogout}>
             Sign Out
           </button>

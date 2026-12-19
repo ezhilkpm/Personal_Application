@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
@@ -14,83 +14,179 @@ import * as LocalAuthentication from 'expo-local-authentication';
 import * as DocumentPicker from 'expo-document-picker';
 import {
   AuthSession,
-  FamilyMember,
+  ClothingStyleGuide,
+  ClothingTypeKey,
+  DEFAULT_PERSONAL_SIZES,
   FamilyVaultClient,
+  getClothingTypesForViewer,
+  getStylesForViewer,
+  PersonalClothingSizes,
   VaultCategory,
   VaultItem
 } from '@family-vault/shared';
 import {
+  loadAuthSessionFromMobileDb,
   loadOfflineSnapshotFromMobileDb,
+  loadSecurityConfigFromMobileDb,
+  MobileSecurityConfig,
+  MobileSecurityMode,
+  saveAuthSessionToMobileDb,
+  saveSecurityConfigToMobileDb,
   saveSyncSnapshotToMobileDb
 } from '../src/localDb';
 
 const API_URL = process.env.EXPO_PUBLIC_API_URL || 'http://localhost:4100';
 
-export default function MobileVaultHome() {
+export default function MobileVaultApp() {
+  const [initializing, setInitializing] = useState(true);
   const [session, setSession] = useState<AuthSession | null>(null);
-  const [email, setEmail] = useState('ezhil@familyvault.dev');
-  const [pin, setPin] = useState('123456');
+  const [security, setSecurity] = useState<MobileSecurityConfig>({
+    configured: false,
+    mode: 'DEVICE_LOCK'
+  });
+  const [isUnlocked, setIsUnlocked] = useState(false);
+
+  // Login / Registration form state
+  const [authMode, setAuthMode] = useState<'LOGIN' | 'REGISTER'>('LOGIN');
+  const [email, setEmail] = useState('admin');
+  const [password, setPassword] = useState('Admin@123');
+  const [regName, setRegName] = useState('');
+  const [regAge, setRegAge] = useState('28');
+  const [regGender, setRegGender] = useState<'MALE' | 'FEMALE'>('MALE');
   const [loading, setLoading] = useState(false);
 
-  const [members, setMembers] = useState<FamilyMember[]>([]);
+  // Security setup / unlock PIN
+  const [setupMode, setSetupMode] = useState<MobileSecurityMode>('BIOMETRIC');
+  const [setupPin, setSetupPin] = useState('');
+  const [unlockPinInput, setUnlockPinInput] = useState('');
+
+  // Vault data & navigation
   const [categories, setCategories] = useState<VaultCategory[]>([]);
   const [items, setItems] = useState<VaultItem[]>([]);
-  const [selectedMemberId, setSelectedMemberId] = useState<string>('ALL');
-  const [selectedCategoryId, setSelectedCategoryId] = useState<string>('ALL');
-  const [syncText, setSyncText] = useState('Local DB Ready');
+  const [syncText, setSyncText] = useState('Local Encrypted DB');
+  const [activeCategoryId, setActiveCategoryId] = useState<string | null>(null);
+  const [activeSubcategory, setActiveSubcategory] = useState<string | null>(null);
 
-  // Create Category quick form
-  const [newCatName, setNewCatName] = useState('');
+  // Clothing & Wardrobe state
+  const [sizes, setSizes] = useState<PersonalClothingSizes>(DEFAULT_PERSONAL_SIZES);
+  const [selectedClothingType, setSelectedClothingType] = useState<ClothingTypeKey | null>(null);
+  const [selectedStyle, setSelectedStyle] = useState<ClothingStyleGuide | null>(null);
   const [newItemTitle, setNewItemTitle] = useState('');
 
   useEffect(() => {
-    void loadOfflineSnapshotFromMobileDb().then((snap) => {
-      if (snap.members.length > 0) setMembers(snap.members);
-      if (snap.categories.length > 0) setCategories(snap.categories);
-      if (snap.items.length > 0) setItems(snap.items);
-    });
+    void bootstrap();
   }, []);
 
-  async function handleBiometricUnlock() {
-    const res = await LocalAuthentication.authenticateAsync({
-      promptMessage: 'Unlock Personal & Family Vault',
-      fallbackLabel: 'Use 6-Digit Master PIN'
-    });
-    if (res.success) {
-      await handleLogin();
-    } else {
-      Alert.alert('Biometric Cancelled', 'Enter your 6-digit PIN to unlock.');
+  async function bootstrap() {
+    try {
+      const [savedSession, savedSecurity, snap] = await Promise.all([
+        loadAuthSessionFromMobileDb(),
+        loadSecurityConfigFromMobileDb(),
+        loadOfflineSnapshotFromMobileDb()
+      ]);
+      if (snap.categories.length > 0) setCategories(snap.categories);
+      if (snap.items.length > 0) setItems(snap.items);
+      setSecurity(savedSecurity);
+      if (savedSession) {
+        setSession(savedSession);
+        // Require security unlock if already configured
+        setIsUnlocked(!savedSecurity.configured);
+      }
+    } finally {
+      setInitializing(false);
     }
   }
 
-  async function handleLogin() {
+  async function handleUserLogin() {
     setLoading(true);
     try {
       const client = new FamilyVaultClient(API_URL);
-      const auth = await client.login({ email, pin });
+      const auth =
+        authMode === 'LOGIN'
+          ? await client.login({ email: email.trim(), password })
+          : await client.register({
+              name: regName.trim(),
+              email: email.trim(),
+              password,
+              gender: regGender,
+              age: Number(regAge) || 25
+            });
+
+      await saveAuthSessionToMobileDb(auth);
       setSession(auth);
+
+      // Sync categories & items right after login
       await syncWithServer(auth);
-    } catch {
-      setSyncText('Offline Local DB Mode');
-      const snap = await loadOfflineSnapshotFromMobileDb();
-      setMembers(snap.members);
-      setCategories(snap.categories);
-      setItems(snap.items);
-      // Allow offline unlock with local DB
-      setSession({
-        token: 'offline-local-token',
-        familyId: 'FAM-849201',
-        user: {
-          id: 'usr_owner',
-          name: 'Ezhilarasan Raja (Offline)',
-          email,
-          role: 'OWNER',
-          memberId: 'mem_self'
-        }
-      });
+
+      // After starting user login, prompt security setup if not configured yet
+      const sec = await loadSecurityConfigFromMobileDb();
+      setSecurity(sec);
+      setIsUnlocked(!sec.configured ? false : false);
+    } catch (err) {
+      Alert.alert('Login Error', err instanceof Error ? err.message : 'Unable to sign in');
     } finally {
       setLoading(false);
     }
+  }
+
+  async function handleSaveSecurityOption() {
+    if ((setupMode === 'PIN' || setupMode === 'DEVICE_LOCK') && setupPin.length !== 6) {
+      Alert.alert('PIN Required', 'Please enter a 6-digit PIN for mobile unlock.');
+      return;
+    }
+    if (setupMode === 'BIOMETRIC' || setupMode === 'DEVICE_LOCK') {
+      const hasHw = await LocalAuthentication.hasHardwareAsync();
+      if (hasHw) {
+        const check = await LocalAuthentication.authenticateAsync({
+          promptMessage: 'Verify Fingerprint / Face ID to enable mobile unlock'
+        });
+        if (!check.success) {
+          Alert.alert('Verification Cancelled', 'Biometric verification is required.');
+          return;
+        }
+      }
+    }
+
+    const nextConfig: MobileSecurityConfig = {
+      configured: true,
+      mode: setupMode,
+      pin: setupPin || '123456'
+    };
+    await saveSecurityConfigToMobileDb(nextConfig);
+    setSecurity(nextConfig);
+    setIsUnlocked(true);
+    Alert.alert('Security Enabled', `Mobile unlock set to ${setupMode}.`);
+  }
+
+  async function handleUnlockWithBiometric() {
+    const res = await LocalAuthentication.authenticateAsync({
+      promptMessage: 'Unlock Personal & Family Vault',
+      fallbackLabel: 'Use 6-Digit PIN'
+    });
+    if (res.success) {
+      setIsUnlocked(true);
+      if (session) void syncWithServer(session);
+    } else {
+      Alert.alert('Unlock Failed', 'Biometric authentication cancelled.');
+    }
+  }
+
+  function handleUnlockWithPin() {
+    if (unlockPinInput === (security.pin || '123456')) {
+      setUnlockPinInput('');
+      setIsUnlocked(true);
+      if (session) void syncWithServer(session);
+    } else {
+      Alert.alert('Incorrect PIN', 'Please enter your 6-digit mobile PIN.');
+    }
+  }
+
+  async function handleSignOut() {
+    await saveAuthSessionToMobileDb(null);
+    setSession(null);
+    setIsUnlocked(false);
+    setActiveCategoryId(null);
+    setActiveSubcategory(null);
   }
 
   async function syncWithServer(activeSession: AuthSession) {
@@ -98,54 +194,11 @@ export default function MobileVaultHome() {
       const client = new FamilyVaultClient(API_URL, activeSession.token);
       const data = await client.syncPull();
       await saveSyncSnapshotToMobileDb(data);
-      setMembers(data.members);
       setCategories(data.categories);
       setItems(data.items);
-      setSyncText('Synced with API & Web');
+      setSyncText('Synced with Web & API');
     } catch {
-      setSyncText('Offline Mode (Local Encrypted DB)');
-    }
-  }
-
-  async function handleCreateCategory() {
-    if (!session || !newCatName.trim()) return;
-    try {
-      const client = new FamilyVaultClient(API_URL, session.token);
-      const validated = await client.validateCategoryWithGemini(newCatName.trim());
-      const created = await client.createCategory({
-        name: validated.suggestedCategory || newCatName.trim(),
-        emoji: '📁',
-        description: validated.notes,
-        subcategories: validated.suggestedSubcategories,
-        genderScope: validated.genderScope
-      });
-      setCategories((prev) => [...prev, created]);
-      setNewCatName('');
-    } catch {
-      Alert.alert('Saved Offline', 'Category queued in local DB for next sync.');
-    }
-  }
-
-  async function handleAddItem() {
-    if (!session || !newItemTitle.trim()) return;
-    const catId = selectedCategoryId !== 'ALL' ? selectedCategoryId : categories[0]?.id;
-    const memId = selectedMemberId !== 'ALL' ? selectedMemberId : members[0]?.id;
-    if (!catId || !memId) return;
-
-    try {
-      const client = new FamilyVaultClient(API_URL, session.token);
-      const created = await client.createItem({
-        title: newItemTitle.trim(),
-        categoryId: catId,
-        memberId: memId,
-        subcategory: 'General',
-        attributes: { source: 'Mobile App' },
-        notes: ''
-      });
-      setItems((prev) => [created, ...prev]);
-      setNewItemTitle('');
-    } catch {
-      Alert.alert('Offline', 'Item saved to local DB.');
+      setSyncText('Offline Encrypted DB');
     }
   }
 
@@ -164,185 +217,431 @@ export default function MobileVaultHome() {
     setItems((prev) =>
       prev.map((it) => (it.id === itemId ? { ...it, attachments: [att, ...it.attachments] } : it))
     );
-    Alert.alert('Encrypted Proof Uploaded', `${att.fileName} synced securely.`);
+    Alert.alert('Encrypted Proof Uploaded', `${att.fileName} saved & synced.`);
   }
 
-  if (!session) {
+  const isAdmin = session?.user.role === 'OWNER';
+  const visibleCategories = useMemo(() => {
+    if (!session) return [];
+    return categories.filter((c) => {
+      if (isAdmin) return true;
+      return c.genderScope === 'ALL' || c.genderScope === session.user.gender;
+    });
+  }, [categories, session, isAdmin]);
+
+  const activeCategory = useMemo(
+    () => visibleCategories.find((c) => c.id === activeCategoryId) || null,
+    [visibleCategories, activeCategoryId]
+  );
+
+  if (initializing) {
     return (
-      <SafeAreaView style={styles.container}>
-        <View style={styles.lockCard}>
-          <Text style={styles.lockIcon}>🛡️</Text>
-          <Text style={styles.title}>Personal & Family Vault</Text>
-          <Text style={styles.subtitle}>Local Encrypted DB + Web & API Sync</Text>
-
-          <TextInput
-            style={styles.input}
-            value={email}
-            onChangeText={setEmail}
-            placeholder="Family Email"
-            autoCapitalize="none"
-          />
-          <TextInput
-            style={styles.input}
-            value={pin}
-            onChangeText={setPin}
-            placeholder="6-Digit Master PIN"
-            secureTextEntry
-            keyboardType="number-pad"
-            maxLength={6}
-          />
-
-          <TouchableOpacity style={styles.primaryBtn} onPress={() => void handleLogin()}>
-            {loading ? (
-              <ActivityIndicator color="#fff" />
-            ) : (
-              <Text style={styles.primaryBtnText}>Unlock with PIN</Text>
-            )}
-          </TouchableOpacity>
-
-          <TouchableOpacity style={styles.secondaryBtn} onPress={() => void handleBiometricUnlock()}>
-            <Text style={styles.secondaryBtnText}>👆 Unlock with Fingerprint / Face ID</Text>
-          </TouchableOpacity>
-        </View>
+      <SafeAreaView style={styles.center}>
+        <ActivityIndicator size="large" color="#1d4ed8" />
       </SafeAreaView>
     );
   }
 
-  const visibleItems = items.filter((i) => {
-    if (selectedMemberId !== 'ALL' && i.memberId !== selectedMemberId) return false;
-    if (selectedCategoryId !== 'ALL' && i.categoryId !== selectedCategoryId) return false;
-    return true;
-  });
+  // SCREEN 1: STARTING USER LOGIN / FIRST-TIME USER SETUP
+  if (!session) {
+    return (
+      <SafeAreaView style={styles.container}>
+        <ScrollView contentContainerStyle={styles.authWrap}>
+          <View style={styles.card}>
+            <Text style={styles.lockIcon}>🛡️</Text>
+            <Text style={styles.title}>Personal & Family Vault</Text>
+            <Text style={styles.subtitle}>Step 1: Sign in or create your profile</Text>
+
+            <View style={{ flexDirection: 'row', gap: 8, marginBottom: 14 }}>
+              <TouchableOpacity
+                style={[styles.tabBtn, authMode === 'LOGIN' && styles.tabBtnActive]}
+                onPress={() => setAuthMode('LOGIN')}
+              >
+                <Text style={authMode === 'LOGIN' ? styles.tabTextActive : styles.tabText}>
+                  Sign In
+                </Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={[styles.tabBtn, authMode === 'REGISTER' && styles.tabBtnActive]}
+                onPress={() => {
+                  setAuthMode('REGISTER');
+                  setEmail('');
+                  setPassword('');
+                }}
+              >
+                <Text style={authMode === 'REGISTER' ? styles.tabTextActive : styles.tabText}>
+                  First-Time User
+                </Text>
+              </TouchableOpacity>
+            </View>
+
+            {authMode === 'REGISTER' && (
+              <>
+                <TextInput
+                  style={styles.input}
+                  value={regName}
+                  onChangeText={setRegName}
+                  placeholder="Full Name"
+                />
+                <View style={{ flexDirection: 'row', gap: 8 }}>
+                  <TextInput
+                    style={[styles.input, { flex: 1 }]}
+                    value={regAge}
+                    onChangeText={setRegAge}
+                    placeholder="Age"
+                    keyboardType="number-pad"
+                  />
+                  <TouchableOpacity
+                    style={[styles.tabBtn, regGender === 'MALE' && styles.tabBtnActive]}
+                    onPress={() => setRegGender('MALE')}
+                  >
+                    <Text style={regGender === 'MALE' ? styles.tabTextActive : styles.tabText}>
+                      👨 Male
+                    </Text>
+                  </TouchableOpacity>
+                  <TouchableOpacity
+                    style={[styles.tabBtn, regGender === 'FEMALE' && styles.tabBtnActive]}
+                    onPress={() => setRegGender('FEMALE')}
+                  >
+                    <Text style={regGender === 'FEMALE' ? styles.tabTextActive : styles.tabText}>
+                      👩 Female
+                    </Text>
+                  </TouchableOpacity>
+                </View>
+              </>
+            )}
+
+            <TextInput
+              style={styles.input}
+              value={email}
+              onChangeText={setEmail}
+              placeholder="Username (admin) or Email"
+              autoCapitalize="none"
+            />
+            <TextInput
+              style={styles.input}
+              value={password}
+              onChangeText={setPassword}
+              placeholder="Password"
+              secureTextEntry
+            />
+
+            <TouchableOpacity style={styles.primaryBtn} onPress={() => void handleUserLogin()}>
+              {loading ? (
+                <ActivityIndicator color="#fff" />
+              ) : (
+                <Text style={styles.primaryBtnText}>
+                  {authMode === 'LOGIN' ? 'Sign In & Continue' : 'Create Profile & Continue'}
+                </Text>
+              )}
+            </TouchableOpacity>
+          </View>
+        </ScrollView>
+      </SafeAreaView>
+    );
+  }
+
+  // SCREEN 2: MOBILE SET SECURITY OPTIONS (AFTER FIRST LOGIN)
+  if (!security.configured) {
+    return (
+      <SafeAreaView style={styles.container}>
+        <ScrollView contentContainerStyle={styles.authWrap}>
+          <View style={styles.card}>
+            <Text style={styles.lockIcon}>🔐</Text>
+            <Text style={styles.title}>Set Mobile Unlock Security</Text>
+            <Text style={styles.subtitle}>
+              Choose how you want to unlock your encrypted mobile vault on this device
+            </Text>
+
+            {(['BIOMETRIC', 'PIN', 'DEVICE_LOCK'] as MobileSecurityMode[]).map((mode) => (
+              <TouchableOpacity
+                key={mode}
+                style={[styles.secOption, setupMode === mode && styles.secOptionActive]}
+                onPress={() => setSetupMode(mode)}
+              >
+                <Text style={styles.secOptionTitle}>
+                  {mode === 'BIOMETRIC'
+                    ? '👆 Fingerprint / Face ID Only'
+                    : mode === 'PIN'
+                    ? '🔢 6-Digit Master PIN Only'
+                    : '🛡️ Device Biometric + 6-Digit PIN'}
+                </Text>
+              </TouchableOpacity>
+            ))}
+
+            {(setupMode === 'PIN' || setupMode === 'DEVICE_LOCK') && (
+              <TextInput
+                style={styles.input}
+                value={setupPin}
+                onChangeText={setSetupPin}
+                placeholder="Set 6-Digit Unlock PIN"
+                keyboardType="number-pad"
+                secureTextEntry
+                maxLength={6}
+              />
+            )}
+
+            <TouchableOpacity
+              style={styles.primaryBtn}
+              onPress={() => void handleSaveSecurityOption()}
+            >
+              <Text style={styles.primaryBtnText}>Save Security & Unlock Vault</Text>
+            </TouchableOpacity>
+          </View>
+        </ScrollView>
+      </SafeAreaView>
+    );
+  }
+
+  // SCREEN 3: MOBILE SECURITY UNLOCK SCREEN
+  if (!isUnlocked) {
+    return (
+      <SafeAreaView style={styles.container}>
+        <ScrollView contentContainerStyle={styles.authWrap}>
+          <View style={styles.card}>
+            <Text style={styles.lockIcon}>🔒</Text>
+            <Text style={styles.title}>Vault Locked</Text>
+            <Text style={styles.subtitle}>
+              Welcome back, {session.user.name}. Unlock using your mobile security option.
+            </Text>
+
+            {(security.mode === 'BIOMETRIC' || security.mode === 'DEVICE_LOCK') && (
+              <TouchableOpacity
+                style={styles.primaryBtn}
+                onPress={() => void handleUnlockWithBiometric()}
+              >
+                <Text style={styles.primaryBtnText}>👆 Unlock with Fingerprint / Face ID</Text>
+              </TouchableOpacity>
+            )}
+
+            {(security.mode === 'PIN' || security.mode === 'DEVICE_LOCK') && (
+              <View style={{ marginTop: 14 }}>
+                <TextInput
+                  style={styles.input}
+                  value={unlockPinInput}
+                  onChangeText={setUnlockPinInput}
+                  placeholder="Enter 6-Digit Mobile PIN"
+                  keyboardType="number-pad"
+                  secureTextEntry
+                  maxLength={6}
+                />
+                <TouchableOpacity style={styles.secondaryBtn} onPress={handleUnlockWithPin}>
+                  <Text style={styles.secondaryBtnText}>Unlock with PIN</Text>
+                </TouchableOpacity>
+              </View>
+            )}
+
+            <TouchableOpacity style={{ marginTop: 18 }} onPress={() => void handleSignOut()}>
+              <Text style={{ textAlign: 'center', color: '#b91c1c', fontWeight: '700', fontSize: 12 }}>
+                Switch Account / Sign Out
+              </Text>
+            </TouchableOpacity>
+          </View>
+        </ScrollView>
+      </SafeAreaView>
+    );
+  }
+
+  // SCREEN 4: UNLOCKED VAULT (3-LEVEL ICON GRID + HOME & BACK + CLOTHING & WARDROBE)
+  const visibleClothingTypes = getClothingTypesForViewer(session.user.gender, isAdmin);
+  const stylesForType = selectedClothingType
+    ? getStylesForViewer(selectedClothingType, session.user.gender, isAdmin)
+    : [];
 
   return (
     <SafeAreaView style={styles.container}>
       <View style={styles.header}>
         <View>
-          <Text style={styles.headerTitle}>🛡️ Family Vault ({session.familyId})</Text>
-          <Text style={styles.headerSub}>{syncText}</Text>
+          <Text style={styles.headerTitle}>🛡️ Family Vault</Text>
+          <Text style={styles.headerSub}>
+            {session.user.name} • {syncText}
+          </Text>
         </View>
-        <TouchableOpacity
-          style={styles.syncPill}
-          onPress={() => void syncWithServer(session)}
-        >
-          <Text style={styles.syncPillText}>🔄 Sync</Text>
-        </TouchableOpacity>
+        <View style={{ flexDirection: 'row', gap: 6 }}>
+          {(activeCategory || activeSubcategory) && (
+            <TouchableOpacity
+              style={styles.pillBtn}
+              onPress={() => {
+                setActiveCategoryId(null);
+                setActiveSubcategory(null);
+                setSelectedClothingType(null);
+                setSelectedStyle(null);
+              }}
+            >
+              <Text style={styles.pillText}>🏠 Home</Text>
+            </TouchableOpacity>
+          )}
+          <TouchableOpacity
+            style={styles.pillBtn}
+            onPress={() => setSecurity({ ...security, configured: false })}
+          >
+            <Text style={styles.pillText}>🔐 Security</Text>
+          </TouchableOpacity>
+          <TouchableOpacity style={styles.pillBtn} onPress={() => setIsUnlocked(false)}>
+            <Text style={styles.pillText}>🔒 Lock</Text>
+          </TouchableOpacity>
+        </View>
       </View>
 
-      <ScrollView style={styles.scroll} contentContainerStyle={{ padding: 14, gap: 12 }}>
-        {/* Family Member Chips */}
-        <ScrollView horizontal showsHorizontalScrollIndicator={false}>
-          <TouchableOpacity
-            style={[styles.chip, selectedMemberId === 'ALL' && styles.chipActive]}
-            onPress={() => setSelectedMemberId('ALL')}
-          >
-            <Text style={selectedMemberId === 'ALL' ? styles.chipTextActive : styles.chipText}>
-              👥 All
-            </Text>
-          </TouchableOpacity>
-          {members.map((m) => (
-            <TouchableOpacity
-              key={m.id}
-              style={[styles.chip, selectedMemberId === m.id && styles.chipActive]}
-              onPress={() => setSelectedMemberId(m.id)}
-            >
-              <Text style={selectedMemberId === m.id ? styles.chipTextActive : styles.chipText}>
-                {m.avatarEmoji} {m.name}
-              </Text>
-            </TouchableOpacity>
-          ))}
-        </ScrollView>
-
-        {/* Category Chips */}
-        <ScrollView horizontal showsHorizontalScrollIndicator={false}>
-          <TouchableOpacity
-            style={[styles.chip, selectedCategoryId === 'ALL' && styles.chipActive]}
-            onPress={() => setSelectedCategoryId('ALL')}
-          >
-            <Text style={selectedCategoryId === 'ALL' ? styles.chipTextActive : styles.chipText}>
-              All Categories
-            </Text>
-          </TouchableOpacity>
-          {categories.map((c) => (
-            <TouchableOpacity
-              key={c.id}
-              style={[styles.chip, selectedCategoryId === c.id && styles.chipActive]}
-              onPress={() => setSelectedCategoryId(c.id)}
-            >
-              <Text style={selectedCategoryId === c.id ? styles.chipTextActive : styles.chipText}>
-                {c.emoji} {c.name}
-              </Text>
-            </TouchableOpacity>
-          ))}
-        </ScrollView>
-
-        {/* Quick Add Category (Gemini Validated) */}
-        <View style={styles.card}>
-          <Text style={styles.cardTitle}>Create Category (Gemini Validated)</Text>
-          <View style={{ flexDirection: 'row', gap: 8 }}>
-            <TextInput
-              style={[styles.input, { flex: 1, marginBottom: 0 }]}
-              value={newCatName}
-              onChangeText={setNewCatName}
-              placeholder="e.g. Winter Jackets, Sports Shoes"
-            />
-            <TouchableOpacity style={styles.primaryBtn} onPress={() => void handleCreateCategory()}>
-              <Text style={styles.primaryBtnText}>+ Add</Text>
-            </TouchableOpacity>
+      <ScrollView contentContainerStyle={{ padding: 14, gap: 12 }}>
+        {/* LEVEL 1: CATEGORY ICON GRID */}
+        {!activeCategory && (
+          <View style={styles.grid}>
+            {visibleCategories.map((cat) => (
+              <TouchableOpacity
+                key={cat.id}
+                style={styles.iconCard}
+                onPress={() => {
+                  setActiveCategoryId(cat.id);
+                  setActiveSubcategory(null);
+                }}
+              >
+                <Text style={styles.iconEmoji}>{cat.emoji}</Text>
+                <Text style={styles.iconTitle}>{cat.name}</Text>
+                <Text style={styles.iconSub}>{cat.subcategories.length} Sub-categories</Text>
+              </TouchableOpacity>
+            ))}
           </View>
-        </View>
+        )}
 
-        {/* Quick Add Record */}
-        <View style={styles.card}>
-          <Text style={styles.cardTitle}>Add Personal Record</Text>
-          <View style={{ flexDirection: 'row', gap: 8 }}>
-            <TextInput
-              style={[styles.input, { flex: 1, marginBottom: 0 }]}
-              value={newItemTitle}
-              onChangeText={setNewItemTitle}
-              placeholder="Record title (e.g. Passport, School Shoes)"
-            />
-            <TouchableOpacity style={styles.primaryBtn} onPress={() => void handleAddItem()}>
-              <Text style={styles.primaryBtnText}>Save</Text>
-            </TouchableOpacity>
+        {/* LEVEL 2: SUB-CATEGORY ICON GRID */}
+        {activeCategory && !activeSubcategory && (
+          <View style={{ gap: 12 }}>
+            <View style={{ flexDirection: 'row', gap: 8 }}>
+              <TouchableOpacity
+                style={styles.secondaryBtn}
+                onPress={() => setActiveCategoryId(null)}
+              >
+                <Text style={styles.secondaryBtnText}>← Back</Text>
+              </TouchableOpacity>
+            </View>
+            <View style={styles.grid}>
+              {activeCategory.subcategories.map((sub) => (
+                <TouchableOpacity
+                  key={sub}
+                  style={styles.iconCard}
+                  onPress={() => {
+                    setActiveSubcategory(sub);
+                    setSelectedClothingType(null);
+                    setSelectedStyle(null);
+                  }}
+                >
+                  <Text style={styles.iconTitle}>{sub}</Text>
+                </TouchableOpacity>
+              ))}
+            </View>
           </View>
-        </View>
+        )}
 
-        {/* Vault Records */}
-        {visibleItems.map((item) => (
-          <View key={item.id} style={styles.card}>
-            <Text style={styles.itemSub}>{item.subcategory}</Text>
-            <Text style={styles.itemTitle}>{item.title}</Text>
-            {item.notes ? <Text style={styles.itemNotes}>{item.notes}</Text> : null}
+        {/* LEVEL 3: CLOTHING & WARDROBE OR STANDARD RECORDS */}
+        {activeCategory && activeSubcategory && (
+          <View style={{ gap: 12 }}>
             <TouchableOpacity
               style={styles.secondaryBtn}
-              onPress={() => void handlePickAndUploadProof(item.id)}
+              onPress={() => {
+                if (selectedStyle) setSelectedStyle(null);
+                else if (selectedClothingType) setSelectedClothingType(null);
+                else setActiveSubcategory(null);
+              }}
             >
               <Text style={styles.secondaryBtnText}>
-                📎 Upload Proof (Image / PDF / Doc) • {item.attachments.length} attached
+                ← Back {selectedStyle ? 'to Styles' : selectedClothingType ? 'to Clothing Types' : `to ${activeCategory.name}`}
               </Text>
             </TouchableOpacity>
+
+            {activeSubcategory.toLowerCase().includes('clothing') ? (
+              !selectedClothingType ? (
+                <View style={styles.grid}>
+                  {visibleClothingTypes.map((ct) => (
+                    <TouchableOpacity
+                      key={ct.key}
+                      style={styles.iconCard}
+                      onPress={() => setSelectedClothingType(ct.key)}
+                    >
+                      <Text style={styles.iconEmoji}>{ct.emoji}</Text>
+                      <Text style={styles.iconTitle}>{ct.title}</Text>
+                    </TouchableOpacity>
+                  ))}
+                </View>
+              ) : !selectedStyle ? (
+                stylesForType.map((st) => {
+                  const rec = st.computePersonalRecommendation(sizes);
+                  return (
+                    <TouchableOpacity
+                      key={st.id}
+                      style={styles.card}
+                      onPress={() => setSelectedStyle(st)}
+                    >
+                      <Text style={styles.itemTitle}>
+                        {st.emoji} {st.name}
+                      </Text>
+                      <Text style={styles.itemSub}>{st.tagline}</Text>
+                      <Text style={{ color: '#065f46', fontWeight: '700', marginTop: 6, fontSize: 12 }}>
+                        Your Size: {rec.recommendedSize}
+                      </Text>
+                    </TouchableOpacity>
+                  );
+                })
+              ) : (
+                <View style={styles.card}>
+                  <Text style={styles.itemTitle}>
+                    {selectedStyle.emoji} {selectedStyle.name}
+                  </Text>
+                  <Text style={{ color: '#1d4ed8', fontWeight: '700', marginTop: 6 }}>
+                    {selectedStyle.computePersonalRecommendation(sizes).recommendedSize}
+                  </Text>
+                  <Text style={styles.itemNotes}>
+                    {selectedStyle.computePersonalRecommendation(sizes).fitInstruction}
+                  </Text>
+                  <Text style={[styles.cardTitle, { marginTop: 10 }]}>Required Measurements:</Text>
+                  {selectedStyle.requiredMeasurements.map((m) => (
+                    <Text key={m} style={styles.itemNotes}>
+                      • {m}
+                    </Text>
+                  ))}
+                  <Text style={[styles.cardTitle, { marginTop: 10 }]}>Buying Guide:</Text>
+                  <Text style={styles.itemNotes}>Online: {selectedStyle.buyingGuideOnline}</Text>
+                  <Text style={styles.itemNotes}>Offline: {selectedStyle.buyingGuideOffline}</Text>
+                </View>
+              )
+            ) : (
+              items
+                .filter((i) => i.categoryId === activeCategory.id && i.subcategory === activeSubcategory)
+                .map((item) => (
+                  <View key={item.id} style={styles.card}>
+                    <Text style={styles.itemTitle}>{item.title}</Text>
+                    <TouchableOpacity
+                      style={styles.secondaryBtn}
+                      onPress={() => void handlePickAndUploadProof(item.id)}
+                    >
+                      <Text style={styles.secondaryBtnText}>
+                        📎 Upload Proof (Image/PDF/Doc) • {item.attachments.length}
+                      </Text>
+                    </TouchableOpacity>
+                  </View>
+                ))
+            )}
           </View>
-        ))}
+        )}
       </ScrollView>
     </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
+  center: { flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: '#f8fafc' },
   container: { flex: 1, backgroundColor: '#f8fafc' },
-  lockCard: {
-    margin: 20,
-    marginTop: 80,
-    padding: 24,
+  authWrap: { padding: 20, paddingTop: 48 },
+  card: {
     backgroundColor: '#fff',
-    borderRadius: 20,
+    borderRadius: 16,
+    padding: 18,
     borderWidth: 1,
     borderColor: '#e2e8f0'
   },
-  lockIcon: { fontSize: 40, textAlign: 'center', marginBottom: 8 },
+  lockIcon: { fontSize: 38, textAlign: 'center', marginBottom: 8 },
   title: { fontSize: 20, fontWeight: '800', textAlign: 'center', color: '#0f172a' },
-  subtitle: { fontSize: 12, textAlign: 'center', color: '#64748b', marginBottom: 18 },
+  subtitle: { fontSize: 12, textAlign: 'center', color: '#64748b', marginBottom: 16 },
   input: {
     borderWidth: 1,
     borderColor: '#cbd5e1',
@@ -352,13 +651,31 @@ const styles = StyleSheet.create({
     marginBottom: 10,
     backgroundColor: '#fff'
   },
+  tabBtn: {
+    flex: 1,
+    paddingVertical: 9,
+    borderRadius: 10,
+    backgroundColor: '#f1f5f9',
+    alignItems: 'center'
+  },
+  tabBtnActive: { backgroundColor: '#1d4ed8' },
+  tabText: { fontSize: 12, fontWeight: '700', color: '#334155' },
+  tabTextActive: { fontSize: 12, fontWeight: '700', color: '#fff' },
+  secOption: {
+    padding: 12,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: '#cbd5e1',
+    marginBottom: 10,
+    backgroundColor: '#f8fafc'
+  },
+  secOptionActive: { borderColor: '#1d4ed8', backgroundColor: '#eff6ff' },
+  secOptionTitle: { fontSize: 13, fontWeight: '700', color: '#0f172a' },
   primaryBtn: {
     backgroundColor: '#1d4ed8',
-    paddingVertical: 11,
-    paddingHorizontal: 14,
+    paddingVertical: 12,
     borderRadius: 10,
-    alignItems: 'center',
-    justifyContent: 'center'
+    alignItems: 'center'
   },
   primaryBtnText: { color: '#fff', fontWeight: '700', fontSize: 13 },
   secondaryBtn: {
@@ -366,10 +683,9 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
     paddingHorizontal: 12,
     borderRadius: 10,
-    marginTop: 8,
     alignItems: 'center'
   },
-  secondaryBtnText: { color: '#1e293b', fontWeight: '600', fontSize: 12 },
+  secondaryBtnText: { color: '#1e293b', fontWeight: '700', fontSize: 12 },
   header: {
     backgroundColor: '#0f172a',
     padding: 14,
@@ -379,30 +695,24 @@ const styles = StyleSheet.create({
   },
   headerTitle: { color: '#fff', fontWeight: '800', fontSize: 15 },
   headerSub: { color: '#94a3b8', fontSize: 11 },
-  syncPill: { backgroundColor: '#1e40af', paddingVertical: 6, paddingHorizontal: 12, borderRadius: 999 },
-  syncPillText: { color: '#fff', fontWeight: '700', fontSize: 12 },
-  scroll: { flex: 1 },
-  chip: {
-    paddingVertical: 6,
-    paddingHorizontal: 12,
-    borderRadius: 999,
+  pillBtn: { backgroundColor: '#1e40af', paddingVertical: 6, paddingHorizontal: 10, borderRadius: 999 },
+  pillText: { color: '#fff', fontWeight: '700', fontSize: 11 },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
+  iconCard: {
+    width: '48%',
     backgroundColor: '#fff',
+    borderRadius: 16,
+    padding: 16,
     borderWidth: 1,
-    borderColor: '#cbd5e1',
-    marginRight: 8
+    borderColor: '#e2e8f0',
+    alignItems: 'center',
+    gap: 6
   },
-  chipActive: { backgroundColor: '#1d4ed8', borderColor: '#1d4ed8' },
-  chipText: { fontSize: 12, fontWeight: '600', color: '#334155' },
-  chipTextActive: { fontSize: 12, fontWeight: '700', color: '#fff' },
-  card: {
-    backgroundColor: '#fff',
-    borderRadius: 14,
-    padding: 14,
-    borderWidth: 1,
-    borderColor: '#e2e8f0'
-  },
-  cardTitle: { fontSize: 13, fontWeight: '700', marginBottom: 8, color: '#0f172a' },
-  itemSub: { fontSize: 11, fontWeight: '700', color: '#1d4ed8' },
-  itemTitle: { fontSize: 15, fontWeight: '800', color: '#0f172a', marginTop: 2 },
+  iconEmoji: { fontSize: 30 },
+  iconTitle: { fontSize: 13, fontWeight: '800', textAlign: 'center', color: '#0f172a' },
+  iconSub: { fontSize: 11, color: '#64748b' },
+  cardTitle: { fontSize: 13, fontWeight: '800', color: '#0f172a' },
+  itemSub: { fontSize: 11, fontWeight: '600', color: '#1d4ed8', marginTop: 2 },
+  itemTitle: { fontSize: 15, fontWeight: '800', color: '#0f172a' },
   itemNotes: { fontSize: 12, color: '#475569', marginTop: 4 }
 });
