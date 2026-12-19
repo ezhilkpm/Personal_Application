@@ -1,0 +1,1027 @@
+'use client';
+
+import React, { useEffect, useMemo, useState } from 'react';
+import { AuthSession, VaultCategory, VaultItem } from '@family-vault/shared';
+import ClothingWardrobeView from '../components/ClothingWardrobeView';
+import {
+  clearPendingQueues,
+  createClient,
+  getApiBaseUrl,
+  loadOfflineCache,
+  loadStoredSession,
+  saveOfflineCache,
+  saveStoredSession
+} from '../lib/offlineSync';
+
+function splitEmojiAndTitle(label: string): { icon: string; title: string } {
+  const trimmed = label.trim();
+  const firstSpace = trimmed.indexOf(' ');
+  if (firstSpace > 0 && firstSpace <= 4) {
+    return {
+      icon: trimmed.slice(0, firstSpace),
+      title: trimmed.slice(firstSpace + 1).trim()
+    };
+  }
+  return { icon: '✨', title: trimmed };
+}
+
+export default function FamilyVaultModernPortal() {
+  const [session, setSession] = useState<AuthSession | null>(null);
+  const [authMode, setAuthMode] = useState<'LOGIN' | 'REGISTER'>('LOGIN');
+  const [email, setEmail] = useState('admin');
+  const [password, setPassword] = useState('Admin@123');
+  const [regName, setRegName] = useState('');
+  const [regAge, setRegAge] = useState('28');
+  const [regGender, setRegGender] = useState<'MALE' | 'FEMALE'>('MALE');
+  const [adminGenderView, setAdminGenderView] = useState<'ALL' | 'MALE' | 'FEMALE'>('ALL');
+  const [authError, setAuthError] = useState('');
+
+  const [isOnline, setIsOnline] = useState(true);
+  const [syncText, setSyncText] = useState('Synced');
+  const [categories, setCategories] = useState<VaultCategory[]>([]);
+  const [items, setItems] = useState<VaultItem[]>([]);
+
+  // 3-Level Drill-Down Navigation:
+  // null -> Level 1 (Category Icon Grid)
+  // activeCategory != null && activeSubcategory == null -> Level 2 (Sub-Category Icon Grid)
+  // activeCategory != null && activeSubcategory != null -> Level 3 (Items & Encrypted Proofs)
+  const [activeCategoryId, setActiveCategoryId] = useState<string | null>(null);
+  const [activeSubcategory, setActiveSubcategory] = useState<string | null>(null);
+
+  // Category Create / Edit Modal
+  const [catModalOpen, setCatModalOpen] = useState(false);
+  const [editingCat, setEditingCat] = useState<VaultCategory | null>(null);
+  const [catEmoji, setCatEmoji] = useState('✨');
+  const [catName, setCatName] = useState('');
+  const [catDesc, setCatDesc] = useState('');
+  const [catSubs, setCatSubs] = useState('');
+
+  // Sub-Category Quick Add
+  const [newSubName, setNewSubName] = useState('');
+  const [addingSub, setAddingSub] = useState(false);
+
+  // Item Create Modal
+  const [itemModalOpen, setItemModalOpen] = useState(false);
+  const [itemTitle, setItemTitle] = useState('');
+  const [itemNotes, setItemNotes] = useState('');
+  const [itemAttrs, setItemAttrs] = useState('brand: , size: ');
+
+  useEffect(() => {
+    setIsOnline(typeof navigator !== 'undefined' ? navigator.onLine : true);
+    const onOnline = () => setIsOnline(true);
+    const onOffline = () => setIsOnline(false);
+    window.addEventListener('online', onOnline);
+    window.addEventListener('offline', onOffline);
+
+    const existing = loadStoredSession();
+    if (existing) {
+      setSession(existing);
+      const cached = loadOfflineCache();
+      if (cached) {
+        setCategories(cached.categories);
+        setItems(cached.items);
+      }
+    }
+
+    return () => {
+      window.removeEventListener('online', onOnline);
+      window.removeEventListener('offline', onOffline);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (session && isOnline) {
+      void syncNow(session);
+    }
+  }, [session, isOnline]);
+
+  async function syncNow(activeSession: AuthSession) {
+    try {
+      setSyncText('Syncing...');
+      const client = createClient(activeSession.token);
+      const data = await client.syncPull();
+      clearPendingQueues();
+      saveOfflineCache(data);
+      setCategories(data.categories);
+      setItems(data.items);
+      setSyncText('Synced');
+    } catch {
+      setSyncText('Offline Cache');
+    }
+  }
+
+  async function handleLogin(e: React.FormEvent) {
+    e.preventDefault();
+    setAuthError('');
+    try {
+      const client = createClient();
+      const nextSession =
+        authMode === 'LOGIN'
+          ? await client.login({ email, password })
+          : await client.register({
+              name: regName.trim(),
+              email: email.trim(),
+              password,
+              gender: regGender,
+              age: Number(regAge) || 25
+            });
+      saveStoredSession(nextSession);
+      setSession(nextSession);
+    } catch (err) {
+      setAuthError(err instanceof Error ? err.message : 'Login failed');
+    }
+  }
+
+  function handleLogout() {
+    saveStoredSession(null);
+    setSession(null);
+    setActiveCategoryId(null);
+    setActiveSubcategory(null);
+  }
+
+  const activeCategory = useMemo(
+    () => categories.find((c) => c.id === activeCategoryId) || null,
+    [categories, activeCategoryId]
+  );
+
+  const visibleItems = useMemo(() => {
+    if (!activeCategory || !activeSubcategory) return [];
+    return items.filter(
+      (it) => it.categoryId === activeCategory.id && it.subcategory === activeSubcategory
+    );
+  }, [items, activeCategory, activeSubcategory]);
+
+  function openNewCategory() {
+    setEditingCat(null);
+    setCatEmoji('✨');
+    setCatName('');
+    setCatDesc('');
+    setCatSubs('👕 Clothing, 👟 Footwear, 💄 Beauty');
+    setCatModalOpen(true);
+  }
+
+  function openEditCategory(cat: VaultCategory, e: React.MouseEvent) {
+    e.stopPropagation();
+    setEditingCat(cat);
+    setCatEmoji(cat.emoji);
+    setCatName(cat.name);
+    setCatDesc(cat.description);
+    setCatSubs(cat.subcategories.join(', '));
+    setCatModalOpen(true);
+  }
+
+  async function handleSaveCategory(e: React.FormEvent) {
+    e.preventDefault();
+    if (!session || !catName.trim()) return;
+    const subs = catSubs
+      .split(',')
+      .map((s) => s.trim())
+      .filter(Boolean);
+
+    const client = createClient(session.token);
+    if (editingCat) {
+      const updated = await client.updateCategory(editingCat.id, {
+        name: catName.trim(),
+        emoji: catEmoji || '📁',
+        description: catDesc.trim(),
+        subcategories: subs.length > 0 ? subs : ['General']
+      });
+      setCategories((prev) => prev.map((c) => (c.id === updated.id ? updated : c)));
+    } else {
+      const created = await client.createCategory({
+        name: catName.trim(),
+        emoji: catEmoji || '📁',
+        description: catDesc.trim(),
+        subcategories: subs.length > 0 ? subs : ['General']
+      });
+      setCategories((prev) => [...prev, created]);
+    }
+    setCatModalOpen(false);
+  }
+
+  async function handleDeleteCategory(cat: VaultCategory, e: React.MouseEvent) {
+    e.stopPropagation();
+    if (!session) return;
+    await createClient(session.token).deleteCategory(cat.id);
+    setCategories((prev) => prev.filter((c) => c.id !== cat.id));
+    if (activeCategoryId === cat.id) {
+      setActiveCategoryId(null);
+      setActiveSubcategory(null);
+    }
+  }
+
+  async function handleAddSubcategory(e: React.FormEvent) {
+    e.preventDefault();
+    if (!session || !activeCategory || !newSubName.trim()) return;
+    const nextSubs = [...activeCategory.subcategories, newSubName.trim()];
+    const updated = await createClient(session.token).updateCategory(activeCategory.id, {
+      subcategories: nextSubs
+    });
+    setCategories((prev) => prev.map((c) => (c.id === updated.id ? updated : c)));
+    setNewSubName('');
+    setAddingSub(false);
+  }
+
+  async function handleCreateItem(e: React.FormEvent) {
+    e.preventDefault();
+    if (!session || !activeCategory || !activeSubcategory || !itemTitle.trim()) return;
+
+    const attrs: Record<string, string> = {};
+    itemAttrs
+      .split(',')
+      .map((p) => p.trim())
+      .filter(Boolean)
+      .forEach((pair) => {
+        const idx = pair.indexOf(':');
+        if (idx > 0) {
+          const k = pair.slice(0, idx).trim();
+          const v = pair.slice(idx + 1).trim();
+          if (k && v) attrs[k] = v;
+        }
+      });
+
+    const created = await createClient(session.token).createItem({
+      memberId: session.user.memberId,
+      categoryId: activeCategory.id,
+      subcategory: activeSubcategory,
+      title: itemTitle.trim(),
+      attributes: attrs,
+      notes: itemNotes.trim()
+    });
+    setItems((prev) => [created, ...prev]);
+    setItemTitle('');
+    setItemNotes('');
+    setItemModalOpen(false);
+  }
+
+  async function handleDeleteItem(itemId: string) {
+    if (!session) return;
+    await createClient(session.token).deleteItem(itemId);
+    setItems((prev) => prev.filter((i) => i.id !== itemId));
+  }
+
+  async function handleUploadProof(itemId: string, file: File | null) {
+    if (!session || !file) return;
+    const att = await createClient(session.token).uploadProof(itemId, file, file.name);
+    setItems((prev) =>
+      prev.map((it) =>
+        it.id === itemId ? { ...it, attachments: [att, ...it.attachments] } : it
+      )
+    );
+  }
+
+  async function handleDownloadProof(attId: string, fileName: string) {
+    if (!session) return;
+    const res = await fetch(`${getApiBaseUrl()}/api/attachments/${attId}/download`, {
+      headers: { Authorization: `Bearer ${session.token}` }
+    });
+    if (!res.ok) return;
+    const blob = await res.blob();
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = fileName;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  if (!session) {
+    return (
+      <div
+        style={{
+          minHeight: '100vh',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          padding: 20,
+          background: 'linear-gradient(135deg, #0f172a 0%, #1e293b 100%)'
+        }}
+      >
+        <div className="card" style={{ width: '100%', maxWidth: 400, padding: 28 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 18 }}>
+            <div
+              style={{
+                width: 46,
+                height: 46,
+                borderRadius: 14,
+                background: '#dbeafe',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                fontSize: 22
+              }}
+            >
+              🛡️
+            </div>
+            <div>
+              <h1 style={{ margin: 0, fontSize: 19, fontWeight: 800 }}>
+                Personal & Family Vault
+              </h1>
+              <p style={{ margin: 0, fontSize: 12, color: '#64748b' }}>
+                Encrypted Family Management
+              </p>
+            </div>
+          </div>
+
+          <div style={{ display: 'flex', gap: 8, marginBottom: 14 }}>
+            <button
+              type="button"
+              className={`btn ${authMode === 'LOGIN' ? 'btn-primary' : 'btn-secondary'}`}
+              style={{ flex: 1 }}
+              onClick={() => {
+                setAuthMode('LOGIN');
+                setAuthError('');
+              }}
+            >
+              Sign In
+            </button>
+            <button
+              type="button"
+              className={`btn ${authMode === 'REGISTER' ? 'btn-primary' : 'btn-secondary'}`}
+              style={{ flex: 1 }}
+              onClick={() => {
+                setAuthMode('REGISTER');
+                setEmail('');
+                setPassword('');
+                setAuthError('');
+              }}
+            >
+              First-Time User
+            </button>
+          </div>
+
+          <form onSubmit={handleLogin} style={{ display: 'grid', gap: 12 }}>
+            {authMode === 'REGISTER' && (
+              <>
+                <input
+                  className="input"
+                  type="text"
+                  placeholder="Full Name"
+                  value={regName}
+                  onChange={(e) => setRegName(e.target.value)}
+                  required
+                />
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
+                  <input
+                    className="input"
+                    type="number"
+                    min={1}
+                    max={120}
+                    placeholder="Age"
+                    value={regAge}
+                    onChange={(e) => setRegAge(e.target.value)}
+                    required
+                  />
+                  <select
+                    className="input"
+                    value={regGender}
+                    onChange={(e) => setRegGender(e.target.value as 'MALE' | 'FEMALE')}
+                  >
+                    <option value="MALE">Male</option>
+                    <option value="FEMALE">Female</option>
+                  </select>
+                </div>
+              </>
+            )}
+
+            <input
+              className="input"
+              type="text"
+              placeholder={authMode === 'LOGIN' ? 'Username (admin) or Email' : 'Email / Username'}
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              required
+            />
+            <input
+              className="input"
+              type="password"
+              placeholder="Password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              required
+            />
+            {authError && (
+              <div
+                style={{
+                  background: '#fee2e2',
+                  color: '#b91c1c',
+                  padding: '8px 12px',
+                  borderRadius: 8,
+                  fontSize: 12
+                }}
+              >
+                {authError}
+              </div>
+            )}
+            <button type="submit" className="btn btn-primary" style={{ padding: '11px 14px' }}>
+              {authMode === 'LOGIN' ? 'Sign In' : 'Create Profile & Enter'}
+            </button>
+          </form>
+
+          <div
+            style={{
+              marginTop: 14,
+              padding: 10,
+              background: '#f1f5f9',
+              borderRadius: 8,
+              fontSize: 12,
+              color: '#334155'
+            }}
+          >
+            Admin Login: <code>admin</code> / <code>Admin@123</code>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div style={{ minHeight: '100vh', background: '#f8fafc' }}>
+      {/* Header */}
+      <header
+        style={{
+          background: '#0f172a',
+          color: '#ffffff',
+          padding: '14px 24px',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          flexWrap: 'wrap',
+          gap: 12
+        }}
+      >
+        <div
+          style={{ display: 'flex', alignItems: 'center', gap: 10, cursor: 'pointer' }}
+          onClick={() => {
+            setActiveCategoryId(null);
+            setActiveSubcategory(null);
+          }}
+        >
+          <span style={{ fontSize: 22 }}>🛡️</span>
+          <div>
+            <div style={{ fontWeight: 800, fontSize: 16 }}>Personal & Family Vault</div>
+            <div style={{ fontSize: 11, color: '#94a3b8' }}>
+              {session.user.name} • {isOnline ? 'Online' : 'Offline'} • {syncText}
+            </div>
+          </div>
+        </div>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+          {session.user.role === 'OWNER' ? (
+            <select
+              className="input"
+              style={{ width: 'auto', padding: '5px 10px', fontSize: 12, fontWeight: 700 }}
+              value={adminGenderView}
+              onChange={(e) =>
+                setAdminGenderView(e.target.value as 'ALL' | 'MALE' | 'FEMALE')
+              }
+            >
+              <option value="ALL">👑 Admin: All Genders</option>
+              <option value="MALE">👨 Preview: Male Only</option>
+              <option value="FEMALE">👩 Preview: Female Only</option>
+            </select>
+          ) : (
+            <span
+              style={{
+                fontSize: 11,
+                fontWeight: 700,
+                padding: '5px 10px',
+                borderRadius: 999,
+                background: '#1e40af',
+                color: '#ffffff'
+              }}
+            >
+              {session.user.gender === 'FEMALE' ? '👩 Female' : '👨 Male'}
+              {session.user.age ? ` • ${session.user.age} yrs` : ''}
+            </span>
+          )}
+          {(activeCategory || activeSubcategory) && (
+            <button
+              className="btn btn-secondary"
+              onClick={() => {
+                setActiveCategoryId(null);
+                setActiveSubcategory(null);
+              }}
+            >
+              🏠 Home
+            </button>
+          )}
+          <button className="btn btn-secondary" onClick={() => void syncNow(session)}>
+            🔄 Sync
+          </button>
+          <button className="btn btn-danger" onClick={handleLogout}>
+            Sign Out
+          </button>
+        </div>
+      </header>
+
+      <main style={{ maxWidth: 1080, margin: '28px auto', padding: '0 20px' }}>
+        {/* LEVEL 1: TOP-LEVEL CATEGORY ICONS */}
+        {!activeCategory && (
+          <div>
+            <div
+              style={{
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                marginBottom: 18,
+                flexWrap: 'wrap',
+                gap: 10
+              }}
+            >
+              <div>
+                <h2 style={{ margin: 0, fontSize: 22, fontWeight: 800 }}>Categories</h2>
+                <p style={{ margin: '4px 0 0', fontSize: 13, color: '#64748b' }}>
+                  Choose a category to view its sub-categories and records
+                </p>
+              </div>
+              <button className="btn btn-primary" onClick={openNewCategory}>
+                + New Category
+              </button>
+            </div>
+
+            <div
+              style={{
+                display: 'grid',
+                gridTemplateColumns: 'repeat(auto-fill, minmax(210px, 1fr))',
+                gap: 16
+              }}
+            >
+              {categories
+                .filter((cat) => {
+                  const isAdmin = session.user.role === 'OWNER';
+                  const activeGender = isAdmin
+                    ? adminGenderView
+                    : session.user.gender || 'ALL';
+                  if (activeGender === 'ALL') return true;
+                  return cat.genderScope === 'ALL' || cat.genderScope === activeGender;
+                })
+                .map((cat) => (
+                <div
+                  key={cat.id}
+                  onClick={() => {
+                    setActiveCategoryId(cat.id);
+                    setActiveSubcategory(null);
+                  }}
+                  className="card"
+                  style={{
+                    padding: 20,
+                    cursor: 'pointer',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    alignItems: 'center',
+                    textAlign: 'center',
+                    gap: 10,
+                    position: 'relative',
+                    transition: 'transform 0.15s ease'
+                  }}
+                >
+                  <div
+                    style={{
+                      width: 68,
+                      height: 68,
+                      borderRadius: 20,
+                      background: '#eff6ff',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      fontSize: 34
+                    }}
+                  >
+                    {cat.emoji}
+                  </div>
+                  <div style={{ fontWeight: 800, fontSize: 15, color: '#0f172a' }}>
+                    {cat.name}
+                  </div>
+                  <div style={{ fontSize: 12, color: '#64748b', lineHeight: 1.4 }}>
+                    {cat.description}
+                  </div>
+                  <div
+                    style={{
+                      fontSize: 11,
+                      fontWeight: 700,
+                      color: '#1d4ed8',
+                      background: '#eff6ff',
+                      padding: '3px 10px',
+                      borderRadius: 999
+                    }}
+                  >
+                    {cat.subcategories.length} Sub-categories →
+                  </div>
+
+                  <div style={{ display: 'flex', gap: 6, marginTop: 4 }}>
+                    <button
+                      className="btn btn-secondary"
+                      style={{ padding: '4px 9px', fontSize: 11 }}
+                      onClick={(e) => openEditCategory(cat, e)}
+                    >
+                      Edit
+                    </button>
+                    <button
+                      className="btn btn-danger"
+                      style={{ padding: '4px 9px', fontSize: 11 }}
+                      onClick={(e) => void handleDeleteCategory(cat, e)}
+                    >
+                      Delete
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* LEVEL 2: SUB-CATEGORY ICONS INSIDE SELECTED CATEGORY */}
+        {activeCategory && !activeSubcategory && (
+          <div>
+            <div
+              style={{
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                marginBottom: 18,
+                flexWrap: 'wrap',
+                gap: 10
+              }}
+            >
+              <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+                <button
+                  className="btn btn-secondary"
+                  onClick={() => {
+                    setActiveCategoryId(null);
+                    setActiveSubcategory(null);
+                  }}
+                >
+                  🏠 Home
+                </button>
+                <button
+                  className="btn btn-secondary"
+                  onClick={() => setActiveCategoryId(null)}
+                >
+                  ← Back
+                </button>
+                <div>
+                  <h2 style={{ margin: 0, fontSize: 21, fontWeight: 800 }}>
+                    {activeCategory.emoji} {activeCategory.name}
+                  </h2>
+                  <p style={{ margin: '2px 0 0', fontSize: 12, color: '#64748b' }}>
+                    {activeCategory.description}
+                  </p>
+                </div>
+              </div>
+              <button className="btn btn-primary" onClick={() => setAddingSub((v) => !v)}>
+                + Add Sub-Category
+              </button>
+            </div>
+
+            {addingSub && (
+              <form
+                onSubmit={handleAddSubcategory}
+                className="card"
+                style={{ padding: 14, marginBottom: 16, display: 'flex', gap: 8 }}
+              >
+                <input
+                  className="input"
+                  placeholder="e.g. 🕶️ Sunglasses & Eyewear"
+                  value={newSubName}
+                  onChange={(e) => setNewSubName(e.target.value)}
+                  required
+                />
+                <button type="submit" className="btn btn-primary">
+                  Save
+                </button>
+              </form>
+            )}
+
+            <div
+              style={{
+                display: 'grid',
+                gridTemplateColumns: 'repeat(auto-fill, minmax(210px, 1fr))',
+                gap: 16
+              }}
+            >
+              {activeCategory.subcategories.map((sub) => {
+                const { icon, title } = splitEmojiAndTitle(sub);
+                const count = items.filter(
+                  (i) => i.categoryId === activeCategory.id && i.subcategory === sub
+                ).length;
+                return (
+                  <div
+                    key={sub}
+                    onClick={() => setActiveSubcategory(sub)}
+                    className="card"
+                    style={{
+                      padding: 22,
+                      cursor: 'pointer',
+                      display: 'flex',
+                      flexDirection: 'column',
+                      alignItems: 'center',
+                      textAlign: 'center',
+                      gap: 10
+                    }}
+                  >
+                    <div
+                      style={{
+                        width: 64,
+                        height: 64,
+                        borderRadius: 18,
+                        background: '#f0fdf4',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        fontSize: 32
+                      }}
+                    >
+                      {icon}
+                    </div>
+                    <div style={{ fontWeight: 800, fontSize: 15, color: '#0f172a' }}>
+                      {title}
+                    </div>
+                    <div style={{ fontSize: 12, color: '#64748b' }}>
+                      {count} {count === 1 ? 'record' : 'records'}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
+        {/* LEVEL 3: RECORDS & ENCRYPTED PROOF VAULT FOR SUB-CATEGORY */}
+        {activeCategory && activeSubcategory && (
+          <div>
+            <div
+              style={{
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                marginBottom: 18,
+                flexWrap: 'wrap',
+                gap: 10
+              }}
+            >
+              <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+                <button
+                  className="btn btn-secondary"
+                  onClick={() => {
+                    setActiveCategoryId(null);
+                    setActiveSubcategory(null);
+                  }}
+                >
+                  🏠 Home
+                </button>
+                <button
+                  className="btn btn-secondary"
+                  onClick={() => setActiveSubcategory(null)}
+                >
+                  ← Back to {activeCategory.name}
+                </button>
+                <h2 style={{ margin: 0, fontSize: 20, fontWeight: 800 }}>
+                  {activeSubcategory}
+                </h2>
+              </div>
+              <button className="btn btn-primary" onClick={() => setItemModalOpen(true)}>
+                + Add Record
+              </button>
+            </div>
+
+            {activeSubcategory.toLowerCase().includes('clothing') ? (
+              <ClothingWardrobeView
+                items={visibleItems}
+                viewerGender={
+                  session.user.role === 'OWNER'
+                    ? adminGenderView === 'ALL'
+                      ? undefined
+                      : adminGenderView
+                    : session.user.gender
+                }
+                isAdmin={session.user.role === 'OWNER' && adminGenderView === 'ALL'}
+                onSaveStyleToVault={async (title, attributes, notes) => {
+                  const created = await createClient(session.token).createItem({
+                    memberId: session.user.memberId,
+                    categoryId: activeCategory.id,
+                    subcategory: activeSubcategory,
+                    title,
+                    attributes,
+                    notes
+                  });
+                  setItems((prev) => [created, ...prev]);
+                }}
+                onDeleteItem={handleDeleteItem}
+                onUploadProof={handleUploadProof}
+                onDownloadProof={handleDownloadProof}
+              />
+            ) : visibleItems.length === 0 ? (
+              <div className="card" style={{ padding: 32, textAlign: 'center', color: '#64748b' }}>
+                No records yet in <strong>{activeSubcategory}</strong>. Click <strong>+ Add Record</strong> to save details and upload Image/PDF/Doc proofs.
+              </div>
+            ) : (
+              <div
+                style={{
+                  display: 'grid',
+                  gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))',
+                  gap: 14
+                }}
+              >
+                {visibleItems.map((item) => (
+                  <div key={item.id} className="card" style={{ padding: 16, display: 'grid', gap: 10 }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+                      <h3 style={{ margin: 0, fontSize: 15, fontWeight: 800 }}>{item.title}</h3>
+                      <button
+                        className="btn btn-danger"
+                        style={{ padding: '4px 8px', fontSize: 11 }}
+                        onClick={() => void handleDeleteItem(item.id)}
+                      >
+                        Delete
+                      </button>
+                    </div>
+                    {Object.keys(item.attributes).length > 0 && (
+                      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+                        {Object.entries(item.attributes).map(([k, v]) => (
+                          <span
+                            key={k}
+                            style={{
+                              fontSize: 11,
+                              background: '#f1f5f9',
+                              padding: '3px 8px',
+                              borderRadius: 6
+                            }}
+                          >
+                            <strong>{k}:</strong> {String(v)}
+                          </span>
+                        ))}
+                      </div>
+                    )}
+                    {item.notes && (
+                      <p style={{ margin: 0, fontSize: 12, color: '#475569' }}>{item.notes}</p>
+                    )}
+
+                    <div style={{ borderTop: '1px solid #e2e8f0', paddingTop: 10 }}>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                        <span style={{ fontSize: 11, fontWeight: 700 }}>
+                          📎 Encrypted Proofs ({item.attachments.length})
+                        </span>
+                        <label className="btn btn-secondary" style={{ padding: '4px 8px', fontSize: 11 }}>
+                          + Upload File
+                          <input
+                            type="file"
+                            style={{ display: 'none' }}
+                            onChange={(e) =>
+                              void handleUploadProof(item.id, e.target.files?.[0] || null)
+                            }
+                          />
+                        </label>
+                      </div>
+                      {item.attachments.map((att) => (
+                        <div
+                          key={att.id}
+                          style={{
+                            display: 'flex',
+                            justifyContent: 'space-between',
+                            alignItems: 'center',
+                            background: '#eff6ff',
+                            padding: '5px 8px',
+                            borderRadius: 6,
+                            fontSize: 11,
+                            marginTop: 6
+                          }}
+                        >
+                          <span>🔒 {att.fileName}</span>
+                          <button
+                            className="btn btn-primary"
+                            style={{ padding: '2px 8px', fontSize: 10 }}
+                            onClick={() => void handleDownloadProof(att.id, att.fileName)}
+                          >
+                            View
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+      </main>
+
+      {/* Category Create / Edit Modal */}
+      {catModalOpen && (
+        <div
+          style={{
+            position: 'fixed',
+            inset: 0,
+            background: 'rgba(15,23,42,0.6)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            padding: 16,
+            zIndex: 50
+          }}
+        >
+          <div className="card" style={{ width: '100%', maxWidth: 440, padding: 20 }}>
+            <h3 style={{ margin: '0 0 12px', fontSize: 16, fontWeight: 800 }}>
+              {editingCat ? 'Edit Category' : 'New Category'}
+            </h3>
+            <form onSubmit={handleSaveCategory} style={{ display: 'grid', gap: 10 }}>
+              <div style={{ display: 'grid', gridTemplateColumns: '70px 1fr', gap: 8 }}>
+                <input
+                  className="input"
+                  value={catEmoji}
+                  onChange={(e) => setCatEmoji(e.target.value)}
+                  placeholder="✨"
+                />
+                <input
+                  className="input"
+                  value={catName}
+                  onChange={(e) => setCatName(e.target.value)}
+                  placeholder="Category Name (e.g. Apparel & Style)"
+                  required
+                />
+              </div>
+              <input
+                className="input"
+                value={catDesc}
+                onChange={(e) => setCatDesc(e.target.value)}
+                placeholder="Short description"
+              />
+              <input
+                className="input"
+                value={catSubs}
+                onChange={(e) => setCatSubs(e.target.value)}
+                placeholder="Sub-categories (comma separated)"
+              />
+              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, marginTop: 6 }}>
+                <button
+                  type="button"
+                  className="btn btn-secondary"
+                  onClick={() => setCatModalOpen(false)}
+                >
+                  Cancel
+                </button>
+                <button type="submit" className="btn btn-primary">
+                  Save Category
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Add Item Modal */}
+      {itemModalOpen && (
+        <div
+          style={{
+            position: 'fixed',
+            inset: 0,
+            background: 'rgba(15,23,42,0.6)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            padding: 16,
+            zIndex: 50
+          }}
+        >
+          <div className="card" style={{ width: '100%', maxWidth: 440, padding: 20 }}>
+            <h3 style={{ margin: '0 0 12px', fontSize: 16, fontWeight: 800 }}>
+              Add Record to {activeSubcategory}
+            </h3>
+            <form onSubmit={handleCreateItem} style={{ display: 'grid', gap: 10 }}>
+              <input
+                className="input"
+                placeholder="Title"
+                value={itemTitle}
+                onChange={(e) => setItemTitle(e.target.value)}
+                required
+              />
+              <input
+                className="input"
+                placeholder="Attributes (e.g. brand: Nike, size: UK 9)"
+                value={itemAttrs}
+                onChange={(e) => setItemAttrs(e.target.value)}
+              />
+              <textarea
+                className="input"
+                rows={3}
+                placeholder="Notes"
+                value={itemNotes}
+                onChange={(e) => setItemNotes(e.target.value)}
+              />
+              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
+                <button
+                  type="button"
+                  className="btn btn-secondary"
+                  onClick={() => setItemModalOpen(false)}
+                >
+                  Cancel
+                </button>
+                <button type="submit" className="btn btn-primary">
+                  Save Record
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

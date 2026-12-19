@@ -1,0 +1,15 @@
+{
+  "expo": {
+    "name": "Personal & Family Vault",
+    "slug": "personal-family-vault",
+    "scheme": "familyvault",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "plugins": [
+      "expo-router",
+      "expo-local-authentication",
+      "expo-sqlite"
+    ]
+  }
+}

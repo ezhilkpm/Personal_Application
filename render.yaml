@@ -1,0 +1,32 @@
+services:
+  - type: web
+    name: personal-family-vault-api
+    runtime: node
+    plan: free
+    buildCommand: npm install --include=dev && npm run build:shared && npm run build:api
+    startCommand: npm run start --workspace=@family-vault/api
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_VERSION
+        value: 22.14.0
+      - key: NODE_ENV
+        value: production
+      - key: DB_PATH
+        value: ./data/family-vault.sqlite
+      - key: VAULT_MASTER_KEY
+        generateValue: true
+
+  - type: web
+    name: personal-family-vault-web
+    runtime: node
+    plan: free
+    buildCommand: npm install --include=dev && npm run build:shared && npm run build:web
+    startCommand: npm run start --workspace=@family-vault/web
+    envVars:
+      - key: NODE_VERSION
+        value: 22.14.0
+      - key: NEXT_PUBLIC_API_URL
+        fromService:
+          type: web
+          name: personal-family-vault-api
+          property: host

@@ -1,0 +1,21 @@
+{
+  "name": "personal-family-vault",
+  "private": true,
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "dev:api": "npm run dev --workspace=@family-vault/api",
+    "dev:web": "npm run dev --workspace=@family-vault/web",
+    "dev:mobile": "npm run start --workspace=@family-vault/mobile",
+    "build:shared": "npm run build --workspace=@family-vault/shared",
+    "build:api": "npm run build --workspace=@family-vault/api",
+    "build:web": "npm run build --workspace=@family-vault/web",
+    "test:api": "npm run test --workspace=@family-vault/api",
+    "typecheck": "npm run typecheck --workspaces --if-present"
+  }
+}
