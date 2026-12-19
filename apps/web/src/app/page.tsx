@@ -28,8 +28,8 @@ function splitEmojiAndTitle(label: string): { icon: string; title: string } {
 export default function FamilyVaultModernPortal() {
   const [session, setSession] = useState<AuthSession | null>(null);
   const [authMode, setAuthMode] = useState<'LOGIN' | 'REGISTER'>('LOGIN');
-  const [email, setEmail] = useState('admin');
-  const [password, setPassword] = useState('Admin@123');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [regName, setRegName] = useState('');
   const [regAge, setRegAge] = useState('28');
   const [regGender, setRegGender] = useState<'MALE' | 'FEMALE'>('MALE');
@@ -293,169 +293,317 @@ export default function FamilyVaultModernPortal() {
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
-          padding: 20,
-          background: 'linear-gradient(135deg, #0f172a 0%, #1e293b 100%)'
+          padding: '28px 20px',
+          backgroundImage:
+            "linear-gradient(115deg, rgba(15, 23, 42, 0.88) 0%, rgba(15, 23, 42, 0.62) 50%, rgba(15, 23, 42, 0.85) 100%), url('/images/hero-bg.jpg')",
+          backgroundSize: 'cover',
+          backgroundPosition: 'center',
+          backgroundRepeat: 'no-repeat'
         }}
       >
-        <div className="card" style={{ width: '100%', maxWidth: 400, padding: 28 }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 18 }}>
+        <div
+          style={{
+            width: '100%',
+            maxWidth: 1040,
+            display: 'grid',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(310px, 1fr))',
+            gap: 28,
+            alignItems: 'center'
+          }}
+        >
+          {/* Left Hero Section: Security + Daily Purchase & Guide */}
+          <div style={{ color: '#ffffff', display: 'grid', gap: 16, padding: '8px 4px' }}>
             <div
               style={{
-                width: 46,
-                height: 46,
-                borderRadius: 14,
-                background: '#dbeafe',
-                display: 'flex',
+                display: 'inline-flex',
                 alignItems: 'center',
-                justifyContent: 'center',
-                fontSize: 22
+                gap: 8,
+                background: 'rgba(37, 99, 235, 0.28)',
+                border: '1px solid rgba(147, 197, 253, 0.45)',
+                padding: '6px 14px',
+                borderRadius: 999,
+                fontSize: 12,
+                fontWeight: 700,
+                width: 'fit-content',
+                color: '#dbeafe'
               }}
             >
-              🛡️
+              🛡️ End-to-End Encrypted Family Vault
             </div>
-            <div>
-              <h1 style={{ margin: 0, fontSize: 19, fontWeight: 800 }}>
-                Personal & Family Vault
-              </h1>
-              <p style={{ margin: 0, fontSize: 12, color: '#64748b' }}>
-                Encrypted Family Management
-              </p>
-            </div>
-          </div>
 
-          <div style={{ display: 'flex', gap: 8, marginBottom: 14 }}>
-            <button
-              type="button"
-              className={`btn ${authMode === 'LOGIN' ? 'btn-primary' : 'btn-secondary'}`}
-              style={{ flex: 1 }}
-              onClick={() => {
-                setAuthMode('LOGIN');
-                setAuthError('');
-              }}
-            >
-              Sign In
-            </button>
-            <button
-              type="button"
-              className={`btn ${authMode === 'REGISTER' ? 'btn-primary' : 'btn-secondary'}`}
-              style={{ flex: 1 }}
-              onClick={() => {
-                setAuthMode('REGISTER');
-                setEmail('');
-                setPassword('');
-                setAuthError('');
-              }}
-            >
-              First-Time User
-            </button>
-          </div>
+            <h1 style={{ margin: 0, fontSize: 36, fontWeight: 900, lineHeight: 1.15, color: '#ffffff' }}>
+              Secure Your Personal Info. Guide Every Daily Purchase.
+            </h1>
 
-          <form onSubmit={handleLogin} style={{ display: 'grid', gap: 12 }}>
-            {authMode === 'REGISTER' && (
-              <>
-                <input
-                  className="input"
-                  type="text"
-                  placeholder="Full Name"
-                  value={regName}
-                  onChange={(e) => setRegName(e.target.value)}
-                  required
-                />
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
-                  <input
-                    className="input"
-                    type="number"
-                    min={1}
-                    max={120}
-                    placeholder="Age"
-                    value={regAge}
-                    onChange={(e) => setRegAge(e.target.value)}
-                    required
-                  />
-                  <select
-                    className="input"
-                    value={regGender}
-                    onChange={(e) => setRegGender(e.target.value as 'MALE' | 'FEMALE')}
-                  >
-                    <option value="MALE">Male</option>
-                    <option value="FEMALE">Female</option>
-                  </select>
-                </div>
-              </>
-            )}
+            <p style={{ margin: 0, fontSize: 15, lineHeight: 1.6, color: '#cbd5e1' }}>
+              Store sensitive identity proofs, medical records, and vehicle documents in an encrypted vault—while using AI-assisted sizing, fit guides, and price comparisons for smarter everyday shopping.
+            </p>
 
-            <input
-              className="input"
-              type="text"
-              placeholder={authMode === 'LOGIN' ? 'Username (admin) or Email' : 'Email / Username'}
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              required
-            />
-            <input
-              className="input"
-              type="password"
-              placeholder="Password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              required
-            />
-            {authError && (
+            <div style={{ display: 'grid', gap: 10, marginTop: 4 }}>
               <div
                 style={{
-                  background: '#fee2e2',
-                  color: '#b91c1c',
-                  padding: '8px 12px',
-                  borderRadius: 8,
-                  fontSize: 12
+                  background: 'rgba(15, 23, 42, 0.65)',
+                  border: '1px solid rgba(148, 163, 184, 0.28)',
+                  borderRadius: 14,
+                  padding: '12px 14px',
+                  fontSize: 13,
+                  color: '#e2e8f0'
                 }}
               >
-                {authError}
+                <strong style={{ color: '#93c5fd' }}>🔐 Private &amp; Encrypted:</strong> AES-256 protected records, PDF/image proofs, and mobile Fingerprint / Face ID / PIN lock.
               </div>
-            )}
-            <button type="submit" className="btn btn-primary" style={{ padding: '11px 14px' }}>
-              {authMode === 'LOGIN' ? 'Sign In' : 'Create Profile & Enter'}
-            </button>
-          </form>
-
-          <div
-            style={{
-              marginTop: 14,
-              padding: 10,
-              background: '#f1f5f9',
-              borderRadius: 8,
-              fontSize: 12,
-              color: '#334155'
-            }}
-          >
-            Admin Login: <code>admin</code> / <code>Admin@123</code>
+              <div
+                style={{
+                  background: 'rgba(15, 23, 42, 0.65)',
+                  border: '1px solid rgba(148, 163, 184, 0.28)',
+                  borderRadius: 14,
+                  padding: '12px 14px',
+                  fontSize: 13,
+                  color: '#e2e8f0'
+                }}
+              >
+                <strong style={{ color: '#fde68a' }}>🛍️ Daily Purchase &amp; Fit Guide:</strong> Gender-wise apparel, footwear, Decathlon &amp; Indian brand guides, measurement diagrams, and AI virtual fit preview.
+              </div>
+            </div>
           </div>
 
+          {/* Right Proper Login Card */}
           <div
             style={{
-              marginTop: 14,
-              padding: 14,
-              background: '#eff6ff',
-              border: '1px solid #bfdbfe',
-              borderRadius: 12,
-              display: 'grid',
-              gap: 8
+              width: '100%',
+              maxWidth: 420,
+              margin: '0 auto',
+              padding: 28,
+              backgroundColor: 'rgba(255, 255, 255, 0.98)',
+              borderRadius: 20,
+              boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.45)',
+              border: '1px solid #e2e8f0',
+              color: '#0f172a'
             }}
           >
-            <div style={{ fontWeight: 800, fontSize: 13, color: '#1e3a8a' }}>
-              📱 Get the Mobile App (Android)
+            <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 18 }}>
+              <div
+                style={{
+                  width: 46,
+                  height: 46,
+                  borderRadius: 14,
+                  background: '#dbeafe',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  fontSize: 22
+                }}
+              >
+                🛡️
+              </div>
+              <div>
+                <h2 style={{ margin: 0, fontSize: 19, fontWeight: 800, color: '#0f172a' }}>
+                  Personal &amp; Family Vault
+                </h2>
+                <p style={{ margin: 0, fontSize: 12, color: '#64748b' }}>
+                  Sign in to access your encrypted vault
+                </p>
+              </div>
             </div>
-            <div style={{ fontSize: 11, color: '#334155' }}>
-              Sign in once, then set Fingerprint, Face ID, or 6-Digit PIN unlock with local encrypted DB sync.
+
+            <div style={{ display: 'flex', gap: 8, marginBottom: 14 }}>
+              <button
+                type="button"
+                className={`btn ${authMode === 'LOGIN' ? 'btn-primary' : 'btn-secondary'}`}
+                style={{
+                  flex: 1,
+                  padding: '9px 12px',
+                  borderRadius: 10,
+                  fontWeight: 700,
+                  fontSize: 13,
+                  border: '1px solid #cbd5e1',
+                  cursor: 'pointer',
+                  backgroundColor: authMode === 'LOGIN' ? '#1d4ed8' : '#f1f5f9',
+                  color: authMode === 'LOGIN' ? '#ffffff' : '#1e293b'
+                }}
+                onClick={() => {
+                  setAuthMode('LOGIN');
+                  setAuthError('');
+                }}
+              >
+                Sign In
+              </button>
+              <button
+                type="button"
+                className={`btn ${authMode === 'REGISTER' ? 'btn-primary' : 'btn-secondary'}`}
+                style={{
+                  flex: 1,
+                  padding: '9px 12px',
+                  borderRadius: 10,
+                  fontWeight: 700,
+                  fontSize: 13,
+                  border: '1px solid #cbd5e1',
+                  cursor: 'pointer',
+                  backgroundColor: authMode === 'REGISTER' ? '#1d4ed8' : '#f1f5f9',
+                  color: authMode === 'REGISTER' ? '#ffffff' : '#1e293b'
+                }}
+                onClick={() => {
+                  setAuthMode('REGISTER');
+                  setEmail('');
+                  setPassword('');
+                  setAuthError('');
+                }}
+              >
+                First-Time User
+              </button>
             </div>
-            <a
-              href="/downloads/Personal-Family-Vault.apk"
-              download="Personal-Family-Vault.apk"
-              className="btn btn-primary"
-              style={{ textDecoration: 'none', textAlign: 'center' }}
+
+            <form onSubmit={handleLogin} style={{ display: 'grid', gap: 12 }}>
+              {authMode === 'REGISTER' && (
+                <>
+                  <div>
+                    <label style={{ display: 'block', fontSize: 11, fontWeight: 700, color: '#334155', marginBottom: 4 }}>
+                      Full Name
+                    </label>
+                    <input
+                      className="input"
+                      style={{ width: '100%', padding: '10px 12px', borderRadius: 10, border: '1px solid #cbd5e1', fontSize: 13, boxSizing: 'border-box' }}
+                      type="text"
+                      placeholder="Enter your full name"
+                      value={regName}
+                      onChange={(e) => setRegName(e.target.value)}
+                      required
+                    />
+                  </div>
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
+                    <div>
+                      <label style={{ display: 'block', fontSize: 11, fontWeight: 700, color: '#334155', marginBottom: 4 }}>
+                        Age
+                      </label>
+                      <input
+                        className="input"
+                        style={{ width: '100%', padding: '10px 12px', borderRadius: 10, border: '1px solid #cbd5e1', fontSize: 13, boxSizing: 'border-box' }}
+                        type="number"
+                        min={1}
+                        max={120}
+                        placeholder="Age"
+                        value={regAge}
+                        onChange={(e) => setRegAge(e.target.value)}
+                        required
+                      />
+                    </div>
+                    <div>
+                      <label style={{ display: 'block', fontSize: 11, fontWeight: 700, color: '#334155', marginBottom: 4 }}>
+                        Gender
+                      </label>
+                      <select
+                        className="input"
+                        style={{ width: '100%', padding: '10px 12px', borderRadius: 10, border: '1px solid #cbd5e1', fontSize: 13, boxSizing: 'border-box', backgroundColor: '#ffffff' }}
+                        value={regGender}
+                        onChange={(e) => setRegGender(e.target.value as 'MALE' | 'FEMALE')}
+                      >
+                        <option value="MALE">Male</option>
+                        <option value="FEMALE">Female</option>
+                      </select>
+                    </div>
+                  </div>
+                </>
+              )}
+
+              <div>
+                <label style={{ display: 'block', fontSize: 11, fontWeight: 700, color: '#334155', marginBottom: 4 }}>
+                  Username or Email
+                </label>
+                <input
+                  className="input"
+                  style={{ width: '100%', padding: '10px 12px', borderRadius: 10, border: '1px solid #cbd5e1', fontSize: 13, boxSizing: 'border-box' }}
+                  type="text"
+                  placeholder="Enter your username or email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  required
+                />
+              </div>
+
+              <div>
+                <label style={{ display: 'block', fontSize: 11, fontWeight: 700, color: '#334155', marginBottom: 4 }}>
+                  Password
+                </label>
+                <input
+                  className="input"
+                  style={{ width: '100%', padding: '10px 12px', borderRadius: 10, border: '1px solid #cbd5e1', fontSize: 13, boxSizing: 'border-box' }}
+                  type="password"
+                  placeholder="Enter your password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  required
+                />
+              </div>
+
+              {authError && (
+                <div
+                  style={{
+                    background: '#fee2e2',
+                    color: '#b91c1c',
+                    padding: '8px 12px',
+                    borderRadius: 8,
+                    fontSize: 12
+                  }}
+                >
+                  {authError}
+                </div>
+              )}
+
+              <button
+                type="submit"
+                className="btn btn-primary"
+                style={{
+                  padding: '12px 14px',
+                  borderRadius: 10,
+                  backgroundColor: '#1d4ed8',
+                  color: '#ffffff',
+                  fontWeight: 700,
+                  fontSize: 14,
+                  border: 'none',
+                  cursor: 'pointer'
+                }}
+              >
+                {authMode === 'LOGIN' ? 'Sign In' : 'Create Profile & Enter'}
+              </button>
+            </form>
+
+            <div
+              style={{
+                marginTop: 16,
+                padding: 14,
+                background: '#eff6ff',
+                border: '1px solid #bfdbfe',
+                borderRadius: 12,
+                display: 'grid',
+                gap: 8
+              }}
             >
-              ⬇️ Download Android App (.apk)
-            </a>
+              <div style={{ fontWeight: 800, fontSize: 13, color: '#1e3a8a' }}>
+                📱 Get the Mobile App (Android)
+              </div>
+              <div style={{ fontSize: 11, color: '#334155' }}>
+                Sign in once, then unlock with Fingerprint, Face ID, or 6-Digit PIN with offline encrypted DB sync.
+              </div>
+              <a
+                href="/downloads/Personal-Family-Vault.apk"
+                download="Personal-Family-Vault.apk"
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  gap: 6,
+                  padding: '10px 14px',
+                  borderRadius: 10,
+                  backgroundColor: '#0f172a',
+                  color: '#ffffff',
+                  fontWeight: 700,
+                  fontSize: 13,
+                  textDecoration: 'none'
+                }}
+              >
+                ⬇️ Download Android App (.apk)
+              </a>
+            </div>
           </div>
         </div>
       </div>
