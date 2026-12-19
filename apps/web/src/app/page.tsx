@@ -34,10 +34,10 @@ function filterSubcategoriesForGender(
   return subs.filter((sub) => {
     const low = sub.toLowerCase();
     if (activeGender === 'MALE') {
-      return !/saree|kurti|anarkali|heel|women|girl|makeup|lipstick/.test(low);
+      return !/\b(saree|sarees|kurti|kurtis|anarkali|heel|heels|women's|girl|girls|bra|bras|camisole|camisoles|makeup|lipstick)\b/i.test(low);
     }
     if (activeGender === 'FEMALE') {
-      return !/men's|ramraj veshti|beard/.test(low);
+      return !/\b(men's|ramraj veshti|beard)\b/i.test(low);
     }
     return true;
   });
