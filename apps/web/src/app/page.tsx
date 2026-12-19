@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { AuthSession, VaultCategory, VaultItem } from '@family-vault/shared';
 import ClothingWardrobeView from '../components/ClothingWardrobeView';
 import FootwearView from '../components/FootwearView';
@@ -291,6 +291,15 @@ export default function FamilyVaultModernPortal() {
   const [itemTitle, setItemTitle] = useState('');
   const [itemNotes, setItemNotes] = useState('');
   const [itemAttrs, setItemAttrs] = useState('brand: , size: ');
+  const [itemError, setItemError] = useState('');
+  const [savingItem, setSavingItem] = useState(false);
+  const [productImagePreview, setProductImagePreview] = useState<string | null>(null);
+  const [productImageFile, setProductImageFile] = useState<File | null>(null);
+  const [productImageLabel, setProductImageLabel] = useState('');
+  const [generatingProductImage, setGeneratingProductImage] = useState(false);
+  const [cameraOpen, setCameraOpen] = useState(false);
+  const cameraVideoRef = useRef<HTMLVideoElement | null>(null);
+  const cameraStreamRef = useRef<MediaStream | null>(null);
 
   useEffect(() => {
     setIsOnline(typeof navigator !== 'undefined' ? navigator.onLine : true);
@@ -448,12 +457,9 @@ export default function FamilyVaultModernPortal() {
     setAddingSub(false);
   }
 
-  async function handleCreateItem(e: React.FormEvent) {
-    e.preventDefault();
-    if (!session || !activeCategory || !activeSubcategory || !itemTitle.trim()) return;
-
+  function parseItemAttrs(raw: string): Record<string, string> {
     const attrs: Record<string, string> = {};
-    itemAttrs
+    raw
       .split(',')
       .map((p) => p.trim())
       .filter(Boolean)
@@ -465,19 +471,148 @@ export default function FamilyVaultModernPortal() {
           if (k && v) attrs[k] = v;
         }
       });
+    return attrs;
+  }
 
-    const created = await createClient(session.token).createItem({
-      memberId: session.user.memberId,
-      categoryId: activeCategory.id,
-      subcategory: activeSubcategory,
-      title: itemTitle.trim(),
-      attributes: attrs,
-      notes: itemNotes.trim()
-    });
-    setItems((prev) => [created, ...prev]);
-    setItemTitle('');
-    setItemNotes('');
+  function stopCamera() {
+    if (cameraStreamRef.current) {
+      cameraStreamRef.current.getTracks().forEach((t) => t.stop());
+      cameraStreamRef.current = null;
+    }
+    setCameraOpen(false);
+  }
+
+  async function startCamera() {
+    setItemError('');
+    if (typeof navigator === 'undefined' || !navigator.mediaDevices?.getUserMedia) {
+      setItemError('Live camera not available in this browser — use Upload / Camera File button instead.');
+      return;
+    }
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+      cameraStreamRef.current = stream;
+      setCameraOpen(true);
+      setTimeout(() => {
+        if (cameraVideoRef.current) {
+          cameraVideoRef.current.srcObject = stream;
+        }
+      }, 60);
+    } catch (err) {
+      setItemError(err instanceof Error ? err.message : 'Unable to access camera.');
+    }
+  }
+
+  function captureCameraSnap() {
+    const video = cameraVideoRef.current;
+    if (!video) return;
+    const canvas = document.createElement('canvas');
+    canvas.width = video.videoWidth || 640;
+    canvas.height = video.videoHeight || 480;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+    const dataUrl = canvas.toDataURL('image/jpeg', 0.9);
+    setProductImagePreview(dataUrl);
+    setProductImageFile(null);
+    setProductImageLabel('camera-snap.jpg');
+    stopCamera();
+  }
+
+  function handleSelectProductFile(file: File | null) {
+    if (!file) return;
+    setItemError('');
+    setProductImageFile(file);
+    setProductImageLabel(file.name);
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === 'string') {
+        setProductImagePreview(reader.result);
+      }
+    };
+    reader.readAsDataURL(file);
+  }
+
+  async function handleGenerateProductImage() {
+    if (!session || !activeCategory) return;
+    if (!itemTitle.trim()) {
+      setItemError('Please enter a Title first so Gemini knows what product image to generate.');
+      return;
+    }
+    setItemError('');
+    setGeneratingProductImage(true);
+    try {
+      const res = await createClient(session.token).generateProductImage({
+        title: itemTitle.trim(),
+        categoryName: activeCategory.name,
+        subcategory: activeSubcategory || 'General',
+        attributes: parseItemAttrs(itemAttrs)
+      });
+      setProductImagePreview(res.imageDataUrl);
+      setProductImageFile(null);
+      setProductImageLabel(
+        res.source === 'GEMINI_AI' ? 'gemini-product.png' : 'studio-product-card.svg'
+      );
+    } catch (err) {
+      setItemError(err instanceof Error ? err.message : 'Failed to generate product image.');
+    } finally {
+      setGeneratingProductImage(false);
+    }
+  }
+
+  function closeItemModal() {
+    stopCamera();
     setItemModalOpen(false);
+    setItemError('');
+    setProductImagePreview(null);
+    setProductImageFile(null);
+    setProductImageLabel('');
+  }
+
+  async function handleCreateItem(e: React.FormEvent) {
+    e.preventDefault();
+    if (!session || !activeCategory || !activeSubcategory || !itemTitle.trim()) {
+      setItemError('Please enter a Title before saving.');
+      return;
+    }
+
+    setItemError('');
+    setSavingItem(true);
+    try {
+      const attrs = parseItemAttrs(itemAttrs);
+      let created = await createClient(session.token).createItem({
+        memberId: session.user.memberId,
+        categoryId: activeCategory.id,
+        subcategory: activeSubcategory,
+        title: itemTitle.trim(),
+        attributes: attrs,
+        notes: itemNotes.trim()
+      });
+
+      if (productImageFile) {
+        const att = await createClient(session.token).uploadProof(
+          created.id,
+          productImageFile,
+          productImageFile.name
+        );
+        created = { ...created, attachments: [att, ...created.attachments] };
+      } else if (productImagePreview) {
+        const blobRes = await fetch(productImagePreview);
+        const blob = await blobRes.blob();
+        const fileName = productImageLabel || 'product-image.png';
+        const att = await createClient(session.token).uploadProof(created.id, blob, fileName);
+        created = { ...created, attachments: [att, ...created.attachments] };
+      }
+
+      setItems((prev) => [created, ...prev]);
+      setItemTitle('');
+      setItemNotes('');
+      setItemAttrs('brand: , size: ');
+      closeItemModal();
+    } catch (err) {
+      setItemError(err instanceof Error ? err.message : 'Failed to save record.');
+    } finally {
+      setSavingItem(false);
+    }
   }
 
   async function handleDeleteItem(itemId: string) {
@@ -1517,14 +1652,19 @@ export default function FamilyVaultModernPortal() {
             zIndex: 50
           }}
         >
-          <div className="card" style={{ width: '100%', maxWidth: 440, padding: 20 }}>
+          <div className="card" style={{ width: '100%', maxWidth: 480, padding: 20, maxHeight: '90vh', overflowY: 'auto' }}>
             <h3 style={{ margin: '0 0 12px', fontSize: 16, fontWeight: 800 }}>
               Add Record to {activeSubcategory}
             </h3>
+            {itemError && (
+              <div style={{ marginBottom: 10, padding: '8px 10px', borderRadius: 8, background: '#fee2e2', color: '#991b1b', fontSize: 12, fontWeight: 600 }}>
+                ⚠ {itemError}
+              </div>
+            )}
             <form onSubmit={handleCreateItem} style={{ display: 'grid', gap: 10 }}>
               <input
                 className="input"
-                placeholder="Title"
+                placeholder="Title (e.g. Nike Pegasus Running Shoes)"
                 value={itemTitle}
                 onChange={(e) => setItemTitle(e.target.value)}
                 required
@@ -1542,16 +1682,98 @@ export default function FamilyVaultModernPortal() {
                 value={itemNotes}
                 onChange={(e) => setItemNotes(e.target.value)}
               />
+
+              {/* Product Image: Gemini Generate / Upload / Take Photo */}
+              <div style={{ padding: 10, borderRadius: 10, background: '#f8fafc', border: '1px solid #e2e8f0', display: 'grid', gap: 8 }}>
+                <div style={{ fontSize: 12, fontWeight: 700, color: '#0f172a' }}>
+                  🖼️ Product Image (Optional)
+                </div>
+                <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+                  <button
+                    type="button"
+                    className="btn btn-secondary"
+                    style={{ padding: '6px 10px', fontSize: 11 }}
+                    disabled={generatingProductImage}
+                    onClick={handleGenerateProductImage}
+                  >
+                    {generatingProductImage ? 'Generating...' : '✨ Generate with Gemini'}
+                  </button>
+                  <label className="btn btn-secondary" style={{ padding: '6px 10px', fontSize: 11, cursor: 'pointer' }}>
+                    📁 Upload Image
+                    <input
+                      type="file"
+                      accept="image/*"
+                      style={{ display: 'none' }}
+                      onChange={(e) => handleSelectProductFile(e.target.files?.[0] ?? null)}
+                    />
+                  </label>
+                  <button
+                    type="button"
+                    className="btn btn-secondary"
+                    style={{ padding: '6px 10px', fontSize: 11 }}
+                    onClick={cameraOpen ? stopCamera : startCamera}
+                  >
+                    {cameraOpen ? '✕ Close Camera' : '📷 Take Photo'}
+                  </button>
+                </div>
+
+                {cameraOpen && (
+                  <div style={{ display: 'grid', gap: 6 }}>
+                    <video
+                      ref={cameraVideoRef}
+                      autoPlay
+                      playsInline
+                      muted
+                      style={{ width: '100%', maxHeight: 200, borderRadius: 8, background: '#0f172a' }}
+                    />
+                    <button
+                      type="button"
+                      className="btn btn-primary"
+                      style={{ padding: '6px 10px', fontSize: 12 }}
+                      onClick={captureCameraSnap}
+                    >
+                      📸 Capture Snap
+                    </button>
+                  </div>
+                )}
+
+                {productImagePreview && (
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 10, paddingTop: 4 }}>
+                    <img
+                      src={productImagePreview}
+                      alt="Product preview"
+                      style={{ width: 72, height: 72, objectFit: 'cover', borderRadius: 8, border: '1px solid #cbd5e1', background: '#ffffff' }}
+                    />
+                    <div style={{ flex: 1, fontSize: 11, color: '#475569' }}>
+                      <div style={{ fontWeight: 700, color: '#0f172a' }}>{productImageLabel || 'Selected image'}</div>
+                      <div>Will be encrypted &amp; saved with this record.</div>
+                    </div>
+                    <button
+                      type="button"
+                      className="btn btn-secondary"
+                      style={{ padding: '4px 8px', fontSize: 11 }}
+                      onClick={() => {
+                        setProductImagePreview(null);
+                        setProductImageFile(null);
+                        setProductImageLabel('');
+                      }}
+                    >
+                      Remove
+                    </button>
+                  </div>
+                )}
+              </div>
+
               <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
                 <button
                   type="button"
                   className="btn btn-secondary"
-                  onClick={() => setItemModalOpen(false)}
+                  onClick={closeItemModal}
                 >
                   Cancel
                 </button>
-                <button type="submit" className="btn btn-primary">
-                  Save Record
+                <button type="submit" className="btn btn-primary" disabled={savingItem}>
+                  {savingItem ? 'Saving...' : 'Save Record'}
                 </button>
               </div>
             </form>

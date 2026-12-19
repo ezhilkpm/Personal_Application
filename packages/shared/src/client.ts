@@ -143,6 +143,22 @@ export class FamilyVaultClient {
     });
   }
 
+  generateProductImage(payload: {
+    title: string;
+    categoryName?: string;
+    subcategory?: string;
+    attributes?: Record<string, string>;
+    geminiApiKey?: string;
+  }) {
+    return this.request<{ imageDataUrl: string; source: 'GEMINI_AI' | 'STUDIO_CARD' }>(
+      '/api/ai/generate-product-image',
+      {
+        method: 'POST',
+        body: JSON.stringify(payload)
+      }
+    );
+  }
+
   syncPull(since?: string) {
     const suffix = since ? `?since=${encodeURIComponent(since)}` : '';
     return this.request<SyncPullResponse>(`/api/sync${suffix}`);

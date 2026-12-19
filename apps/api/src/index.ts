@@ -449,8 +449,9 @@ export function createApp(options?: { dbPath?: string; uploadsDir?: string }) {
 
   app.post('/api/items', requireAuth, (req: AuthedRequest, res) => {
     const { memberId, categoryId, subcategory, title, attributes, notes } = req.body as Partial<VaultItem>;
-    if (!title || !categoryId || !memberId) {
-      res.status(400).json({ error: 'title, categoryId, and memberId are required' });
+    const effectiveMemberId = memberId || req.user!.memberId;
+    if (!title || !categoryId || !effectiveMemberId) {
+      res.status(400).json({ error: 'title and categoryId are required' });
       return;
     }
     const id = `itm_${crypto.randomUUID().slice(0, 8)}`;
@@ -466,7 +467,7 @@ export function createApp(options?: { dbPath?: string; uploadsDir?: string }) {
     ).run(
       id,
       req.user!.familyId,
-      memberId,
+      effectiveMemberId,
       categoryId,
       subcategory || 'General',
       title.trim(),
@@ -819,6 +820,85 @@ Return ONLY JSON:
       generatedImageDataUrl,
       source
     });
+  });
+
+  app.post('/api/ai/generate-product-image', requireAuth, async (req: AuthedRequest, res) => {
+    const { title, categoryName, subcategory, attributes, geminiApiKey } = (req.body || {}) as {
+      title?: string;
+      categoryName?: string;
+      subcategory?: string;
+      attributes?: Record<string, string>;
+      geminiApiKey?: string;
+    };
+
+    const productTitle = (title || '').trim();
+    if (!productTitle) {
+      res.status(400).json({ error: 'Product title is required to generate an image.' });
+      return;
+    }
+
+    const apiKey = geminiApiKey || process.env.GEMINI_API_KEY || '';
+    const attrSummary = Object.entries(attributes || {})
+      .map(([k, v]) => `${k}: ${v}`)
+      .join(', ');
+    let imageDataUrl = '';
+    let source: 'GEMINI_AI' | 'STUDIO_CARD' = 'STUDIO_CARD';
+
+    if (apiKey) {
+      try {
+        const prompt = `Create a clean, high-resolution e-commerce studio product photograph of: ${productTitle}. Category: ${categoryName || 'Personal Item'} / ${subcategory || 'General'}. ${attrSummary ? `Details: ${attrSummary}.` : ''} Minimal light gray studio background, crisp lighting, no text or watermarks.`;
+        const imgRes = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash-exp-image-generation:generateContent?key=${encodeURIComponent(apiKey)}`,
+          {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [{ parts: [{ text: prompt }] }],
+              generationConfig: { responseModalities: ['TEXT', 'IMAGE'] }
+            })
+          }
+        );
+        if (imgRes.ok) {
+          const iData = (await imgRes.json()) as {
+            candidates?: Array<{
+              content?: { parts?: Array<{ inlineData?: { mimeType?: string; data?: string } }> };
+            }>;
+          };
+          const imgPart = iData.candidates?.[0]?.content?.parts?.find((p) => p.inlineData?.data);
+          if (imgPart?.inlineData?.data) {
+            const mime = imgPart.inlineData.mimeType || 'image/png';
+            imageDataUrl = `data:${mime};base64,${imgPart.inlineData.data}`;
+            source = 'GEMINI_AI';
+          }
+        }
+      } catch {
+        // Fall back to studio SVG card below
+      }
+    }
+
+    if (!imageDataUrl) {
+      const safeTitle = productTitle.replace(/[<>&"']/g, '').slice(0, 38);
+      const safeSub = (subcategory || categoryName || 'Vault Record').replace(/[<>&"']/g, '').slice(0, 34);
+      const safeAttr = (attrSummary || 'Encrypted Personal Vault Product').replace(/[<>&"']/g, '').slice(0, 48);
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="520" height="360" viewBox="0 0 520 360">
+        <defs>
+          <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#f8fafc"/>
+            <stop offset="100%" stop-color="#e0f2fe"/>
+          </linearGradient>
+        </defs>
+        <rect width="520" height="360" rx="20" fill="url(#bg)"/>
+        <rect x="28" y="28" width="464" height="304" rx="16" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+        <circle cx="260" cy="135" r="54" fill="#eff6ff" stroke="#93c5fd" stroke-width="2"/>
+        <text x="260" y="148" text-anchor="middle" font-family="system-ui, sans-serif" font-size="40">🛍️</text>
+        <text x="260" y="224" text-anchor="middle" font-family="system-ui, sans-serif" font-size="18" font-weight="800" fill="#0f172a">${safeTitle}</text>
+        <text x="260" y="250" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" font-weight="700" fill="#1d4ed8">${safeSub}</text>
+        <text x="260" y="282" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" fill="#475569">${safeAttr}</text>
+      </svg>`;
+      imageDataUrl = `data:image/svg+xml;base64,${Buffer.from(svg, 'utf8').toString('base64')}`;
+    }
+
+    res.json({ imageDataUrl, source });
   });
 
   // --- OFFLINE/ONLINE SYNC ENGINE ---
