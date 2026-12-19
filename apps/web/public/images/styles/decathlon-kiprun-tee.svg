@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 420" width="400" height="420">
+  <defs>
+    <linearGradient id="bgk" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ecfeff"/>
+      <stop offset="100%" stop-color="#e0f2fe"/>
+    </linearGradient>
+    <linearGradient id="tee" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0284c7"/>
+      <stop offset="100%" stop-color="#0369a1"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="420" rx="18" fill="url(#bgk)"/>
+  <!-- Athletic Running Tee -->
+  <path d="M148 64 Q200 84 252 64 L318 112 L292 158 L266 140 L266 318 L134 318 L134 140 L108 158 L82 112 Z" fill="url(#tee)" stroke="#0c4a6e" stroke-width="2"/>
+  <!-- Mesh Breathable Side Panels -->
+  <path d="M134 145 L154 145 L154 318 L134 318 Z" fill="#38bdf8" opacity="0.35"/>
+  <path d="M246 145 L266 145 L266 318 L246 318 Z" fill="#38bdf8" opacity="0.35"/>
+  <!-- Reflective Chest Strip -->
+  <rect x="218" y="130" width="32" height="6" rx="3" fill="#e0f2fe"/>
+  <rect x="165" y="176" width="70" height="22" rx="6" fill="#0f172a" opacity="0.85"/>
+  <text x="200" y="191" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" font-weight="800" fill="#38bdf8">KIPRUN DRY</text>
+  <text x="200" y="370" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" font-weight="700" fill="#0c4a6e">Decathlon Kiprun Running &amp; Kalenji Tee</text>
+  <text x="200" y="388" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10.5" fill="#0369a1">Quick-Dry Micro-Mesh • Anti-Chafe Flat Seams</text>
+</svg>

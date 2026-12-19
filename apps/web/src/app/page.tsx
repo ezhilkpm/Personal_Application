@@ -3,6 +3,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { AuthSession, VaultCategory, VaultItem } from '@family-vault/shared';
 import ClothingWardrobeView from '../components/ClothingWardrobeView';
+import FootwearView from '../components/FootwearView';
 import WomensIntimatesView from '../components/WomensIntimatesView';
 import {
   clearPendingQueues,
@@ -1169,11 +1170,31 @@ export default function FamilyVaultModernPortal() {
                 onUploadProof={handleUploadProof}
                 onDownloadProof={handleDownloadProof}
               />
-            ) : activeSubcategory.toLowerCase().includes('clothing') ||
-            activeSubcategory.toLowerCase().includes('ramraj') ||
-            activeSubcategory.toLowerCase().includes('quechua') ||
-            activeSubcategory.toLowerCase().includes('domyos') ||
-            activeSubcategory.toLowerCase().includes('activewear') ? (
+            ) : activeCategory.slug === 'footwear-sneakers' ||
+            /heel|wedge|ballerina|running|sport|jutti|kolhapuri|school shoe|footwear|sandal|slipper|sneaker/i.test(
+              activeSubcategory
+            ) ? (
+              <FootwearView
+                activeSubcategory={activeSubcategory}
+                items={visibleItems}
+                onSaveToVault={async (title, attributes, notes) => {
+                  const created = await createClient(session.token).createItem({
+                    memberId: session.user.memberId,
+                    categoryId: activeCategory.id,
+                    subcategory: activeSubcategory,
+                    title,
+                    attributes,
+                    notes
+                  });
+                  setItems((prev) => [created, ...prev]);
+                }}
+                onDeleteItem={handleDeleteItem}
+                onUploadProof={handleUploadProof}
+                onDownloadProof={handleDownloadProof}
+              />
+            ) : /clothing|ramraj|quechua|domyos|activewear|saree|kurti|anarkali|chudithar|uniform/i.test(
+              activeSubcategory
+            ) ? (
               <ClothingWardrobeView
                 token={session.token}
                 items={visibleItems}
@@ -1182,7 +1203,13 @@ export default function FamilyVaultModernPortal() {
                     ? 'TRADITIONAL'
                     : /quechua|domyos|activewear/i.test(activeSubcategory)
                       ? 'DECATHLON'
-                      : null
+                      : /saree/i.test(activeSubcategory)
+                        ? 'SAREES'
+                        : /kurti|anarkali|chudithar/i.test(activeSubcategory)
+                          ? 'CHUDITHAR'
+                          : /uniform/i.test(activeSubcategory)
+                            ? 'UNIFORMS'
+                            : null
                 }
                 viewerGender={
                   session.user.role === 'OWNER'

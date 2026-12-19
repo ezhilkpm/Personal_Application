@@ -5,7 +5,8 @@ export type ClothingTypeKey =
   | 'SAREES'
   | 'CHUDITHAR'
   | 'TRADITIONAL'
-  | 'DECATHLON';
+  | 'DECATHLON'
+  | 'UNIFORMS';
 
 export interface PersonalClothingSizes {
   waistInches: number;
@@ -110,6 +111,13 @@ export const CLOTHING_TYPES: Array<{
     title: 'Decathlon Sports & Trek',
     emoji: '🏕️',
     subtitle: 'Quechua Jackets, Kiprun Running, Domyos Gym & Nabaiji Swim'
+  },
+  {
+    key: 'UNIFORMS',
+    genderScope: 'ALL',
+    title: 'School & Office Uniforms',
+    emoji: '🎒',
+    subtitle: 'School Shirts, Skirts, Pinafores, Trousers, House Tees, Ties, Belts & Office Wear'
   }
 ];
 
@@ -561,6 +569,75 @@ export const INDIAN_CLOTHING_STYLES: ClothingStyleGuide[] = [
       fitInstruction: `Match ${s.chestInches}" full bust and ${s.waistInches}" underbust/waist for a tailored fit.`
     })
   },
+  {
+    id: 'saree-banarasi-festive',
+    type: 'SAREES',
+    genderScope: 'FEMALE',
+    name: 'Banarasi Georgette / Organza Festive Saree (6.25m)',
+    emoji: '🥻',
+    tagline: 'Lightweight Zari Kadwa Weave with Contrast Running Blouse',
+    riseOrCollar: '5.5m Saree + 0.75m Unstitched Brocade Blouse',
+    hemOrSleeve: 'Fluid Drape • Soft Fall & Pico',
+    fabricRecommendation: 'Pure Khaddi Georgette or Silk Organza (Easy Pleating)',
+    bestFor: 'Evening receptions, sangeet & festive dinners',
+    requiredMeasurements: ['Height (cm) for Drape Drop', 'Bust (inches) for Blouse', 'Waist (inches) for Petticoat'],
+    buyingGuideOnline: 'Check whether fall & pico are pre-stitched; verify blouse piece length (min 80 cm).',
+    buyingGuideOffline: 'Hold fabric against light to check weave density and ensure zari threads are soft.',
+    trialRoomChecks: [
+      'Drape Weight: Confirm shoulder pallu feels light for 5+ hours of wear.',
+      'Petticoat Match: Pair with matching satin or cotton-lycra shapewear petticoat.'
+    ],
+    computePersonalRecommendation: (s) => ({
+      recommendedSize: `6.25m Drape + Petticoat Waist ${s.waistInches}" (Height ${s.heightCm} cm)`,
+      fitInstruction: `Pair with ${s.waistInches}" waist petticoat and ${s.chestInches}" tailored brocade blouse.`
+    })
+  },
+  {
+    id: 'saree-cotton-linen',
+    type: 'SAREES',
+    genderScope: 'FEMALE',
+    name: 'Handloom Cotton, Mulmul & Linen Office Saree',
+    emoji: '🥻',
+    tagline: 'Breathable All-Day Crisp Drape with Contrast Temple Border',
+    riseOrCollar: '5.5m Drape + 0.8m Cotton Blouse Piece',
+    hemOrSleeve: 'Starch-Optional Crisp Pleats',
+    fabricRecommendation: '100% Bengal Tant, Chettinad Cotton or Pure Linen',
+    bestFor: 'Office wear, summer travel, teaching & daytime events',
+    requiredMeasurements: ['Height (cm)', 'Bust (inches)', 'Shoulder (inches)'],
+    buyingGuideOnline: 'Check GSM / thread count (100s count cotton stays airy and non-sheer).',
+    buyingGuideOffline: 'Test crease recovery—linen blends wrinkle less than 100% pure linen.',
+    trialRoomChecks: [
+      'Pin-Free Stay: Pleats stay flat without bulging around waist.',
+      'Breathability: Unlined cotton blouse or mulmul-lined blouse for summer.'
+    ],
+    computePersonalRecommendation: (s) => ({
+      recommendedSize: `Standard 6.25m + Cotton Blouse ${s.chestInches}"`,
+      fitInstruction: `Choose ${s.chestInches}" breathable cotton blouse; starch lightly for crisp office pleats.`
+    })
+  },
+  {
+    id: 'saree-boatneck-blouse',
+    type: 'SAREES',
+    genderScope: 'FEMALE',
+    name: 'Boat-Neck & Elbow-Sleeve Embroidered Blouse',
+    emoji: '🥻',
+    tagline: 'Structured High Collarline with 10"–11" Elbow Sleeves',
+    riseOrCollar: 'Boat Neck (3"–3.5" Drop) • Back Zip / Hook Closure',
+    hemOrSleeve: '10.5" Elbow Sleeve with Maggam / Zari Border',
+    fabricRecommendation: 'Silk Cotton or Tussar with 100% Combed Cotton Lining',
+    bestFor: 'Handloom cotton, linen & Kanchipuram sarees',
+    requiredMeasurements: ['Shoulder Width (inches)', 'Full Bust (inches)', 'Upper Arm / Bicep (inches)'],
+    buyingGuideOnline: 'Boat-neck blouses need exact shoulder width so collar does not bunch.',
+    buyingGuideOffline: 'Lift arms forward to check sleeve cuff comfort around bicep.',
+    trialRoomChecks: [
+      'Shoulder Seam: Sits cleanly on shoulder bone without slipping.',
+      'Bicep Ease: Leave 0.75" ease at elbow cuff so embroidery does not rub.'
+    ],
+    computePersonalRecommendation: (s) => ({
+      recommendedSize: `Blouse ${s.chestInches}" • Shoulder ${s.shoulderInches}"`,
+      fitInstruction: `Tailor boat-neck to exact ${s.shoulderInches}" shoulder and ${s.chestInches}" bust.`
+    })
+  },
 
   // ==================== CHUDITHAR & KURTIS (FEMALE) ====================
   {
@@ -607,6 +684,75 @@ export const INDIAN_CLOTHING_STYLES: ClothingStyleGuide[] = [
     computePersonalRecommendation: (s) => ({
       recommendedSize: `Anarkali ${s.shirtTag} (Bust ${s.chestInches}", Waist ${s.waistInches}")`,
       fitInstruction: `Fit to ${s.chestInches}" bust and ${s.waistInches}" waist; height ${s.heightCm} cm determines heel height.`
+    })
+  },
+  {
+    id: 'chudithar-aline-office',
+    type: 'CHUDITHAR',
+    genderScope: 'FEMALE',
+    name: 'A-Line Office Kurti & Cigarette Pants Set',
+    emoji: '👗',
+    tagline: 'Tailored Mandarin Collar Kurti with Ankle-Length Tapered Trousers',
+    riseOrCollar: 'Mandarin / Notch Neck • Front Button Placket',
+    hemOrSleeve: '3/4th Roll-Up Sleeves • 37" Ankle Cigarette Pants',
+    fabricRecommendation: 'Cotton Flex, Slub Cotton or Rayon-Linen Blend',
+    bestFor: 'Corporate offices, college & smart casual errands',
+    requiredMeasurements: ['Bust (inches)', 'Hip (inches)', 'Inseam (inches)'],
+    buyingGuideOnline: 'Choose cigarette pants with side zip + back elastic for clean front drape.',
+    buyingGuideOffline: 'Ensure pockets fit phone without pulling across hip seam.',
+    trialRoomChecks: [
+      'Shoulder & Bust: Zero pulling at front placket buttons.',
+      'Ankle Crop: Trouser hem hits 1" above ankle bone.'
+    ],
+    computePersonalRecommendation: (s) => ({
+      recommendedSize: `Kurti ${s.shirtTag} + Pant Waist ${s.waistInches}"`,
+      fitInstruction: `Size for ${s.chestInches}" bust and ${s.hipInches}" hip with ${s.inseamInches}" pant length.`
+    })
+  },
+  {
+    id: 'chudithar-patiala-salwar',
+    type: 'CHUDITHAR',
+    genderScope: 'FEMALE',
+    name: 'Patiala Salwar & Short Kurti Dupatta Set',
+    emoji: '👗',
+    tagline: 'Above-Knee Kurti with Deep-Pleated Traditional Patiala',
+    riseOrCollar: 'Round / Sweetheart Neck • Drawstring Nada Waist',
+    hemOrSleeve: '34"–36" Short Kurti + Full-Pleat Patiala Hem',
+    fabricRecommendation: '100% Pure Cambric Cotton + Soft Chiffon/Mulmul Dupatta',
+    bestFor: 'Everyday comfort, festive mornings & humid weather',
+    requiredMeasurements: ['Bust (inches)', 'Waist (inches)', 'Outseam Length (inches)'],
+    buyingGuideOnline: 'Check kurti length (34"–36" pairs best with Patiala pleats).',
+    buyingGuideOffline: 'Verify salwar mohri (ankle cuff) width fits comfortably over foot.',
+    trialRoomChecks: [
+      'Pleat Volume: Plenty of fabric drape at thighs for cross-legged sitting.',
+      'Dupatta Width: At least 2.25m length for comfortable pinning.'
+    ],
+    computePersonalRecommendation: (s) => ({
+      recommendedSize: `Set ${s.shirtTag} (Bust ${s.chestInches}", Hip ${s.hipInches}")`,
+      fitInstruction: `Select ${s.shirtTag} based on ${s.chestInches}" bust; drawstring salwar adapts to ${s.waistInches}" waist.`
+    })
+  },
+  {
+    id: 'chudithar-fusion-coord',
+    type: 'CHUDITHAR',
+    genderScope: 'FEMALE',
+    name: 'Indo-Western Fusion Tunic, Shrug & Culotte Set',
+    emoji: '👗',
+    tagline: 'Layered Ethnic Jacket / Shrug over Crop Top & Wide Culottes',
+    riseOrCollar: 'Open-Front Longline Shrug + High-Rise Culottes',
+    hemOrSleeve: '3/4th Bell/Flared Sleeves • Mid-Calf Culotte Hem',
+    fabricRecommendation: 'Modal Silk, Crinkle Rayon or Chanderi Blend',
+    bestFor: 'Brunches, travel, festive office days & fusion parties',
+    requiredMeasurements: ['Bust (inches)', 'Waist (inches)', 'Hip (inches)'],
+    buyingGuideOnline: 'Check if inner top is attached or separate 3-piece set.',
+    buyingGuideOffline: 'Verify high-rise culotte waistband sits comfortably above navel.',
+    trialRoomChecks: [
+      'Shrug Drape: Falls straight without flaring awkwardly at hips.',
+      'Culotte Ease: Wide leg opening moves freely while walking.'
+    ],
+    computePersonalRecommendation: (s) => ({
+      recommendedSize: `Fusion ${s.shirtTag} (Bust ${s.chestInches}", Waist ${s.waistInches}")`,
+      fitInstruction: `Match ${s.waistInches}" high-waist culottes and ${s.chestInches}" shrug fit.`
     })
   },
 
@@ -725,25 +871,170 @@ export const INDIAN_CLOTHING_STYLES: ClothingStyleGuide[] = [
       recommendedSize: `Decathlon ${s.waistInches <= 30 ? 'S (30")' : s.waistInches <= 32 ? 'M (32")' : s.waistInches <= 35 ? 'L (34")' : 'XL (36"+)'}`,
       fitInstruction: `Matched to your ${s.waistInches}" waist & ${s.inseamInches}" inseam.`
     })
+  },
+  {
+    id: 'decathlon-kiprun-running',
+    type: 'DECATHLON',
+    genderScope: 'ALL',
+    name: 'Decathlon Kiprun / Kalenji Breathable Running Tee & Shorts',
+    emoji: '🏃',
+    tagline: 'Ultra-Light Micro-Mesh Moisture Wicking with Flat Chafe-Free Seams',
+    riseOrCollar: 'Athletic Crew Neck • Reflective Safety Strips',
+    hemOrSleeve: 'Raglan Sleeve + 5"/7" Running Shorts with Key Pocket',
+    fabricRecommendation: '100% Recycled Quick-Dry Polyester Mesh',
+    bestFor: '5K/10K running, marathon training, cycling & summer workouts',
+    requiredMeasurements: ['Chest (inches)', 'Waist (inches)', 'Height (cm)'],
+    buyingGuideOnline: 'Kiprun EU fit is athletic/slim—if you prefer a relaxed tee, size up 1.',
+    buyingGuideOffline: 'Check underarm flat-lock seams so they do not chafe during long runs.',
+    trialRoomChecks: [
+      'Arm Swing: Raglan sleeves allow full running swing with zero shoulder pull.',
+      'Phone/Key Pocket: Rear zip pocket holds keys securely without bouncing.'
+    ],
+    computePersonalRecommendation: (s) => ({
+      recommendedSize: `Decathlon EU ${s.chestInches >= 41 ? 'XL (42–44)' : s.chestInches >= 38 ? 'L (40)' : 'M (38)'}`,
+      fitInstruction: `Matched to ${s.chestInches}" chest & ${s.waistInches}" waist for zero-chafe running.`
+    })
+  },
+
+  // ==================== SCHOOL & OFFICE UNIFORMS ====================
+  {
+    id: 'uniform-school-shirt',
+    type: 'UNIFORMS',
+    genderScope: 'ALL',
+    name: 'School Uniform Shirt (Half & Full Sleeve — Boys & Girls)',
+    emoji: '🎒',
+    tagline: 'Stain-Resistant Cotton-Poly Twill with Pocket & Emblem Space',
+    riseOrCollar: 'Crisp Fused Collar (12"–16.5") • Reinforced Placket',
+    hemOrSleeve: 'Half-Sleeve Summer or Full-Sleeve Winter Cuffs',
+    fabricRecommendation: '65% Combed Cotton + 35% Polyester (Easy-Iron & Non-Yellowing)',
+    bestFor: 'Daily school wear (Classes 1–12)',
+    requiredMeasurements: ['Chest (inches)', 'Collar (inches)', 'Shoulder (inches)'],
+    buyingGuideOnline: 'Indian school shirts use numeric chest sizes (24, 26, 28, 30, 32, 34, 36, 38, 40). Add 2" growth ease for kids.',
+    buyingGuideOffline: 'Check collar button comfort—leave 1 finger space when top button is closed for school tie.',
+    trialRoomChecks: [
+      'Tie Collar Check: Top button closes easily without pinching neck.',
+      'Tuck-In Length: Shirt tail stays tucked in when raising both arms.'
+    ],
+    computePersonalRecommendation: (s) => ({
+      recommendedSize: `School Shirt Size ${Math.max(24, s.chestInches - 2)} / ${s.shirtTag}`,
+      fitInstruction: `Based on ${s.chestInches}" chest and ${s.collarInches}" collar (leave 1 finger ease for tie).`
+    })
+  },
+  {
+    id: 'uniform-school-skirt-pinafore',
+    type: 'UNIFORMS',
+    genderScope: 'ALL',
+    name: 'School Pleated Skirt, Pinafore & Half-Pants (Kids & Teens)',
+    emoji: '🎒',
+    tagline: 'Knife-Pleated Skirt / Tunic Pinafore / Elastic-Back School Shorts',
+    riseOrCollar: 'Side-Zip + Half-Elasticated Adjustable Waistband',
+    hemOrSleeve: 'Knee-Length Hem with 2" Inner Hem Allowance',
+    fabricRecommendation: 'Heavy-Duty Terry-Rayon / Polyester-Viscose Suiting',
+    bestFor: 'Primary & High School daily uniform',
+    requiredMeasurements: ['Waist (inches)', 'Height (cm)', 'Outseam Length (inches)'],
+    buyingGuideOnline: 'Check skirt/shorts length in inches (14"–22") alongside waist size.',
+    buyingGuideOffline: 'Look for a 2" folded hem inside so length can be let down mid-year as child grows.',
+    trialRoomChecks: [
+      'Waist Adjuster: Side button or half-elastic sits snugly without slipping.',
+      'Knee Coverage: Hem rests right at mid-knee when standing straight.'
+    ],
+    computePersonalRecommendation: (s) => ({
+      recommendedSize: `Waist ${s.waistInches}" (Length by ${s.heightCm} cm height)`,
+      fitInstruction: `Pick adjustable waist matching ${s.waistInches}" with 2" inner hem allowance.`
+    })
+  },
+  {
+    id: 'uniform-school-trousers',
+    type: 'UNIFORMS',
+    genderScope: 'ALL',
+    name: 'School Formal Trousers (Elasticated & Belt-Loop Waist)',
+    emoji: '🎒',
+    tagline: 'Reinforced Knee & Seat Stitching for Active School Days',
+    riseOrCollar: 'Mid-Rise Belt-Loop Waist (24"–38") + Deep Side Pockets',
+    hemOrSleeve: 'Straight Regular Leg with 2" Alteration Margin',
+    fabricRecommendation: 'Wrinkle-Resistant Terry-Wool / Cotton-Poly Gabardine',
+    bestFor: 'Middle & High School boys/girls formal uniform',
+    requiredMeasurements: ['Waist (inches)', 'Inseam (inches)', 'Hip (inches)'],
+    buyingGuideOnline: 'Order unhemmed or +1.5" inseam for mid-year growth.',
+    buyingGuideOffline: 'Test squatting in trial room—reinforced crotch & knee seams must not strain.',
+    trialRoomChecks: [
+      'Belt Loop Fit: Standard 1.25" school belt passes smoothly through loops.',
+      'Shoe Break: Hem clears ground by 0.5" at back heel.'
+    ],
+    computePersonalRecommendation: (s) => ({
+      recommendedSize: `School Trouser Waist ${s.waistInches} (Inseam ${s.inseamInches}")`,
+      fitInstruction: `Match ${s.waistInches}" waist with ${s.inseamInches}" inseam (+1.5" growth margin for students).`
+    })
+  },
+  {
+    id: 'uniform-house-blazer-accessories',
+    type: 'UNIFORMS',
+    genderScope: 'ALL',
+    name: 'School House T-Shirt, Track Suit, Blazer, Tie, Belt & Socks',
+    emoji: '🎒',
+    tagline: 'Complete House Sports Kit, Winter Blazer & Daily Uniform Accessories',
+    riseOrCollar: 'House Polo (Red/Blue/Green/Yellow) + 2-Button School Blazer',
+    hemOrSleeve: 'Track Pants + Striped Tie + Buckle Belt + Cotton Crew Socks',
+    fabricRecommendation: '100% Cotton Pique House Tee • Terry-Rayon Blazer • Combed Cotton Socks',
+    bestFor: 'PT days, sports meets, winter assemblies & daily checklist',
+    requiredMeasurements: ['Chest (inches) for House Tee/Blazer', 'Waist (inches) for Belt/Track', 'Foot CM for Socks'],
+    buyingGuideOnline: 'Buy 3 pairs of white/navy cotton crew socks and 2 house tees per academic year.',
+    buyingGuideOffline: 'Try blazer over full-sleeve shirt + sweater to verify armhole & sleeve length.',
+    trialRoomChecks: [
+      'Blazer Sleeve: Covers shirt cuff by 0.25" without covering knuckles.',
+      'Belt & Tie Length: Tie tip reaches belt buckle center.'
+    ],
+    computePersonalRecommendation: (s) => ({
+      recommendedSize: `House Tee ${s.tshirtTag} • Blazer ${s.chestInches}" • Belt ${s.waistInches + 2}"`,
+      fitInstruction: `Use ${s.chestInches}" chest for blazer/house tee and ${s.waistInches + 2}" belt size.`
+    })
+  },
+  {
+    id: 'uniform-office-corporate',
+    type: 'UNIFORMS',
+    genderScope: 'ALL',
+    name: 'Corporate & Office Formal Uniform Shirt & Trouser Set',
+    emoji: '👔',
+    tagline: 'Wrinkle-Free Formal Workwear Set with Custom-Fit Collar & Waist',
+    riseOrCollar: 'Spread / Semi-Spread Collar • Flat-Front Formal Trousers',
+    hemOrSleeve: 'Full-Sleeve Button Cuff + Half-Break Trouser Hem',
+    fabricRecommendation: 'Non-Iron 2-Ply Cotton Shirt + Stretch Poly-Viscose Trouser',
+    bestFor: 'Corporate offices, hospitality, banking & daily formal dress codes',
+    requiredMeasurements: ['Collar (inches)', 'Chest (inches)', 'Waist (inches)', 'Inseam (inches)'],
+    buyingGuideOnline: 'Match collar size within 0.25" for comfortable all-day tie wear.',
+    buyingGuideOffline: 'Check crease retention after sitting 2 minutes in trial chair.',
+    trialRoomChecks: [
+      'Shirt Cuff: Ends at wrist bone when arms hang naturally.',
+      'Trouser Waist: Comfortable when seated without belt digging in.'
+    ],
+    computePersonalRecommendation: (s) => ({
+      recommendedSize: `Shirt ${s.shirtTag} (Collar ${s.collarInches}") + Trouser ${s.waistInches}/${s.inseamInches}`,
+      fitInstruction: `Pair ${s.collarInches}" collar shirt with ${s.waistInches}" waist / ${s.inseamInches}" inseam trousers.`
+    })
   }
 ];
 
 export function getSampleImageForStyle(style: ClothingStyleGuide): string {
   if (style.sampleImage) return style.sampleImage;
   const id = style.id;
-  if (id.includes('bootcut')) return '/images/styles/bootcut-jeans.jpg';
-  if (id.includes('mom-fit') || id.includes('wide-palazzo')) return '/images/styles/womens-mom-jeans.jpg';
-  if (id.includes('formal-trousers') || id.includes('chinos') || id.includes('oxford') || id.includes('linen')) {
-    return '/images/styles/mens-oxford-shirt.jpg';
-  }
-  if (id.includes('polo') || id.includes('henley')) return '/images/styles/polo-crewneck.jpg';
-  if (id.includes('oversized')) return '/images/styles/oversized-tee.jpg';
-  if (id.includes('dryfit') || id.includes('decathlon') || id.includes('track')) {
-    return '/images/styles/decathlon-trek.jpg';
-  }
   if (id.includes('saree')) return '/images/styles/womens-saree.jpg';
   if (id.includes('chudithar')) return '/images/styles/kurti-palazzo.jpg';
   if (id.includes('pattu-pavadai')) return '/images/styles/womens-saree.jpg';
+  if (id.includes('uniform')) return '/images/styles/school-uniform.svg';
+  if (id.includes('bootcut')) return '/images/styles/bootcut-jeans.jpg';
+  if (id.includes('mom-fit') || id.includes('wide-palazzo')) return '/images/styles/womens-mom-jeans.jpg';
+  if (id.includes('formal-trousers')) return '/images/styles/formal-trousers.svg';
+  if (id.includes('chinos')) return '/images/styles/mens-chinos.svg';
+  if (id.includes('oxford') || id.includes('linen')) return '/images/styles/mens-oxford-shirt.jpg';
+  if (id.includes('polo') || id.includes('henley')) return '/images/styles/polo-crewneck.jpg';
+  if (id.includes('oversized')) return '/images/styles/oversized-tee.jpg';
+  if (id.includes('decathlon-domyos') || id.includes('track')) {
+    return '/images/styles/decathlon-domyos-track.svg';
+  }
+  if (id.includes('decathlon-kiprun') || id.includes('dryfit')) {
+    return '/images/styles/decathlon-kiprun-tee.svg';
+  }
+  if (id.includes('decathlon')) return '/images/styles/decathlon-trek.jpg';
   if (id.includes('trad')) return '/images/styles/traditional-kurta.jpg';
   if (style.type === 'PANTS') return '/images/styles/straight-jeans.jpg';
   if (style.type === 'SHIRTS') return '/images/styles/mens-oxford-shirt.jpg';
@@ -751,6 +1042,7 @@ export function getSampleImageForStyle(style: ClothingStyleGuide): string {
   if (style.type === 'SAREES') return '/images/styles/womens-saree.jpg';
   if (style.type === 'CHUDITHAR') return '/images/styles/kurti-palazzo.jpg';
   if (style.type === 'DECATHLON') return '/images/styles/decathlon-trek.jpg';
+  if (style.type === 'UNIFORMS') return '/images/styles/school-uniform.svg';
   return '/images/styles/traditional-kurta.jpg';
 }
 

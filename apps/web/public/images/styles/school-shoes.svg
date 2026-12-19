@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 420" width="400" height="420">
+  <defs>
+    <linearGradient id="bgs" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#f1f5f9"/>
+      <stop offset="100%" stop-color="#e2e8f0"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="420" rx="18" fill="url(#bgs)"/>
+  <!-- Black Velcro School Shoe -->
+  <path d="M58 175 L138 148 L190 175 Q275 182 290 218 L285 236 L54 236 Z" fill="#1e293b" stroke="#020617" stroke-width="2.5"/>
+  <!-- Velcro Strap -->
+  <rect x="145" y="160" width="58" height="16" rx="5" fill="#334155" stroke="#020617" stroke-width="2" transform="rotate(-8 145 160)"/>
+  <!-- Cushioned Sole -->
+  <path d="M52 232 L288 232 L292 252 L50 252 Z" fill="#020617"/>
+  <!-- White PT Canvas Shoe Preview Badge -->
+  <rect x="235" y="76" width="125" height="68" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+  <path d="M255 122 L288 104 L315 118 Q340 120 344 132 L254 132 Z" fill="#f8fafc" stroke="#64748b" stroke-width="2"/>
+  <text x="297" y="96" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" font-weight="700" fill="#334155">+ White PT Canvas</text>
+  <text x="200" y="340" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13.5" font-weight="700" fill="#0f172a">School Shoes (Black Velcro, Lace-Up &amp; PT)</text>
+  <text x="200" y="360" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10.5" fill="#475569">Padded Ankle Collar • Anti-Skid Sole • 1cm Growth Allowance</text>
+</svg>

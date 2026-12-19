@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 420" width="400" height="420">
+  <defs>
+    <linearGradient id="bgu" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#f8fafc"/>
+      <stop offset="100%" stop-color="#e2e8f0"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="420" rx="18" fill="url(#bgu)"/>
+  <!-- Crisp White School Shirt -->
+  <path d="M108 58 L145 58 L160 80 L175 58 L212 58 L256 92 L240 132 L222 120 L222 214 L98 214 L98 120 L80 132 L64 92 Z" fill="#ffffff" stroke="#94a3b8" stroke-width="2"/>
+  <!-- Shirt Collar & Striped Tie -->
+  <polygon points="145,58 160,82 135,78" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.5"/>
+  <polygon points="175,58 160,82 185,78" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.5"/>
+  <polygon points="154,78 166,78 170,185 160,198 150,185" fill="#1e3a8a"/>
+  <line x1="152" y1="105" x2="168" y2="115" stroke="#fbbf24" stroke-width="3"/>
+  <line x1="152" y1="135" x2="168" y2="145" stroke="#fbbf24" stroke-width="3"/>
+  <line x1="152" y1="165" x2="168" y2="175" stroke="#fbbf24" stroke-width="3"/>
+  <!-- Navy Pleated School Skirt -->
+  <path d="M242 152 L322 152 L344 268 L220 268 Z" fill="#1e3a8a" stroke="#0f172a" stroke-width="2"/>
+  <line x1="258" y1="152" x2="246" y2="268" stroke="#60a5fa" stroke-width="1.5" opacity="0.6"/>
+  <line x1="282" y1="152" x2="282" y2="268" stroke="#60a5fa" stroke-width="1.5" opacity="0.6"/>
+  <line x1="306" y1="152" x2="318" y2="268" stroke="#60a5fa" stroke-width="1.5" opacity="0.6"/>
+  <!-- Navy School Trousers -->
+  <path d="M98 228 L202 228 L204 358 L162 358 L150 278 L138 358 L96 358 Z" fill="#1e293b" stroke="#0f172a" stroke-width="2"/>
+  <!-- Belt -->
+  <rect x="98" y="226" width="104" height="10" fill="#020617"/>
+  <rect x="142" y="224" width="16" height="14" rx="2" fill="#cbd5e1"/>
+  <text x="200" y="395" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" font-weight="700" fill="#0f172a">School &amp; Office Uniforms (All School Wares)</text>
+  <text x="200" y="411" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10.5" fill="#475569">Shirts • Trousers • Pleated Skirts • House Tees • Ties &amp; Belts</text>
+</svg>

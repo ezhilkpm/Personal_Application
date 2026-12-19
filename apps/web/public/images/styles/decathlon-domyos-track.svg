@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 420" width="400" height="420">
+  <defs>
+    <linearGradient id="bgd" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#eff6ff"/>
+      <stop offset="100%" stop-color="#e2e8f0"/>
+    </linearGradient>
+    <linearGradient id="jogger" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="50%" stop-color="#1e293b"/>
+      <stop offset="100%" stop-color="#020617"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="420" rx="18" fill="url(#bgd)"/>
+  <!-- Elastic Waistband & Drawcord -->
+  <path d="M132 52 L268 52 L270 76 L130 76 Z" fill="#020617" stroke="#334155" stroke-width="2"/>
+  <path d="M192 64 Q186 95 190 112" fill="none" stroke="#38bdf8" stroke-width="3" stroke-linecap="round"/>
+  <path d="M208 64 Q214 95 210 112" fill="none" stroke="#38bdf8" stroke-width="3" stroke-linecap="round"/>
+  <!-- Athletic Tapered Track Pants -->
+  <path d="M130 76 L270 76 L278 164 L256 355 L220 355 L200 180 L180 355 L144 355 L122 164 Z" fill="url(#jogger)" stroke="#334155" stroke-width="2"/>
+  <!-- Zippered Side Pockets -->
+  <path d="M130 92 L145 142" stroke="#38bdf8" stroke-width="3" stroke-linecap="round"/>
+  <path d="M270 92 L255 142" stroke="#38bdf8" stroke-width="3" stroke-linecap="round"/>
+  <!-- Ribbed Ankle Cuffs -->
+  <rect x="143" y="346" width="38" height="14" rx="4" fill="#020617" stroke="#38bdf8" stroke-width="1.5"/>
+  <rect x="219" y="346" width="38" height="14" rx="4" fill="#020617" stroke="#38bdf8" stroke-width="1.5"/>
+  <!-- Badge -->
+  <rect x="228" y="182" width="32" height="14" rx="4" fill="#0284c7"/>
+  <text x="244" y="192" text-anchor="middle" font-family="system-ui, sans-serif" font-size="8" font-weight="800" fill="#ffffff">DOMYOS</text>
+  <text x="200" y="395" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" font-weight="700" fill="#0f172a">Decathlon Domyos Gym &amp; Track Pants</text>
+  <text x="200" y="411" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10.5" fill="#0369a1">4-Way Stretch • Zippered Pockets • Breathable Taper</text>
+</svg>
