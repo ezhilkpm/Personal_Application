@@ -22,11 +22,18 @@ const STORAGE_KEYS = {
 };
 
 export function getApiBaseUrl(): string {
-  return API_BASE;
+  const envUrl = process.env.NEXT_PUBLIC_API_URL;
+  if (envUrl) {
+    return envUrl.startsWith('http') ? envUrl : `https://${envUrl}`;
+  }
+  if (typeof window !== 'undefined') {
+    return `${window.location.protocol}//${window.location.hostname}:4100`;
+  }
+  return 'http://localhost:4100';
 }
 
 export function createClient(token?: string): FamilyVaultClient {
-  return new FamilyVaultClient(API_BASE, token);
+  return new FamilyVaultClient(getApiBaseUrl(), token);
 }
 
 export function loadStoredSession(): AuthSession | null {

@@ -34,6 +34,7 @@ export default function FamilyVaultModernPortal() {
   const [regAge, setRegAge] = useState('28');
   const [regGender, setRegGender] = useState<'MALE' | 'FEMALE'>('MALE');
   const [adminGenderView, setAdminGenderView] = useState<'ALL' | 'MALE' | 'FEMALE'>('ALL');
+  const [mobileAppModalOpen, setMobileAppModalOpen] = useState(false);
   const [authError, setAuthError] = useState('');
 
   const [isOnline, setIsOnline] = useState(true);
@@ -406,41 +407,44 @@ export default function FamilyVaultModernPortal() {
               </div>
             </div>
 
-            <div style={{ display: 'flex', gap: 8, marginBottom: 14 }}>
+            <div
+              style={{
+                display: 'flex',
+                borderBottom: '1px solid #e2e8f0',
+                marginBottom: 16,
+                gap: 16
+              }}
+            >
               <button
                 type="button"
-                className={`btn ${authMode === 'LOGIN' ? 'btn-primary' : 'btn-secondary'}`}
                 style={{
-                  flex: 1,
-                  padding: '9px 12px',
-                  borderRadius: 10,
+                  background: 'transparent',
+                  border: 'none',
+                  borderBottom: authMode === 'LOGIN' ? '2px solid #1d4ed8' : '2px solid transparent',
+                  padding: '8px 4px',
                   fontWeight: 700,
                   fontSize: 13,
-                  border: '1px solid #cbd5e1',
                   cursor: 'pointer',
-                  backgroundColor: authMode === 'LOGIN' ? '#1d4ed8' : '#f1f5f9',
-                  color: authMode === 'LOGIN' ? '#ffffff' : '#1e293b'
+                  color: authMode === 'LOGIN' ? '#1d4ed8' : '#64748b'
                 }}
                 onClick={() => {
                   setAuthMode('LOGIN');
                   setAuthError('');
                 }}
               >
-                Sign In
+                Existing Account
               </button>
               <button
                 type="button"
-                className={`btn ${authMode === 'REGISTER' ? 'btn-primary' : 'btn-secondary'}`}
                 style={{
-                  flex: 1,
-                  padding: '9px 12px',
-                  borderRadius: 10,
+                  background: 'transparent',
+                  border: 'none',
+                  borderBottom: authMode === 'REGISTER' ? '2px solid #1d4ed8' : '2px solid transparent',
+                  padding: '8px 4px',
                   fontWeight: 700,
                   fontSize: 13,
-                  border: '1px solid #cbd5e1',
                   cursor: 'pointer',
-                  backgroundColor: authMode === 'REGISTER' ? '#1d4ed8' : '#f1f5f9',
-                  color: authMode === 'REGISTER' ? '#ffffff' : '#1e293b'
+                  color: authMode === 'REGISTER' ? '#1d4ed8' : '#64748b'
                 }}
                 onClick={() => {
                   setAuthMode('REGISTER');
@@ -566,44 +570,6 @@ export default function FamilyVaultModernPortal() {
                 {authMode === 'LOGIN' ? 'Sign In' : 'Create Profile & Enter'}
               </button>
             </form>
-
-            <div
-              style={{
-                marginTop: 16,
-                padding: 14,
-                background: '#eff6ff',
-                border: '1px solid #bfdbfe',
-                borderRadius: 12,
-                display: 'grid',
-                gap: 8
-              }}
-            >
-              <div style={{ fontWeight: 800, fontSize: 13, color: '#1e3a8a' }}>
-                📱 Get the Mobile App (Android)
-              </div>
-              <div style={{ fontSize: 11, color: '#334155' }}>
-                Sign in once, then unlock with Fingerprint, Face ID, or 6-Digit PIN with offline encrypted DB sync.
-              </div>
-              <a
-                href="/downloads/Personal-Family-Vault.apk"
-                download="Personal-Family-Vault.apk"
-                style={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  gap: 6,
-                  padding: '10px 14px',
-                  borderRadius: 10,
-                  backgroundColor: '#0f172a',
-                  color: '#ffffff',
-                  fontWeight: 700,
-                  fontSize: 13,
-                  textDecoration: 'none'
-                }}
-              >
-                ⬇️ Download Android App (.apk)
-              </a>
-            </div>
           </div>
         </div>
       </div>
@@ -683,14 +649,12 @@ export default function FamilyVaultModernPortal() {
           <button className="btn btn-secondary" onClick={() => void syncNow(session)}>
             🔄 Sync
           </button>
-          <a
-            href="/downloads/Personal-Family-Vault.apk"
-            download="Personal-Family-Vault.apk"
+          <button
             className="btn btn-secondary"
-            style={{ textDecoration: 'none' }}
+            onClick={() => setMobileAppModalOpen(true)}
           >
-            📱 Get App
-          </a>
+            📱 Mobile App
+          </button>
           <button className="btn btn-danger" onClick={handleLogout}>
             Sign Out
           </button>
@@ -1222,6 +1186,77 @@ export default function FamilyVaultModernPortal() {
                 </button>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+
+      {/* Mobile App Download Menu Modal (Only shown after Sign In / Sign Up) */}
+      {mobileAppModalOpen && (
+        <div
+          style={{
+            position: 'fixed',
+            inset: 0,
+            background: 'rgba(15,23,42,0.65)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            padding: 16,
+            zIndex: 60
+          }}
+        >
+          <div
+            style={{
+              width: '100%',
+              maxWidth: 440,
+              padding: 24,
+              backgroundColor: '#ffffff',
+              borderRadius: 18,
+              boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.35)',
+              display: 'grid',
+              gap: 12
+            }}
+          >
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <h3 style={{ margin: 0, fontSize: 17, fontWeight: 800, color: '#0f172a' }}>
+                📱 Personal &amp; Family Vault Mobile App
+              </h3>
+              <button
+                type="button"
+                onClick={() => setMobileAppModalOpen(false)}
+                style={{ background: 'transparent', border: 'none', fontSize: 18, cursor: 'pointer', color: '#64748b' }}
+              >
+                ✕
+              </button>
+            </div>
+            <p style={{ margin: 0, fontSize: 13, color: '#475569', lineHeight: 1.5 }}>
+              Install the Android app to store your personal information in an encrypted local mobile database, unlock with <strong>Fingerprint, Face ID, or 6-Digit PIN</strong>, and sync seamlessly with the web portal.
+            </p>
+            <a
+              href="/downloads/Personal-Family-Vault.apk"
+              download="Personal-Family-Vault.apk"
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: 8,
+                padding: '12px 16px',
+                borderRadius: 10,
+                backgroundColor: '#1d4ed8',
+                color: '#ffffff',
+                fontWeight: 700,
+                fontSize: 14,
+                textDecoration: 'none'
+              }}
+            >
+              ⬇️ Download Android App (.apk)
+            </a>
+            <button
+              type="button"
+              className="btn btn-secondary"
+              onClick={() => setMobileAppModalOpen(false)}
+            >
+              Close
+            </button>
           </div>
         </div>
       )}
