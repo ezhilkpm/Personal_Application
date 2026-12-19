@@ -125,6 +125,88 @@ function getGenderAdaptiveCategoryMeta(
   return { emoji: cat.emoji, name: cat.name, description: cat.description };
 }
 
+function getSubcategoryVisualGuide(
+  categorySlug: string,
+  subcategory: string
+): { image: string; brands: string; sizeTip: string; buyingGuide: string } | null {
+  const low = subcategory.toLowerCase();
+  if (low.includes('pyjama') || low.includes('nightwear')) {
+    return {
+      image: '/images/styles/pyjama-lounge.jpg',
+      brands: 'Jockey, Zudio, Pantaloons, Amazon Brand',
+      sizeTip: 'Choose 100% combed cotton or cotton-modal with soft elasticated drawstring waist (S=28-30, M=32-34, L=36-38).',
+      buyingGuide: 'Check inseam length & pocket depth; pre-shrunk combed cotton prevents shrinkage after first wash.'
+    };
+  }
+  if (low.includes('kids') && (low.includes('innerwear') || low.includes('vest'))) {
+    return {
+      image: '/images/styles/kids-innerwear.jpg',
+      brands: 'Jockey Junior, VIP, Rupa, Amazon',
+      sizeTip: 'Kids sizes by age & chest cm: 55cm (4-5 yrs), 60cm (6-7 yrs), 65cm (8-9 yrs), 70cm (10-11 yrs), 75cm (12-13 yrs).',
+      buyingGuide: 'Pick 100% super-combed cotton with soft fabric-covered waistband to prevent skin marks during school sports.'
+    };
+  }
+  if (low.includes('brief') || low.includes('trunk') || low.includes('boxer') || low.includes('vest') || low.includes('thermal') || low.includes('bra') || low.includes('camisole')) {
+    return {
+      image: low.includes('vest') || low.includes('thermal')
+        ? '/images/styles/kids-innerwear.jpg'
+        : '/images/styles/pyjama-lounge.jpg',
+      brands: 'Jockey, Van Heusen, Enamor, Damensch, Amazon',
+      sizeTip: low.includes('bra')
+        ? 'Measure Underbust (even band size) & Full Bust (cup = Bust - Band difference).'
+        : 'Men/Women waist sizing: S (28-30"), M (32-34"), L (36-38"), XL (40-42").',
+      buyingGuide: 'Look for tagless labels, breathable micromodal or combed cotton, and anti-roll waistbands.'
+    };
+  }
+  if (categorySlug === 'footwear-sneakers' || low.includes('shoe') || low.includes('sneaker') || low.includes('sandal') || low.includes('heel') || low.includes('jutti')) {
+    return {
+      image: '/images/styles/footwear-sample.jpg',
+      brands: 'Bata, Zudio, Reliance Trends, Skechers, Decathlon, Amazon',
+      sizeTip: 'Measure foot length in cm (heel to longest toe) and leave 0.8–1.0 cm toe clearance (e.g. 26.5 cm = UK 8 / EU 42).',
+      buyingGuide: 'Try shoes in the evening when feet are slightly expanded; check arch support and flexible forefoot.'
+    };
+  }
+  if (categorySlug === 'beauty-grooming' || low.includes('skincare') || low.includes('makeup') || low.includes('haircare') || low.includes('fragrance') || low.includes('beard')) {
+    return {
+      image: '/images/styles/beauty-grooming.jpg',
+      brands: 'Zudio Beauty, Minimalist, Loreal, Nivea, Beardo, Amazon',
+      sizeTip: 'Record exact shade code (e.g. Warm Ivory / Matte 04), skin type (Oily/Dry/Combination), and batch expiry date.',
+      buyingGuide: 'Always check PA++/SPF rating for sunscreens and patch-test new serums or fragrances.'
+    };
+  }
+  if (categorySlug === 'accessories-essentials' || low.includes('watch') || low.includes('sunglass') || low.includes('bag') || low.includes('belt') || low.includes('jewelry')) {
+    return {
+      image: '/images/styles/accessories-sample.jpg',
+      brands: 'Titan, Fastrack, Pantaloons, Zudio, Wildcraft, Amazon',
+      sizeTip: 'Watches: 38–42mm dial for medium wrists. Belts: buy 2" larger than trouser waist (e.g. 32" waist -> 34" belt).',
+      buyingGuide: 'Check UV400 polarized lens rating on sunglasses and genuine/full-grain leather stitching on belts & wallets.'
+    };
+  }
+  if (low.includes('saree') || low.includes('kurti') || low.includes('anarkali') || low.includes('winter') || low.includes('uniform')) {
+    return {
+      image: low.includes('saree')
+        ? '/images/styles/womens-saree.jpg'
+        : low.includes('kurti') || low.includes('anarkali')
+        ? '/images/styles/kurti-palazzo.jpg'
+        : low.includes('winter')
+        ? '/images/styles/decathlon-trek.jpg'
+        : '/images/styles/mens-oxford-shirt.jpg',
+      brands: 'Reliance Trends, Zudio, Pantaloons, Ramraj, Amazon',
+      sizeTip: 'Check chest/bust, waist, and sleeve/hem length in inches before purchasing.',
+      buyingGuide: 'Prefer breathable cotton linings and pre-shrunk fabrics for everyday comfort.'
+    };
+  }
+  if (categorySlug === 'decathlon-sports') {
+    return {
+      image: '/images/styles/decathlon-trek.jpg',
+      brands: 'Decathlon (Quechua, Kiprun, Domyos, Nabaiji, Rockrider, Artengo)',
+      sizeTip: 'Decathlon EU sizing runs slightly snug—check cm/inch chest & waist chart or size up 1 for winter layering.',
+      buyingGuide: 'Test waterproof mm rating (2000mm–5000mm+) for rain gear and stretch mobility for gym/running gear.'
+    };
+  }
+  return null;
+}
+
 export default function FamilyVaultModernPortal() {
   const [session, setSession] = useState<AuthSession | null>(null);
   const [authMode, setAuthMode] = useState<'LOGIN' | 'REGISTER'>('LOGIN');
@@ -1087,94 +1169,173 @@ export default function FamilyVaultModernPortal() {
                 onUploadProof={handleUploadProof}
                 onDownloadProof={handleDownloadProof}
               />
-            ) : visibleItems.length === 0 ? (
-              <div className="card" style={{ padding: 32, textAlign: 'center', color: '#64748b' }}>
-                No records yet in <strong>{activeSubcategory}</strong>. Click <strong>+ Add Record</strong> to save details and upload Image/PDF/Doc proofs.
-              </div>
             ) : (
-              <div
-                style={{
-                  display: 'grid',
-                  gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))',
-                  gap: 14
-                }}
-              >
-                {visibleItems.map((item) => (
-                  <div key={item.id} className="card" style={{ padding: 16, display: 'grid', gap: 10 }}>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-                      <h3 style={{ margin: 0, fontSize: 15, fontWeight: 800 }}>{item.title}</h3>
-                      <button
-                        className="btn btn-danger"
-                        style={{ padding: '4px 8px', fontSize: 11 }}
-                        onClick={() => void handleDeleteItem(item.id)}
+              <div style={{ display: 'grid', gap: 16 }}>
+                {(() => {
+                  const guide = getSubcategoryVisualGuide(activeCategory.slug, activeSubcategory);
+                  if (!guide) return null;
+                  return (
+                    <div
+                      className="card"
+                      style={{
+                        padding: 16,
+                        display: 'grid',
+                        gridTemplateColumns: 'repeat(auto-fit, minmax(230px, 1fr))',
+                        gap: 16,
+                        alignItems: 'center',
+                        background: '#ffffff'
+                      }}
+                    >
+                      <div
+                        style={{
+                          borderRadius: 12,
+                          overflow: 'hidden',
+                          border: '1px solid #cbd5e1',
+                          background: '#f8fafc',
+                          maxHeight: 280
+                        }}
                       >
-                        Delete
-                      </button>
-                    </div>
-                    {Object.keys(item.attributes).length > 0 && (
-                      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
-                        {Object.entries(item.attributes).map(([k, v]) => (
-                          <span
-                            key={k}
-                            style={{
-                              fontSize: 11,
-                              background: '#f1f5f9',
-                              padding: '3px 8px',
-                              borderRadius: 6
-                            }}
-                          >
-                            <strong>{k}:</strong> {String(v)}
-                          </span>
-                        ))}
-                      </div>
-                    )}
-                    {item.notes && (
-                      <p style={{ margin: 0, fontSize: 12, color: '#475569' }}>{item.notes}</p>
-                    )}
-
-                    <div style={{ borderTop: '1px solid #e2e8f0', paddingTop: 10 }}>
-                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                        <span style={{ fontSize: 11, fontWeight: 700 }}>
-                          📎 Encrypted Proofs ({item.attachments.length})
-                        </span>
-                        <label className="btn btn-secondary" style={{ padding: '4px 8px', fontSize: 11 }}>
-                          + Upload File
-                          <input
-                            type="file"
-                            style={{ display: 'none' }}
-                            onChange={(e) =>
-                              void handleUploadProof(item.id, e.target.files?.[0] || null)
-                            }
-                          />
-                        </label>
-                      </div>
-                      {item.attachments.map((att) => (
-                        <div
-                          key={att.id}
+                        <img
+                          src={guide.image}
+                          alt={activeSubcategory}
                           style={{
-                            display: 'flex',
-                            justifyContent: 'space-between',
-                            alignItems: 'center',
-                            background: '#eff6ff',
-                            padding: '5px 8px',
-                            borderRadius: 6,
-                            fontSize: 11,
-                            marginTop: 6
+                            width: '100%',
+                            height: 260,
+                            objectFit: 'cover',
+                            objectPosition: 'center',
+                            display: 'block'
+                          }}
+                        />
+                      </div>
+                      <div style={{ display: 'grid', gap: 8 }}>
+                        <div style={{ fontSize: 11, fontWeight: 800, color: '#1d4ed8', textTransform: 'uppercase' }}>
+                          📸 Style Sample &amp; Buying Guide
+                        </div>
+                        <div style={{ fontWeight: 800, fontSize: 16, color: '#0f172a' }}>
+                          {activeSubcategory}
+                        </div>
+                        <div style={{ fontSize: 12, color: '#334155' }}>
+                          <strong>Popular Brands:</strong> {guide.brands}
+                        </div>
+                        <div
+                          style={{
+                            background: '#ecfdf5',
+                            border: '1px solid #a7f3d0',
+                            borderRadius: 8,
+                            padding: '8px 10px',
+                            fontSize: 12,
+                            color: '#065f46'
                           }}
                         >
-                          <span>🔒 {att.fileName}</span>
+                          <strong>📏 Size Guide:</strong> {guide.sizeTip}
+                        </div>
+                        <div
+                          style={{
+                            background: '#fffbeb',
+                            border: '1px solid #fde68a',
+                            borderRadius: 8,
+                            padding: '8px 10px',
+                            fontSize: 12,
+                            color: '#78350f'
+                          }}
+                        >
+                          <strong>🛍️ Buying Tip:</strong> {guide.buyingGuide}
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })()}
+
+                {visibleItems.length === 0 ? (
+                  <div className="card" style={{ padding: 28, textAlign: 'center', color: '#64748b' }}>
+                    No saved records yet in <strong>{activeSubcategory}</strong>. Click <strong>+ Add Record</strong> to save your personal size, shade, or bill/photo/PDF proof.
+                  </div>
+                ) : (
+                  <div
+                    style={{
+                      display: 'grid',
+                      gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))',
+                      gap: 14
+                    }}
+                  >
+                    {visibleItems.map((item) => (
+                      <div key={item.id} className="card" style={{ padding: 16, display: 'grid', gap: 10 }}>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+                          <h3 style={{ margin: 0, fontSize: 15, fontWeight: 800 }}>{item.title}</h3>
                           <button
-                            className="btn btn-primary"
-                            style={{ padding: '2px 8px', fontSize: 10 }}
-                            onClick={() => void handleDownloadProof(att.id, att.fileName)}
+                            className="btn btn-danger"
+                            style={{ padding: '4px 8px', fontSize: 11 }}
+                            onClick={() => void handleDeleteItem(item.id)}
                           >
-                            View
+                            Delete
                           </button>
                         </div>
-                      ))}
-                    </div>
+                        {Object.keys(item.attributes).length > 0 && (
+                          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+                            {Object.entries(item.attributes).map(([k, v]) => (
+                              <span
+                                key={k}
+                                style={{
+                                  fontSize: 11,
+                                  background: '#f1f5f9',
+                                  padding: '3px 8px',
+                                  borderRadius: 6
+                                }}
+                              >
+                                <strong>{k}:</strong> {String(v)}
+                              </span>
+                            ))}
+                          </div>
+                        )}
+                        {item.notes && (
+                          <p style={{ margin: 0, fontSize: 12, color: '#475569' }}>{item.notes}</p>
+                        )}
+
+                        <div style={{ borderTop: '1px solid #e2e8f0', paddingTop: 10 }}>
+                          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                            <span style={{ fontSize: 11, fontWeight: 700 }}>
+                              📎 Encrypted Proofs ({item.attachments.length})
+                            </span>
+                            <label className="btn btn-secondary" style={{ padding: '4px 8px', fontSize: 11 }}>
+                              + Upload File
+                              <input
+                                type="file"
+                                style={{ display: 'none' }}
+                                onChange={(e) =>
+                                  void handleUploadProof(item.id, e.target.files?.[0] || null)
+                                }
+                              />
+                            </label>
+                          </div>
+                          {item.attachments.map((att) => (
+                            <div
+                              key={att.id}
+                              style={{
+                                display: 'flex',
+                                justifyContent: 'space-between',
+                                alignItems: 'center',
+                                background: '#eff6ff',
+                                padding: '5px 8px',
+                                borderRadius: 6,
+                                fontSize: 11,
+                                marginTop: 6
+                              }}
+                            >
+                              <span>🔒 {att.fileName}</span>
+                              <button
+                                className="btn btn-primary"
+                                style={{ padding: '2px 8px', fontSize: 10 }}
+                                onClick={() => void handleDownloadProof(att.id, att.fileName)}
+                              >
+                                View
+                              </button>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    ))}
                   </div>
-                ))}
+                )}
               </div>
             )}
           </div>
