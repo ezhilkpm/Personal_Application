@@ -80,42 +80,100 @@ function MeasurementFields({
   value: MemberMeasurements;
   onChange: (next: MemberMeasurements) => void;
 }) {
-  const num = (key: keyof MemberMeasurements, label: string, step = 0.5) => (
-    <div>
-      <label style={{ display: 'block', fontSize: 11, fontWeight: 700, color: '#334155', marginBottom: 3 }}>
-        {label}
-      </label>
-      <input
-        type="number"
-        step={step}
-        className="input"
-        style={{ padding: '7px 10px', fontSize: 12 }}
-        value={value[key] ?? ''}
-        onChange={(e) => onChange({ ...value, [key]: e.target.value === '' ? undefined : Number(e.target.value) })}
-      />
-    </div>
-  );
+  const [activeZone, setActiveZone] = useState<keyof MemberMeasurements | null>(null);
 
-  const txt = (key: keyof MemberMeasurements, label: string, placeholder = '') => (
-    <div>
-      <label style={{ display: 'block', fontSize: 11, fontWeight: 700, color: '#334155', marginBottom: 3 }}>
-        {label}
-      </label>
-      <input
-        type="text"
-        className="input"
-        style={{ padding: '7px 10px', fontSize: 12 }}
-        placeholder={placeholder}
-        value={String(value[key] ?? '')}
-        onChange={(e) => onChange({ ...value, [key]: e.target.value })}
-      />
-    </div>
-  );
+  useEffect(() => {
+    setActiveZone(null);
+  }, [gender]);
 
   const guideImage =
     gender === 'FEMALE'
       ? '/images/styles/measurement-3d-female.jpg'
       : '/images/styles/measurement-3d-male.jpg';
+
+  const ZONE_GUIDES: Record<
+    string,
+    { title: string; color: string; origin: string; scale: number; tip: string }
+  > = {
+    chestInches: {
+      title: gender === 'FEMALE' ? 'FULL BUST (APEX)' : 'CHEST CIRCUMFERENCE',
+      color: '#ec4899',
+      origin: '50% 34%',
+      scale: 2.1,
+      tip:
+        gender === 'FEMALE'
+          ? 'Wrap tape horizontally around the fullest apex of your bust over a non-padded everyday bra without compressing.'
+          : 'Wrap tape horizontally around the fullest part of your chest right under the armpits while breathing normally.'
+    },
+    underbustInches: {
+      title: 'UNDERBUST (RIBCAGE BAND)',
+      color: '#a855f7',
+      origin: '50% 41%',
+      scale: 2.25,
+      tip: 'Measure snugly around your ribcage directly under your bust, parallel to the floor while exhaling gently. Determines band size (30/32/34/36).'
+    },
+    waistInches: {
+      title: gender === 'FEMALE' ? 'NATURAL WAIST' : 'WAIST (TROUSER LINE)',
+      color: '#22d3ee',
+      origin: '50% 47%',
+      scale: 2.1,
+      tip:
+        gender === 'FEMALE'
+          ? 'Measure around the narrowest part of your torso just above your belly button without sucking in.'
+          : 'Measure around your natural trouser waistband (~1.5" below navel) with 1 finger of comfort ease.'
+    },
+    hipInches: {
+      title: 'HIPS / SEAT CIRCUMFERENCE',
+      color: '#eab308',
+      origin: '50% 54%',
+      scale: 2.0,
+      tip: 'Stand with feet together and measure around the widest part of your hips and seat.'
+    },
+    shoulderInches: {
+      title: 'SHOULDER WIDTH',
+      color: '#10b981',
+      origin: '50% 27%',
+      scale: 2.0,
+      tip: 'Measure straight across your upper back from the outer tip of one shoulder bone to the other.'
+    },
+    collarInches: {
+      title: 'NECK / COLLAR CIRCUMFERENCE',
+      color: '#a855f7',
+      origin: '50% 23%',
+      scale: 2.3,
+      tip: 'Wrap tape around the base of your neck where a shirt collar sits, leaving 1 finger of breathing room.'
+    },
+    kurtiLengthInches: {
+      title: 'KURTI / DRESS LENGTH',
+      color: '#0284c7',
+      origin: '50% 46%',
+      scale: 1.55,
+      tip: 'Measure from the top shoulder seam straight down over the bust to your preferred knee or calf hem.'
+    },
+    thighInches: {
+      title: 'THIGH CIRCUMFERENCE',
+      color: '#38bdf8',
+      origin: '44% 62%',
+      scale: 2.1,
+      tip: 'Measure around the fullest part of your upper thigh approximately 2 inches below the crotch.'
+    },
+    inseamInches: {
+      title: 'INSEAM LENGTH',
+      color: '#f43f5e',
+      origin: '50% 72%',
+      scale: 1.55,
+      tip: 'Measure straight down the inner leg from the crotch seam to your ankle bone.'
+    },
+    heightCm: {
+      title: 'FULL HEIGHT & FOOT LENGTH',
+      color: '#94a3b8',
+      origin: '50% 50%',
+      scale: 1.0,
+      tip: 'Stand barefoot flat against a wall for height (cm); step on paper to mark heel-to-longest-toe for foot length (cm).'
+    }
+  };
+
+  const activeGuide = activeZone ? ZONE_GUIDES[String(activeZone)] : null;
 
   const toCm = (inches: number | undefined) =>
     inches !== undefined && !Number.isNaN(inches) ? `${(inches * 2.54).toFixed(1)} cm` : '— cm';
@@ -131,23 +189,28 @@ function MeasurementFields({
   ) => {
     const rawVal = value[key];
     const numVal = typeof rawVal === 'number' ? rawVal : undefined;
+    const isFocused = activeZone === key;
     return (
       <div
+        onClick={() => setActiveZone(key)}
         style={{
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
           gap: 10,
-          background: 'rgba(15, 23, 42, 0.86)',
-          border: '1px solid rgba(51, 65, 85, 0.8)',
+          background: isFocused ? 'rgba(30, 41, 59, 0.98)' : 'rgba(15, 23, 42, 0.86)',
+          border: isFocused ? `1px solid ${color}` : '1px solid rgba(51, 65, 85, 0.8)',
           borderLeft: `4px solid ${color}`,
+          boxShadow: isFocused ? `0 0 12px ${color}40` : 'none',
           borderRadius: 10,
-          padding: '7px 12px'
+          padding: '7px 12px',
+          cursor: 'pointer',
+          transition: 'all 0.2s ease'
         }}
       >
         <div>
           <div style={{ fontSize: 12, fontWeight: 800, color: '#f8fafc', letterSpacing: 0.6 }}>
-            {title}
+            {title} {isFocused ? '🎯' : ''}
           </div>
           <div style={{ fontSize: 9.5, fontWeight: 700, color: '#94a3b8', letterSpacing: 0.8 }}>
             {sub}
@@ -161,6 +224,7 @@ function MeasurementFields({
                 type="number"
                 step={step}
                 value={rawVal ?? ''}
+                onFocus={() => setActiveZone(key)}
                 onChange={(e) =>
                   onChange({
                     ...value,
@@ -211,25 +275,27 @@ function MeasurementFields({
           ● 3D BODY SCAN  •  {gender === 'FEMALE' ? 'FEMALE FIT MODEL' : gender === 'MALE' ? 'MALE FIT MODEL' : 'FIT MODEL'}
         </div>
         <div style={{ fontSize: 11, color: '#94a3b8' }}>
-          Enter inches on the right — cm &amp; clothing sizes update live
+          Click any measurement on the right to zoom &amp; focus the 3D guide
         </div>
       </div>
 
-      {/* Left: Dark 3D Sculpted Mannequin | Right: Dark HUD Measurement Rows */}
+      {/* Left: Full-Screen-Fit 3D Sculpted Mannequin with Interactive Zone Zoom | Right: Dark HUD Rows */}
       <div
         style={{
           display: 'grid',
-          gridTemplateColumns: 'minmax(230px, 280px) 1fr',
+          gridTemplateColumns: 'minmax(250px, 310px) 1fr',
           gap: 14,
           alignItems: 'stretch'
         }}
       >
         <div
           style={{
+            position: 'relative',
             borderRadius: 14,
             overflow: 'hidden',
-            border: '1px solid #1e293b',
+            border: activeGuide ? `1.5px solid ${activeGuide.color}` : '1px solid #1e293b',
             background: '#05080c',
+            minHeight: 520,
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center'
@@ -238,8 +304,66 @@ function MeasurementFields({
           <img
             src={guideImage}
             alt={gender === 'FEMALE' ? '3D Female Body Measurement Guide' : '3D Male Body Measurement Guide'}
-            style={{ width: '100%', height: 'auto', maxHeight: 560, objectFit: 'contain', display: 'block' }}
+            style={{
+              width: '100%',
+              height: '100%',
+              objectFit: 'cover',
+              objectPosition: 'center',
+              display: 'block',
+              transform: activeGuide ? `scale(${activeGuide.scale})` : 'scale(1)',
+              transformOrigin: activeGuide ? activeGuide.origin : '50% 50%',
+              transition: 'transform 0.35s cubic-bezier(0.22, 1, 0.36, 1)'
+            }}
           />
+
+          {/* Top-right Reset Full View button when zoomed */}
+          {activeGuide && (
+            <button
+              type="button"
+              onClick={() => setActiveZone(null)}
+              style={{
+                position: 'absolute',
+                top: 10,
+                right: 10,
+                background: 'rgba(2, 6, 23, 0.85)',
+                color: '#f8fafc',
+                border: '1px solid #475569',
+                borderRadius: 999,
+                padding: '4px 10px',
+                fontSize: 10.5,
+                fontWeight: 700,
+                cursor: 'pointer'
+              }}
+            >
+              🔍 Full Body View
+            </button>
+          )}
+
+          {/* Bottom Spotlight Measurement Guide Overlay */}
+          <div
+            style={{
+              position: 'absolute',
+              left: 10,
+              right: 10,
+              bottom: 10,
+              background: 'rgba(2, 6, 23, 0.9)',
+              backdropFilter: 'blur(6px)',
+              border: `1px solid ${activeGuide ? activeGuide.color : '#334155'}`,
+              borderRadius: 10,
+              padding: '8px 10px',
+              display: 'grid',
+              gap: 3
+            }}
+          >
+            <div style={{ fontSize: 10.5, fontWeight: 800, color: activeGuide ? activeGuide.color : '#34d399', letterSpacing: 0.6 }}>
+              {activeGuide ? `🎯 ${activeGuide.title}` : '● FULL BODY FIT VIEW'}
+            </div>
+            <div style={{ fontSize: 10.5, color: '#e2e8f0', lineHeight: 1.35 }}>
+              {activeGuide
+                ? activeGuide.tip
+                : 'Select Full Bust, Underbust, Waist, Hips, or any field on the right to zoom directly to that zone.'}
+            </div>
+          </div>
         </div>
 
         <div style={{ display: 'grid', gap: 7, alignContent: 'space-between' }}>
