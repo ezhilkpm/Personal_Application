@@ -117,134 +117,274 @@ function MeasurementFields({
       ? '/images/styles/measurement-3d-female.svg'
       : '/images/styles/measurement-3d-male.svg';
 
-  const rowBox = (
-    numBadge: string,
+  const toCm = (inches: number | undefined) =>
+    inches !== undefined && !Number.isNaN(inches) ? `${(inches * 2.54).toFixed(1)} cm` : '— cm';
+
+  const hudRow = (
     color: string,
-    hint: string,
-    fields: React.ReactNode
-  ) => (
-    <div
-      style={{
-        display: 'grid',
-        gridTemplateColumns: '24px 1fr',
-        gap: 8,
-        alignItems: 'center',
-        background: '#ffffff',
-        border: '1px solid #e2e8f0',
-        borderLeft: `4px solid ${color}`,
-        borderRadius: 10,
-        padding: '6px 10px'
-      }}
-    >
-      <span
+    title: string,
+    sub: string,
+    key: keyof MemberMeasurements,
+    unit: 'in' | 'cm' | 'kg',
+    step = 0.5,
+    extraField?: React.ReactNode
+  ) => {
+    const rawVal = value[key];
+    const numVal = typeof rawVal === 'number' ? rawVal : undefined;
+    return (
+      <div
         style={{
-          width: 22,
-          height: 22,
-          borderRadius: '50%',
-          background: color,
-          color: '#ffffff',
-          display: 'inline-flex',
+          display: 'flex',
           alignItems: 'center',
-          justifyContent: 'center',
-          fontSize: 11,
-          fontWeight: 800
+          justifyContent: 'space-between',
+          gap: 10,
+          background: 'rgba(15, 23, 42, 0.86)',
+          border: '1px solid rgba(51, 65, 85, 0.8)',
+          borderLeft: `4px solid ${color}`,
+          borderRadius: 10,
+          padding: '7px 12px'
         }}
       >
-        {numBadge}
-      </span>
-      <div style={{ display: 'grid', gap: 4 }}>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(110px, 1fr))', gap: 8 }}>
-          {fields}
+        <div>
+          <div style={{ fontSize: 12, fontWeight: 800, color: '#f8fafc', letterSpacing: 0.6 }}>
+            {title}
+          </div>
+          <div style={{ fontSize: 9.5, fontWeight: 700, color: '#94a3b8', letterSpacing: 0.8 }}>
+            {sub}
+          </div>
         </div>
-        <div style={{ fontSize: 10.5, color: '#64748b' }}>{hint}</div>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+          {extraField}
+          <div style={{ textAlign: 'right' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+              <input
+                type="number"
+                step={step}
+                value={rawVal ?? ''}
+                onChange={(e) =>
+                  onChange({
+                    ...value,
+                    [key]: e.target.value === '' ? undefined : Number(e.target.value)
+                  })
+                }
+                style={{
+                  width: 68,
+                  padding: '4px 6px',
+                  borderRadius: 6,
+                  border: `1px solid ${color}`,
+                  background: '#020617',
+                  color: '#ffffff',
+                  fontSize: 14,
+                  fontWeight: 800,
+                  textAlign: 'right'
+                }}
+              />
+              <span style={{ fontSize: 12, fontWeight: 800, color: '#cbd5e1' }}>
+                {unit === 'in' ? '"' : unit}
+              </span>
+            </div>
+            {unit === 'in' && (
+              <div style={{ fontSize: 10, color: '#94a3b8', marginTop: 2 }}>
+                {toCm(numVal)}
+              </div>
+            )}
+          </div>
+        </div>
       </div>
-    </div>
-  );
+    );
+  };
 
   return (
-    <div style={{ padding: 12, borderRadius: 12, background: '#f8fafc', border: '1px solid #cbd5e1', display: 'grid', gap: 10 }}>
-      <div style={{ fontSize: 12, fontWeight: 800, color: '#0f172a' }}>
-        📐 3D Body Measurement Guide &amp; Exact Form ({gender === 'FEMALE' ? 'Female Fit Fields' : gender === 'MALE' ? 'Male Fit Fields' : 'General Fit Fields'})
+    <div
+      style={{
+        padding: 14,
+        borderRadius: 16,
+        background: 'linear-gradient(145deg, #050a0f 0%, #0b1622 100%)',
+        border: '1px solid #1e293b',
+        color: '#f8fafc',
+        display: 'grid',
+        gap: 12
+      }}
+    >
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8 }}>
+        <div style={{ fontSize: 12, fontWeight: 800, letterSpacing: 1, color: '#34d399' }}>
+          ● 3D BODY SCAN  •  {gender === 'FEMALE' ? 'FEMALE FIT MODEL' : gender === 'MALE' ? 'MALE FIT MODEL' : 'FIT MODEL'}
+        </div>
+        <div style={{ fontSize: 11, color: '#94a3b8' }}>
+          Enter inches on the right — cm &amp; clothing sizes update live
+        </div>
       </div>
 
-      {/* Left: 3D Full-Body Measurement Figure | Right: Aligned Form Rows */}
+      {/* Left: Dark 3D Sculpted Mannequin | Right: Dark HUD Measurement Rows */}
       <div
         style={{
           display: 'grid',
-          gridTemplateColumns: 'minmax(220px, 260px) 1fr',
+          gridTemplateColumns: 'minmax(230px, 280px) 1fr',
           gap: 14,
           alignItems: 'stretch'
         }}
       >
         <div
           style={{
-            borderRadius: 12,
+            borderRadius: 14,
             overflow: 'hidden',
-            border: '1px solid #cbd5e1',
-            background: '#ffffff',
+            border: '1px solid #1e293b',
+            background: '#05080c',
             display: 'flex',
             alignItems: 'center',
-            justifyContent: 'center',
-            padding: 6
+            justifyContent: 'center'
           }}
         >
           <img
             src={guideImage}
             alt={gender === 'FEMALE' ? '3D Female Body Measurement Guide' : '3D Male Body Measurement Guide'}
-            style={{ width: '100%', height: 'auto', maxHeight: 580, objectFit: 'contain', display: 'block' }}
+            style={{ width: '100%', height: 'auto', maxHeight: 560, objectFit: 'contain', display: 'block' }}
           />
         </div>
 
-        <div style={{ display: 'grid', gap: 6, alignContent: 'space-between' }}>
+        <div style={{ display: 'grid', gap: 7, alignContent: 'space-between' }}>
           {gender === 'FEMALE' ? (
             <>
-              {rowBox('1', '#be185d', 'Stand barefoot against a wall, top of head to floor', (
-                <>
-                  {num('heightCm', '1. Height (cm)', 1)}
-                  {num('weightKg', 'Weight (kg)', 0.5)}
-                </>
+              {hudRow('#ec4899', 'FULL BUST', 'CIRCUMFERENCE', 'chestInches', 'in')}
+              {hudRow('#a855f7', 'UNDERBUST', 'CIRCUMFERENCE + BRA', 'underbustInches', 'in', 0.5, (
+                <input
+                  type="text"
+                  placeholder="34B"
+                  value={String(value.braSize ?? '')}
+                  onChange={(e) => onChange({ ...value, braSize: e.target.value })}
+                  style={{
+                    width: 56,
+                    padding: '4px 6px',
+                    borderRadius: 6,
+                    border: '1px solid #a855f7',
+                    background: '#020617',
+                    color: '#f472b6',
+                    fontSize: 12,
+                    fontWeight: 800,
+                    textAlign: 'center'
+                  }}
+                />
               ))}
-              {rowBox('2', '#7c3aed', 'Across upper back from left shoulder bone to right', num('shoulderInches', '2. Shoulder (in)'))}
-              {rowBox('3', '#be185d', 'Around fullest part of bust over a non-padded bra', num('chestInches', '3. Full Bust (in)'))}
-              {rowBox('4', '#dc2626', 'Snug ribcage directly below bust (even band size)', (
-                <>
-                  {num('underbustInches', '4. Underbust (in)')}
-                  {txt('braSize', 'Bra Size', 'e.g. 34B')}
-                </>
+              {hudRow('#22d3ee', 'WAIST', 'CIRCUMFERENCE', 'waistInches', 'in')}
+              {hudRow('#eab308', 'HIPS', 'CIRCUMFERENCE', 'hipInches', 'in')}
+              {hudRow('#10b981', 'SHOULDERS', 'LENGTH', 'shoulderInches', 'in')}
+              {hudRow('#0284c7', 'KURTI / DRESS', 'LENGTH', 'kurtiLengthInches', 'in')}
+              {hudRow('#f43f5e', 'INSEAM', 'LENGTH', 'inseamInches', 'in')}
+              {hudRow('#38bdf8', 'THIGH', 'CIRCUMFERENCE', 'thighInches', 'in')}
+              {hudRow('#94a3b8', 'HEIGHT & FOOT', 'CM / SHOE LENGTH', 'heightCm', 'cm', 1, (
+                <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+                  <input
+                    type="number"
+                    step={0.5}
+                    placeholder="Foot"
+                    value={value.footLengthCm ?? ''}
+                    onChange={(e) =>
+                      onChange({ ...value, footLengthCm: e.target.value === '' ? undefined : Number(e.target.value) })
+                    }
+                    style={{
+                      width: 54,
+                      padding: '4px 6px',
+                      borderRadius: 6,
+                      border: '1px solid #475569',
+                      background: '#020617',
+                      color: '#ffffff',
+                      fontSize: 12,
+                      fontWeight: 700,
+                      textAlign: 'right'
+                    }}
+                  />
+                  <span style={{ fontSize: 10, color: '#94a3b8' }}>cm foot</span>
+                </div>
               ))}
-              {rowBox('5', '#d97706', 'Narrowest part of torso just above belly button', num('waistInches', '5. Natural Waist (in)'))}
-              {rowBox('6', '#059669', 'Fullest part around hips & seat with feet together', num('hipInches', '6. Hip / Seat (in)'))}
-              {rowBox('7', '#0284c7', 'From shoulder seam straight down to knee/calf hem', num('kurtiLengthInches', '7. Kurti / Dress Length (in)'))}
-              {rowBox('8', '#16a34a', 'Thigh 2" below crotch; Inseam from crotch to ankle', (
-                <>
-                  {num('thighInches', '8. Thigh (in)')}
-                  {num('inseamInches', 'Inseam (in)')}
-                </>
-              ))}
-              {rowBox('9', '#0f172a', 'Heel to longest toe standing on paper (+0.8cm for shoes)', num('footLengthCm', '9. Foot Length (cm)'))}
             </>
           ) : (
             <>
-              {rowBox('1', '#0284c7', 'Stand barefoot against a wall, top of head to floor', (
-                <>
-                  {num('heightCm', '1. Height (cm)', 1)}
-                  {num('weightKg', 'Weight (kg)', 0.5)}
-                </>
+              {hudRow('#ec4899', 'CHEST', 'CIRCUMFERENCE', 'chestInches', 'in')}
+              {hudRow('#22d3ee', 'WAIST', 'CIRCUMFERENCE', 'waistInches', 'in')}
+              {hudRow('#eab308', 'HIPS', 'CIRCUMFERENCE', 'hipInches', 'in')}
+              {hudRow('#f43f5e', 'INSEAM', 'LENGTH', 'inseamInches', 'in')}
+              {hudRow('#a855f7', 'NECK / COLLAR', 'CIRCUMFERENCE', 'collarInches', 'in')}
+              {hudRow('#10b981', 'SHOULDERS', 'LENGTH', 'shoulderInches', 'in')}
+              {hudRow('#38bdf8', 'THIGH', 'CIRCUMFERENCE', 'thighInches', 'in')}
+              {hudRow('#94a3b8', 'HEIGHT & FOOT', 'CM / SHOE LENGTH', 'heightCm', 'cm', 1, (
+                <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+                  <input
+                    type="number"
+                    step={0.5}
+                    placeholder="Foot"
+                    value={value.footLengthCm ?? ''}
+                    onChange={(e) =>
+                      onChange({ ...value, footLengthCm: e.target.value === '' ? undefined : Number(e.target.value) })
+                    }
+                    style={{
+                      width: 54,
+                      padding: '4px 6px',
+                      borderRadius: 6,
+                      border: '1px solid #475569',
+                      background: '#020617',
+                      color: '#ffffff',
+                      fontSize: 12,
+                      fontWeight: 700,
+                      textAlign: 'right'
+                    }}
+                  />
+                  <span style={{ fontSize: 10, color: '#94a3b8' }}>cm foot</span>
+                </div>
               ))}
-              {rowBox('2', '#dc2626', 'Around base of neck where shirt collar sits + 1 finger ease', num('collarInches', '2. Collar / Neck (in)'))}
-              {rowBox('3', '#7c3aed', 'Across upper back from left shoulder bone to right', num('shoulderInches', '3. Shoulder (in)'))}
-              {rowBox('4', '#059669', 'Around fullest chest right under armpits, breathing normally', num('chestInches', '4. Chest (in)'))}
-              {rowBox('5', '#d97706', 'Natural trouser waist line (~1.5" below navel)', num('waistInches', '5. Waist (in)'))}
-              {rowBox('6', '#db2777', 'Fullest part of seat/hips with pockets empty', num('hipInches', '6. Hip / Seat (in)'))}
-              {rowBox('7', '#0284c7', 'Widest upper thigh ~2" below crotch', num('thighInches', '7. Thigh (in)'))}
-              {rowBox('8', '#16a34a', 'Inner crotch seam straight down to ankle bone', num('inseamInches', '8. Inseam (in)'))}
-              {rowBox('9', '#0f172a', 'Heel to longest toe standing on paper (+0.8cm for shoes)', num('footLengthCm', '9. Foot Length (cm)'))}
             </>
           )}
 
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, background: '#ffffff', border: '1px solid #e2e8f0', borderRadius: 10, padding: '6px 10px' }}>
-            {txt('shirtTag', gender === 'FEMALE' ? 'Top / Kurti Size' : 'Shirt Tag', gender === 'FEMALE' ? 'M / 36' : '40 / L')}
-            {txt('tshirtTag', 'T-Shirt Tag', 'M / L')}
+          <div
+            style={{
+              display: 'grid',
+              gridTemplateColumns: '1fr 1fr',
+              gap: 8,
+              background: 'rgba(15, 23, 42, 0.86)',
+              border: '1px solid rgba(51, 65, 85, 0.8)',
+              borderRadius: 10,
+              padding: '7px 12px'
+            }}
+          >
+            <div>
+              <label style={{ display: 'block', fontSize: 10, fontWeight: 700, color: '#94a3b8', marginBottom: 3 }}>
+                {gender === 'FEMALE' ? 'TOP / KURTI TAG' : 'SHIRT TAG'}
+              </label>
+              <input
+                type="text"
+                value={String(value.shirtTag ?? '')}
+                onChange={(e) => onChange({ ...value, shirtTag: e.target.value })}
+                style={{
+                  width: '100%',
+                  padding: '5px 8px',
+                  borderRadius: 6,
+                  border: '1px solid #334155',
+                  background: '#020617',
+                  color: '#ffffff',
+                  fontSize: 12,
+                  fontWeight: 700
+                }}
+              />
+            </div>
+            <div>
+              <label style={{ display: 'block', fontSize: 10, fontWeight: 700, color: '#94a3b8', marginBottom: 3 }}>
+                T-SHIRT TAG
+              </label>
+              <input
+                type="text"
+                value={String(value.tshirtTag ?? '')}
+                onChange={(e) => onChange({ ...value, tshirtTag: e.target.value })}
+                style={{
+                  width: '100%',
+                  padding: '5px 8px',
+                  borderRadius: 6,
+                  border: '1px solid #334155',
+                  background: '#020617',
+                  color: '#ffffff',
+                  fontSize: 12,
+                  fontWeight: 700
+                }}
+              />
+            </div>
           </div>
         </div>
       </div>
