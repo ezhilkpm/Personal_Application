@@ -112,11 +112,74 @@ function MeasurementFields({
     </div>
   );
 
+  const guideImage =
+    gender === 'FEMALE'
+      ? '/images/styles/measurement-guide-female.svg'
+      : '/images/styles/measurement-guide-male.svg';
+
+  const guideSteps =
+    gender === 'FEMALE'
+      ? [
+          '1. Height (cm): Stand barefoot flat against a wall, top of head to floor.',
+          '2. Shoulder (in): Across the back from left shoulder bone tip to right shoulder bone tip.',
+          '3. Full Bust (in): Wrap tape around fullest part of bust over a non-padded bra.',
+          '4. Underbust (in): Snug around ribcage directly under the bustline (even band size).',
+          '5. Natural Waist (in): Narrowest part of torso just above the belly button.',
+          '6. Hip / Seat (in): Widest part around the hips & seat with feet together.',
+          '7. Kurti / Dress Length (in): From shoulder seam straight down to desired knee/calf hem.',
+          '8. Thigh & Inseam (in): Thigh 2" below crotch; Inseam from inner crotch down to ankle.',
+          '9. Foot Length (cm): Stand on paper, mark heel & longest toe, add 0.8 cm for shoes.'
+        ]
+      : [
+          '1. Height (cm): Stand barefoot flat against a wall, top of head to floor.',
+          '2. Collar / Neck (in): Around base of neck where shirt collar sits + 1 finger ease.',
+          '3. Shoulder (in): Across upper back from left shoulder bone tip to right shoulder bone tip.',
+          '4. Chest (in): Around fullest part of chest right under the armpits, breathing normally.',
+          '5. Waist (in): Around natural trouser line (~1.5" below navel) without sucking in.',
+          '6. Hip / Seat (in): Around fullest part of seat/hips with pockets empty.',
+          '7. Thigh (in): Around widest upper thigh ~2" below the crotch.',
+          '8. Inseam (in): From inner crotch seam straight down to the ankle bone.',
+          '9. Foot Length (cm): Stand on paper, mark heel & longest toe, add 0.8 cm for shoes.'
+        ];
+
   return (
-    <div style={{ padding: 12, borderRadius: 12, background: '#f8fafc', border: '1px solid #cbd5e1', display: 'grid', gap: 10 }}>
+    <div style={{ padding: 12, borderRadius: 12, background: '#f8fafc', border: '1px solid #cbd5e1', display: 'grid', gap: 12 }}>
       <div style={{ fontSize: 12, fontWeight: 800, color: '#0f172a' }}>
         📐 Body Measurements &amp; Clothing Sizes ({gender === 'FEMALE' ? 'Female Fit Fields' : gender === 'MALE' ? 'Male Fit Fields' : 'General Fit Fields'})
       </div>
+
+      {/* Selected Gender Full-Detail Measurement Guide Image & Steps */}
+      <div
+        style={{
+          display: 'grid',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))',
+          gap: 12,
+          alignItems: 'center',
+          background: '#ffffff',
+          border: '1px solid #e2e8f0',
+          borderRadius: 12,
+          padding: 10
+        }}
+      >
+        <div style={{ borderRadius: 10, overflow: 'hidden', border: '1px solid #e2e8f0', background: '#f8fafc' }}>
+          <img
+            src={guideImage}
+            alt={gender === 'FEMALE' ? 'Female Body Measurement Guide' : 'Male Body Measurement Guide'}
+            style={{ width: '100%', maxHeight: 280, objectFit: 'contain', display: 'block' }}
+          />
+        </div>
+        <div style={{ display: 'grid', gap: 4 }}>
+          <div style={{ fontSize: 12, fontWeight: 800, color: gender === 'FEMALE' ? '#9d174d' : '#1e3a8a', marginBottom: 2 }}>
+            📏 How to Measure ({gender === 'FEMALE' ? 'Female' : gender === 'MALE' ? 'Male' : 'General'} Full Guide)
+          </div>
+          {guideSteps.map((step) => (
+            <div key={step} style={{ fontSize: 11, color: '#334155', lineHeight: 1.35 }}>
+              {step}
+            </div>
+          ))}
+        </div>
+      </div>
+
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(135px, 1fr))', gap: 8 }}>
         {num('heightCm', 'Height (cm)', 1)}
         {num('weightKg', 'Weight (kg)', 0.5)}
