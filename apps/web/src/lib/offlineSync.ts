@@ -8,12 +8,6 @@ import {
   VaultItem
 } from '@family-vault/shared';
 
-const RAW_API_BASE =
-  process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4100';
-const API_BASE = RAW_API_BASE.startsWith('http')
-  ? RAW_API_BASE
-  : `https://${RAW_API_BASE}`;
-
 const STORAGE_KEYS = {
   SESSION: 'pfv_session',
   CACHE: 'pfv_offline_cache',
@@ -21,10 +15,21 @@ const STORAGE_KEYS = {
   PENDING_ITEMS: 'pfv_pending_items'
 };
 
+function normalizeApiUrl(raw: string): string {
+  const trimmed = raw.trim().replace(/\/+$/, '');
+  if (trimmed.startsWith('http://') || trimmed.startsWith('https://')) {
+    return trimmed;
+  }
+  if (!trimmed.includes('.') && !trimmed.startsWith('localhost') && !trimmed.includes(':')) {
+    return `https://${trimmed}.onrender.com`;
+  }
+  return `https://${trimmed}`;
+}
+
 export function getApiBaseUrl(): string {
   const envUrl = process.env.NEXT_PUBLIC_API_URL;
   if (envUrl) {
-    return envUrl.startsWith('http') ? envUrl : `https://${envUrl}`;
+    return normalizeApiUrl(envUrl);
   }
   if (typeof window !== 'undefined') {
     return `${window.location.protocol}//${window.location.hostname}:4100`;
