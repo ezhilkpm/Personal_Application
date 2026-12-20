@@ -645,11 +645,74 @@ export default function FamilyVaultModernPortal() {
     }
   }
 
+  function getRecordTemplate(categorySlug: string, subcategory: string): {
+    titlePlaceholder: string;
+    defaultAttrs: string;
+    attrsPlaceholder: string;
+    notesPlaceholder: string;
+    imageLabel: string;
+  } {
+    const low = `${categorySlug} ${subcategory}`.toLowerCase();
+    if (/travel|sightseeing|food spot|tour|hotel|flight|youtube/.test(low)) {
+      return {
+        titlePlaceholder: 'Title (e.g. Madurai Meenakshi Temple & Murugan Idli Shop)',
+        defaultAttrs: 'location: , bestTime: , famousFood: , youtubeUrl: , mapsLink: ',
+        attrsPlaceholder: 'location: Madurai, bestTime: 6 AM, famousFood: Jigarthanda, mapsLink: https://maps...',
+        notesPlaceholder: 'Route plan, entry timings, parking, must-try food menu & tips',
+        imageLabel: '📸 Spot / Travel Photo or Ticket (Optional)'
+      };
+    }
+    if (/health|medicine|prescription|doctor|lab|wellness/.test(low)) {
+      return {
+        titlePlaceholder: 'Title (e.g. Paracetamol 500mg or Annual Health Checkup)',
+        defaultAttrs: 'dosageMg: , timing: , doctor: , price: , expiry: ',
+        attrsPlaceholder: 'dosageMg: 500mg, timing: After Food, doctor: Dr. Kumar, expiry: 2027-06',
+        notesPlaceholder: 'When to use, allergies, pharmacy notes & follow-up date',
+        imageLabel: '🏥 Prescription / Medicine Photo or Lab PDF (Optional)'
+      };
+    }
+    if (/mobility|vehicle|rc|insurance|license|fastag|service/.test(low)) {
+      return {
+        titlePlaceholder: 'Title (e.g. Honda City RC & Comprehensive Insurance)',
+        defaultAttrs: 'regNo: , expiryDate: , nextServiceKm: , oilChangedDate: ',
+        attrsPlaceholder: 'regNo: TN-01-AB-1234, expiryDate: 2027-03-15, nextServiceKm: 45000',
+        notesPlaceholder: 'Policy number, service center, tyre/battery warranty notes',
+        imageLabel: '🚗 RC Book / Insurance / License Photo (Optional)'
+      };
+    }
+    if (/pantry|grocery|bill|warranty/.test(low)) {
+      return {
+        titlePlaceholder: 'Title (e.g. Monthly Rice, Dal & Oil or Fridge Warranty)',
+        defaultAttrs: 'quantity: , offlinePrice: , onlinePrice: , shopName: ',
+        attrsPlaceholder: 'quantity: 5 kg, offlinePrice: ₹320, onlinePrice: ₹295, shopName: DMart',
+        notesPlaceholder: 'Cheapest store comparison, monthly budget & bill details',
+        imageLabel: '🧾 Bill / Receipt / Product Photo (Optional)'
+      };
+    }
+    if (/learning|identity|school|certificate|passport|aadhaar|pan/.test(low)) {
+      return {
+        titlePlaceholder: 'Title (e.g. School Fee Receipt or Aadhaar / Passport)',
+        defaultAttrs: 'idNumber: , institution: , validTill: ',
+        attrsPlaceholder: 'idNumber: ..., institution: ..., validTill: 2030-01',
+        notesPlaceholder: 'Important reference numbers, locker location or renewal notes',
+        imageLabel: '📄 Certificate / ID Card / Document Photo (Optional)'
+      };
+    }
+    return {
+      titlePlaceholder: 'Title (e.g. Nike Pegasus Running Shoes or Jockey Bra)',
+      defaultAttrs: 'brand: , size: , price: ',
+      attrsPlaceholder: 'brand: Nike, size: UK 9, price: ₹4999',
+      notesPlaceholder: 'Fit feedback, preferred store & color/shade notes',
+      imageLabel: '🖼️ Product Image (Optional)'
+    };
+  }
+
   function openAddItemModal() {
+    const tpl = getRecordTemplate(activeCategory?.slug || '', activeSubcategory || '');
     setEditingItem(null);
     setItemTitle('');
     setItemNotes('');
-    setItemAttrs('brand: , size: ');
+    setItemAttrs(tpl.defaultAttrs);
     setItemError('');
     setProductImagePreview(null);
     setProductImageFile(null);
@@ -658,13 +721,14 @@ export default function FamilyVaultModernPortal() {
   }
 
   function openEditItemModal(item: VaultItem) {
+    const tpl = getRecordTemplate(activeCategory?.slug || '', activeSubcategory || item.subcategory || '');
     setEditingItem(item);
     setItemTitle(item.title);
     setItemNotes(item.notes || '');
     const attrStr = Object.entries(item.attributes || {})
       .map(([k, v]) => `${k}: ${String(v)}`)
       .join(', ');
-    setItemAttrs(attrStr || 'brand: , size: ');
+    setItemAttrs(attrStr || tpl.defaultAttrs);
     setItemError('');
     setProductImagePreview(null);
     setProductImageFile(null);
@@ -2125,33 +2189,36 @@ export default function FamilyVaultModernPortal() {
                 ⚠ {itemError}
               </div>
             )}
-            <form onSubmit={handleCreateItem} style={{ display: 'grid', gap: 10 }}>
-              <input
-                className="input"
-                placeholder="Title (e.g. Nike Pegasus Running Shoes)"
-                value={itemTitle}
-                onChange={(e) => setItemTitle(e.target.value)}
-                required
-              />
-              <input
-                className="input"
-                placeholder="Attributes (e.g. brand: Nike, size: UK 9)"
-                value={itemAttrs}
-                onChange={(e) => setItemAttrs(e.target.value)}
-              />
-              <textarea
-                className="input"
-                rows={3}
-                placeholder="Notes"
-                value={itemNotes}
-                onChange={(e) => setItemNotes(e.target.value)}
-              />
+            {(() => {
+              const tpl = getRecordTemplate(activeCategory?.slug || '', activeSubcategory || editingItem?.subcategory || '');
+              return (
+                <form onSubmit={handleCreateItem} style={{ display: 'grid', gap: 10 }}>
+                  <input
+                    className="input"
+                    placeholder={tpl.titlePlaceholder}
+                    value={itemTitle}
+                    onChange={(e) => setItemTitle(e.target.value)}
+                    required
+                  />
+                  <input
+                    className="input"
+                    placeholder={tpl.attrsPlaceholder}
+                    value={itemAttrs}
+                    onChange={(e) => setItemAttrs(e.target.value)}
+                  />
+                  <textarea
+                    className="input"
+                    rows={3}
+                    placeholder={tpl.notesPlaceholder}
+                    value={itemNotes}
+                    onChange={(e) => setItemNotes(e.target.value)}
+                  />
 
-              {/* Product Image: Gemini Generate / Upload / Take Photo */}
-              <div style={{ padding: 10, borderRadius: 10, background: '#f8fafc', border: '1px solid #e2e8f0', display: 'grid', gap: 8 }}>
-                <div style={{ fontSize: 12, fontWeight: 700, color: '#0f172a' }}>
-                  🖼️ Product Image (Optional)
-                </div>
+                  {/* Product / Spot / Document Image: Gemini Generate / Upload / Take Photo */}
+                  <div style={{ padding: 10, borderRadius: 10, background: '#f8fafc', border: '1px solid #e2e8f0', display: 'grid', gap: 8 }}>
+                    <div style={{ fontSize: 12, fontWeight: 700, color: '#0f172a' }}>
+                      {tpl.imageLabel}
+                    </div>
                 <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
                   <button
                     type="button"
@@ -2240,7 +2307,9 @@ export default function FamilyVaultModernPortal() {
                   {savingItem ? 'Saving...' : editingItem ? 'Save Changes' : 'Save Record'}
                 </button>
               </div>
-            </form>
+                </form>
+              );
+            })()}
           </div>
         </div>
       )}
