@@ -93,13 +93,12 @@ function MeasurementFields({
 
   const ZONE_GUIDES: Record<
     string,
-    { title: string; color: string; origin: string; scale: number; tip: string }
+    { title: string; color: string; image?: string; tip: string }
   > = {
     chestInches: {
       title: gender === 'FEMALE' ? 'FULL BUST (APEX)' : 'CHEST CIRCUMFERENCE',
       color: '#ec4899',
-      origin: '50% 34%',
-      scale: 2.1,
+      image: gender === 'FEMALE' ? '/images/styles/guide-bust-full.jpg' : undefined,
       tip:
         gender === 'FEMALE'
           ? 'Wrap tape horizontally around the fullest apex of your bust over a non-padded everyday bra without compressing.'
@@ -108,15 +107,12 @@ function MeasurementFields({
     underbustInches: {
       title: 'UNDERBUST (RIBCAGE BAND)',
       color: '#a855f7',
-      origin: '50% 41%',
-      scale: 2.25,
+      image: '/images/styles/guide-underbust.jpg',
       tip: 'Measure snugly around your ribcage directly under your bust, parallel to the floor while exhaling gently. Determines band size (30/32/34/36).'
     },
     waistInches: {
       title: gender === 'FEMALE' ? 'NATURAL WAIST' : 'WAIST (TROUSER LINE)',
       color: '#22d3ee',
-      origin: '50% 47%',
-      scale: 2.1,
       tip:
         gender === 'FEMALE'
           ? 'Measure around the narrowest part of your torso just above your belly button without sucking in.'
@@ -125,55 +121,49 @@ function MeasurementFields({
     hipInches: {
       title: 'HIPS / SEAT CIRCUMFERENCE',
       color: '#eab308',
-      origin: '50% 54%',
-      scale: 2.0,
+      image: '/images/styles/guide-hips.jpg',
       tip: 'Stand with feet together and measure around the widest part of your hips and seat.'
     },
     shoulderInches: {
       title: 'SHOULDER WIDTH',
       color: '#10b981',
-      origin: '50% 27%',
-      scale: 2.0,
       tip: 'Measure straight across your upper back from the outer tip of one shoulder bone to the other.'
     },
     collarInches: {
       title: 'NECK / COLLAR CIRCUMFERENCE',
       color: '#a855f7',
-      origin: '50% 23%',
-      scale: 2.3,
       tip: 'Wrap tape around the base of your neck where a shirt collar sits, leaving 1 finger of breathing room.'
     },
     kurtiLengthInches: {
       title: 'KURTI / DRESS LENGTH',
       color: '#0284c7',
-      origin: '50% 46%',
-      scale: 1.55,
       tip: 'Measure from the top shoulder seam straight down over the bust to your preferred knee or calf hem.'
     },
     thighInches: {
       title: 'THIGH CIRCUMFERENCE',
       color: '#38bdf8',
-      origin: '44% 62%',
-      scale: 2.1,
       tip: 'Measure around the fullest part of your upper thigh approximately 2 inches below the crotch.'
     },
     inseamInches: {
       title: 'INSEAM LENGTH',
       color: '#f43f5e',
-      origin: '50% 72%',
-      scale: 1.55,
       tip: 'Measure straight down the inner leg from the crotch seam to your ankle bone.'
     },
     heightCm: {
-      title: 'FULL HEIGHT & FOOT LENGTH',
+      title: 'FULL HEIGHT & WEIGHT',
       color: '#94a3b8',
-      origin: '50% 50%',
-      scale: 1.0,
-      tip: 'Stand barefoot flat against a wall for height (cm); step on paper to mark heel-to-longest-toe for foot length (cm).'
+      tip: 'Stand barefoot flat against a wall and measure straight from top of head to floor in cm.'
+    },
+    footLengthCm: {
+      title: 'FOOT LENGTH (HEEL TO TOE)',
+      color: '#38bdf8',
+      image: '/images/styles/guide-foot.jpg',
+      tip: 'Stand on paper, mark back of heel and tip of longest toe, measure in cm, and add 0.8 cm toe clearance for shoes.'
     }
   };
 
   const activeGuide = activeZone ? ZONE_GUIDES[String(activeZone)] : null;
+  const displayedImage = activeGuide?.image || guideImage;
 
   const toCm = (inches: number | undefined) =>
     inches !== undefined && !Number.isNaN(inches) ? `${(inches * 2.54).toFixed(1)} cm` : '— cm';
@@ -279,78 +269,70 @@ function MeasurementFields({
         </div>
       </div>
 
-      {/* Left: Full-Screen-Fit 3D Sculpted Mannequin with Interactive Zone Zoom | Right: Dark HUD Rows */}
+      {/* Left: Uncropped 3D Guide Image + Clean Below-Image Tip | Right: Dark HUD Rows */}
       <div
         style={{
           display: 'grid',
-          gridTemplateColumns: 'minmax(250px, 310px) 1fr',
+          gridTemplateColumns: 'minmax(250px, 320px) 1fr',
           gap: 14,
-          alignItems: 'stretch'
+          alignItems: 'start'
         }}
       >
-        <div
-          style={{
-            position: 'relative',
-            borderRadius: 14,
-            overflow: 'hidden',
-            border: activeGuide ? `1.5px solid ${activeGuide.color}` : '1px solid #1e293b',
-            background: '#05080c',
-            minHeight: 520,
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center'
-          }}
-        >
-          <img
-            src={guideImage}
-            alt={gender === 'FEMALE' ? '3D Female Body Measurement Guide' : '3D Male Body Measurement Guide'}
-            style={{
-              width: '100%',
-              height: '100%',
-              objectFit: 'cover',
-              objectPosition: 'center',
-              display: 'block',
-              transform: activeGuide ? `scale(${activeGuide.scale})` : 'scale(1)',
-              transformOrigin: activeGuide ? activeGuide.origin : '50% 50%',
-              transition: 'transform 0.35s cubic-bezier(0.22, 1, 0.36, 1)'
-            }}
-          />
-
-          {/* Top-right Reset Full View button when zoomed */}
-          {activeGuide && (
-            <button
-              type="button"
-              onClick={() => setActiveZone(null)}
-              style={{
-                position: 'absolute',
-                top: 10,
-                right: 10,
-                background: 'rgba(2, 6, 23, 0.85)',
-                color: '#f8fafc',
-                border: '1px solid #475569',
-                borderRadius: 999,
-                padding: '4px 10px',
-                fontSize: 10.5,
-                fontWeight: 700,
-                cursor: 'pointer'
-              }}
-            >
-              🔍 Full Body View
-            </button>
-          )}
-
-          {/* Bottom Spotlight Measurement Guide Overlay */}
+        <div style={{ display: 'grid', gap: 8 }}>
           <div
             style={{
-              position: 'absolute',
-              left: 10,
-              right: 10,
-              bottom: 10,
-              background: 'rgba(2, 6, 23, 0.9)',
-              backdropFilter: 'blur(6px)',
+              position: 'relative',
+              borderRadius: 14,
+              overflow: 'hidden',
+              border: activeGuide ? `1.5px solid ${activeGuide.color}` : '1px solid #1e293b',
+              background: '#05080c',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center'
+            }}
+          >
+            <img
+              src={displayedImage}
+              alt={activeGuide ? activeGuide.title : '3D Body Measurement Guide'}
+              style={{
+                width: '100%',
+                height: 'auto',
+                maxHeight: 500,
+                objectFit: 'contain',
+                display: 'block'
+              }}
+            />
+
+            {activeGuide?.image && (
+              <button
+                type="button"
+                onClick={() => setActiveZone(null)}
+                style={{
+                  position: 'absolute',
+                  top: 10,
+                  right: 10,
+                  background: 'rgba(2, 6, 23, 0.88)',
+                  color: '#f8fafc',
+                  border: '1px solid #475569',
+                  borderRadius: 999,
+                  padding: '4px 10px',
+                  fontSize: 10.5,
+                  fontWeight: 700,
+                  cursor: 'pointer'
+                }}
+              >
+                🔍 Full Body View
+              </button>
+            )}
+          </div>
+
+          {/* Measurement Guide Box placed cleanly BELOW image so zero feet/labels are covered */}
+          <div
+            style={{
+              background: 'rgba(2, 6, 23, 0.92)',
               border: `1px solid ${activeGuide ? activeGuide.color : '#334155'}`,
               borderRadius: 10,
-              padding: '8px 10px',
+              padding: '9px 11px',
               display: 'grid',
               gap: 3
             }}
@@ -358,15 +340,15 @@ function MeasurementFields({
             <div style={{ fontSize: 10.5, fontWeight: 800, color: activeGuide ? activeGuide.color : '#34d399', letterSpacing: 0.6 }}>
               {activeGuide ? `🎯 ${activeGuide.title}` : '● FULL BODY FIT VIEW'}
             </div>
-            <div style={{ fontSize: 10.5, color: '#e2e8f0', lineHeight: 1.35 }}>
+            <div style={{ fontSize: 11, color: '#e2e8f0', lineHeight: 1.4 }}>
               {activeGuide
                 ? activeGuide.tip
-                : 'Select Full Bust, Underbust, Waist, Hips, or any field on the right to zoom directly to that zone.'}
+                : 'Click Full Bust, Underbust, Hips, Foot Length, or any row on the right to view its dedicated measurement guide.'}
             </div>
           </div>
         </div>
 
-        <div style={{ display: 'grid', gap: 7, alignContent: 'space-between' }}>
+        <div style={{ display: 'grid', gap: 7, alignContent: 'start' }}>
           {gender === 'FEMALE' ? (
             <>
               {hudRow('#ec4899', 'FULL BUST', 'CIRCUMFERENCE', 'chestInches', 'in')}
@@ -395,18 +377,18 @@ function MeasurementFields({
               {hudRow('#0284c7', 'KURTI / DRESS', 'LENGTH', 'kurtiLengthInches', 'in')}
               {hudRow('#f43f5e', 'INSEAM', 'LENGTH', 'inseamInches', 'in')}
               {hudRow('#38bdf8', 'THIGH', 'CIRCUMFERENCE', 'thighInches', 'in')}
-              {hudRow('#94a3b8', 'HEIGHT & FOOT', 'CM / SHOE LENGTH', 'heightCm', 'cm', 1, (
+              {hudRow('#94a3b8', 'HEIGHT & WEIGHT', 'CM / KG', 'heightCm', 'cm', 1, (
                 <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
                   <input
                     type="number"
                     step={0.5}
-                    placeholder="Foot"
-                    value={value.footLengthCm ?? ''}
+                    placeholder="kg"
+                    value={value.weightKg ?? ''}
                     onChange={(e) =>
-                      onChange({ ...value, footLengthCm: e.target.value === '' ? undefined : Number(e.target.value) })
+                      onChange({ ...value, weightKg: e.target.value === '' ? undefined : Number(e.target.value) })
                     }
                     style={{
-                      width: 54,
+                      width: 50,
                       padding: '4px 6px',
                       borderRadius: 6,
                       border: '1px solid #475569',
@@ -417,9 +399,10 @@ function MeasurementFields({
                       textAlign: 'right'
                     }}
                   />
-                  <span style={{ fontSize: 10, color: '#94a3b8' }}>cm foot</span>
+                  <span style={{ fontSize: 10, color: '#94a3b8' }}>kg</span>
                 </div>
               ))}
+              {hudRow('#38bdf8', 'FOOT LENGTH', 'HEEL TO TOE (CM)', 'footLengthCm', 'cm', 0.5)}
             </>
           ) : (
             <>
@@ -430,18 +413,18 @@ function MeasurementFields({
               {hudRow('#a855f7', 'NECK / COLLAR', 'CIRCUMFERENCE', 'collarInches', 'in')}
               {hudRow('#10b981', 'SHOULDERS', 'LENGTH', 'shoulderInches', 'in')}
               {hudRow('#38bdf8', 'THIGH', 'CIRCUMFERENCE', 'thighInches', 'in')}
-              {hudRow('#94a3b8', 'HEIGHT & FOOT', 'CM / SHOE LENGTH', 'heightCm', 'cm', 1, (
+              {hudRow('#94a3b8', 'HEIGHT & WEIGHT', 'CM / KG', 'heightCm', 'cm', 1, (
                 <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
                   <input
                     type="number"
                     step={0.5}
-                    placeholder="Foot"
-                    value={value.footLengthCm ?? ''}
+                    placeholder="kg"
+                    value={value.weightKg ?? ''}
                     onChange={(e) =>
-                      onChange({ ...value, footLengthCm: e.target.value === '' ? undefined : Number(e.target.value) })
+                      onChange({ ...value, weightKg: e.target.value === '' ? undefined : Number(e.target.value) })
                     }
                     style={{
-                      width: 54,
+                      width: 50,
                       padding: '4px 6px',
                       borderRadius: 6,
                       border: '1px solid #475569',
@@ -452,9 +435,10 @@ function MeasurementFields({
                       textAlign: 'right'
                     }}
                   />
-                  <span style={{ fontSize: 10, color: '#94a3b8' }}>cm foot</span>
+                  <span style={{ fontSize: 10, color: '#94a3b8' }}>kg</span>
                 </div>
               ))}
+              {hudRow('#38bdf8', 'FOOT LENGTH', 'HEEL TO TOE (CM)', 'footLengthCm', 'cm', 0.5)}
             </>
           )}
 
