@@ -1,9 +1,10 @@
 'use client';
 
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { AuthSession, VaultCategory, VaultItem } from '@family-vault/shared';
+import { AuthSession, FamilyMember, VaultCategory, VaultItem } from '@family-vault/shared';
 import ClothingWardrobeView from '../components/ClothingWardrobeView';
 import FootwearView from '../components/FootwearView';
+import ProfileFamilyModal, { getInitials } from '../components/ProfileFamilyModal';
 import WomensIntimatesView from '../components/WomensIntimatesView';
 import {
   clearPendingQueues,
@@ -266,6 +267,9 @@ export default function FamilyVaultModernPortal() {
   const [syncText, setSyncText] = useState('Synced');
   const [categories, setCategories] = useState<VaultCategory[]>([]);
   const [items, setItems] = useState<VaultItem[]>([]);
+  const [members, setMembers] = useState<FamilyMember[]>([]);
+  const [activeMemberId, setActiveMemberId] = useState<string>('');
+  const [profileModalOpen, setProfileModalOpen] = useState(false);
 
   // 3-Level Drill-Down Navigation:
   // null -> Level 1 (Category Icon Grid)
@@ -340,6 +344,10 @@ export default function FamilyVaultModernPortal() {
       saveOfflineCache(data);
       setCategories(data.categories);
       setItems(data.items);
+      setMembers(data.members || []);
+      if (!activeMemberId && data.members?.length) {
+        setActiveMemberId(activeSession.user.memberId || data.members[0].id);
+      }
       setSyncText('Synced');
     } catch {
       setSyncText('Offline Cache');
@@ -1056,6 +1064,46 @@ export default function FamilyVaultModernPortal() {
             onClick={() => setMobileAppModalOpen(true)}
           >
             📱 Mobile App
+          </button>
+          <button
+            onClick={() => setProfileModalOpen(true)}
+            title="Edit Profile, Change Password & Manage Family Members"
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: 8,
+              background: '#1e293b',
+              color: '#ffffff',
+              border: '1px solid #334155',
+              borderRadius: 999,
+              padding: '4px 12px 4px 5px',
+              cursor: 'pointer',
+              fontSize: 12,
+              fontWeight: 700
+            }}
+          >
+            <span
+              style={{
+                width: 28,
+                height: 28,
+                borderRadius: '50%',
+                background: 'linear-gradient(135deg, #3b82f6, #1d4ed8)',
+                color: '#ffffff',
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                fontSize: 11,
+                fontWeight: 900
+              }}
+            >
+              {getInitials(
+                members.find((m) => m.id === activeMemberId)?.name || session.user.name
+              )}
+            </span>
+            <span>
+              {members.find((m) => m.id === activeMemberId)?.name || session.user.name}
+            </span>
+            <span style={{ fontSize: 10, color: '#94a3b8' }}>▾</span>
           </button>
           <button className="btn btn-danger" onClick={handleLogout}>
             Sign Out
@@ -1841,6 +1889,32 @@ export default function FamilyVaultModernPortal() {
             </form>
           </div>
         </div>
+      )}
+
+      {/* Profile, Change Password & Family Members Modal */}
+      {session && (
+        <ProfileFamilyModal
+          open={profileModalOpen}
+          session={session}
+          members={members}
+          activeMemberId={activeMemberId || session.user.memberId}
+          onClose={() => setProfileModalOpen(false)}
+          onUpdateSessionUser={(patch) => {
+            const nextSession: AuthSession = {
+              ...session,
+              user: { ...session.user, ...patch }
+            };
+            setSession(nextSession);
+            saveStoredSession(nextSession);
+          }}
+          onMembersChanged={(nextMembers) => setMembers(nextMembers)}
+          onSelectActiveMember={(member) => {
+            setActiveMemberId(member.id);
+            if (session.user.role === 'OWNER') {
+              setAdminGenderView(member.gender === 'OTHER' ? 'ALL' : member.gender);
+            }
+          }}
+        />
       )}
 
       {/* Mobile App Download Menu Modal (Only shown after Sign In / Sign Up) */}

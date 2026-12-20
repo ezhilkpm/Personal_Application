@@ -8,7 +8,27 @@ export type Relationship =
   | 'DAUGHTER'
   | 'FATHER'
   | 'MOTHER'
+  | 'SISTER'
+  | 'BROTHER'
   | 'OTHER';
+
+export interface MemberMeasurements {
+  heightCm?: number;
+  weightKg?: number;
+  waistInches?: number;
+  hipInches?: number;
+  inseamInches?: number;
+  thighInches?: number;
+  shoulderInches?: number;
+  chestInches?: number;
+  collarInches?: number;
+  underbustInches?: number;
+  braSize?: string;
+  kurtiLengthInches?: number;
+  footLengthCm?: number;
+  shirtTag?: string;
+  tshirtTag?: string;
+}
 
 export type PrivacyLevel = 'PUBLIC_FAMILY' | 'RESTRICTED_PARENTS' | 'PRIVATE_OWNER' | 'SPOUSE_SHARED';
 
@@ -22,6 +42,7 @@ export interface FamilyMember {
   age: number;
   bloodGroup?: string;
   avatarEmoji?: string;
+  measurements?: MemberMeasurements;
   isPrimaryAccount: boolean;
   createdAt: string;
   updatedAt: string;

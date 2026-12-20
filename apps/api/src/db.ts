@@ -54,6 +54,7 @@ function initSchema(db: DatabaseSync) {
       age INTEGER NOT NULL,
       blood_group TEXT DEFAULT '',
       avatar_emoji TEXT DEFAULT '👤',
+      measurements_json TEXT DEFAULT '{}',
       is_primary_account INTEGER NOT NULL DEFAULT 0,
       created_at TEXT NOT NULL,
       updated_at TEXT NOT NULL
@@ -114,6 +115,11 @@ function initSchema(db: DatabaseSync) {
       can_edit INTEGER NOT NULL DEFAULT 0
     );
   `);
+
+  const memberCols = db.prepare('PRAGMA table_info(family_members)').all() as Array<{ name: string }>;
+  if (!memberCols.some((c) => c.name === 'measurements_json')) {
+    db.exec("ALTER TABLE family_members ADD COLUMN measurements_json TEXT DEFAULT '{}'");
+  }
 }
 
 function seedAdminOnly(db: DatabaseSync) {
@@ -136,6 +142,25 @@ function seedAdminOnly(db: DatabaseSync) {
     hashSecret('Admin@123'),
     hashSecret('123456'),
     'OWNER',
+    now
+  );
+
+  db.prepare(
+    `INSERT OR IGNORE INTO family_members
+     (id, family_id, name, relationship, gender, date_of_birth, age, blood_group, avatar_emoji, measurements_json, is_primary_account, created_at, updated_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?, ?)`
+  ).run(
+    'mem_admin',
+    familyId,
+    'Administrator',
+    'SELF',
+    'MALE',
+    '1990-01-01',
+    35,
+    '',
+    '🛡️',
+    '{}',
+    now,
     now
   );
 
@@ -394,6 +419,13 @@ export function mapMemberRow(row: Record<string, unknown>): FamilyMember {
     age: Number(row.age),
     bloodGroup: row.blood_group ? String(row.blood_group) : undefined,
     avatarEmoji: row.avatar_emoji ? String(row.avatar_emoji) : '👤',
+    measurements: (() => {
+      try {
+        return JSON.parse(String(row.measurements_json || '{}'));
+      } catch {
+        return {};
+      }
+    })(),
     isPrimaryAccount: Boolean(row.is_primary_account),
     createdAt: String(row.created_at),
     updatedAt: String(row.updated_at)

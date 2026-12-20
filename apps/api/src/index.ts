@@ -275,6 +275,35 @@ export function createApp(options?: { dbPath?: string; uploadsDir?: string }) {
     res.status(201).json(issueToken(userRow));
   });
 
+  app.post('/api/auth/change-password', requireAuth, (req: AuthedRequest, res) => {
+    const { currentPassword, newPassword, newPin } = req.body as {
+      currentPassword?: string;
+      newPassword?: string;
+      newPin?: string;
+    };
+    if (!currentPassword || !newPassword || newPassword.length < 4) {
+      res.status(400).json({ error: 'Current password and new password (min 4 chars) are required' });
+      return;
+    }
+    const userRow = db
+      .prepare('SELECT * FROM users WHERE id = ?')
+      .get(req.user!.id) as Record<string, unknown> | undefined;
+    if (!userRow || !verifySecret(currentPassword, String(userRow.password_hash))) {
+      res.status(401).json({ error: 'Current password is incorrect' });
+      return;
+    }
+    if (newPin && !/^\d{4,6}$/.test(newPin)) {
+      res.status(400).json({ error: 'Mobile PIN must be 4 to 6 digits' });
+      return;
+    }
+    db.prepare('UPDATE users SET password_hash = ?, pin_hash = ? WHERE id = ?').run(
+      hashSecret(newPassword),
+      newPin ? hashSecret(newPin) : String(userRow.pin_hash),
+      req.user!.id
+    );
+    res.json({ ok: true, message: 'Password updated successfully' });
+  });
+
   // --- FAMILY MEMBERS ---
   app.get('/api/members', requireAuth, (req: AuthedRequest, res) => {
     const rows = db
@@ -284,7 +313,7 @@ export function createApp(options?: { dbPath?: string; uploadsDir?: string }) {
   });
 
   app.post('/api/members', requireAuth, (req: AuthedRequest, res) => {
-    const { name, relationship, gender, dateOfBirth, age, bloodGroup, avatarEmoji } = req.body;
+    const { name, relationship, gender, dateOfBirth, age, bloodGroup, avatarEmoji, measurements } = req.body;
     if (!name || !relationship || !gender) {
       res.status(400).json({ error: 'name, relationship, and gender are required' });
       return;
@@ -293,23 +322,76 @@ export function createApp(options?: { dbPath?: string; uploadsDir?: string }) {
     const now = new Date().toISOString();
     db.prepare(
       `INSERT INTO family_members
-       (id, family_id, name, relationship, gender, date_of_birth, age, blood_group, avatar_emoji, is_primary_account, created_at, updated_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?)`
+       (id, family_id, name, relationship, gender, date_of_birth, age, blood_group, avatar_emoji, measurements_json, is_primary_account, created_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?)`
     ).run(
       id,
       req.user!.familyId,
-      name,
+      String(name).trim(),
       relationship,
       gender,
       dateOfBirth || '2000-01-01',
       Number(age) || 25,
       bloodGroup || '',
       avatarEmoji || '👤',
+      JSON.stringify(measurements || {}),
       now,
       now
     );
     const created = db.prepare('SELECT * FROM family_members WHERE id = ?').get(id) as Record<string, unknown>;
     res.status(201).json(mapMemberRow(created));
+  });
+
+  app.put('/api/members/:id', requireAuth, (req: AuthedRequest, res) => {
+    const memberId = String(req.params.id);
+    const existing = db
+      .prepare('SELECT * FROM family_members WHERE id = ? AND family_id = ?')
+      .get(memberId, req.user!.familyId) as Record<string, unknown> | undefined;
+    if (!existing) {
+      res.status(404).json({ error: 'Family member not found' });
+      return;
+    }
+    const { name, relationship, gender, dateOfBirth, age, bloodGroup, avatarEmoji, measurements } = req.body;
+    const now = new Date().toISOString();
+    const nextName = name !== undefined ? String(name).trim() : String(existing.name);
+    const nextRel = relationship !== undefined ? relationship : String(existing.relationship);
+    const nextGender = gender !== undefined ? gender : String(existing.gender);
+    const nextDob = dateOfBirth !== undefined ? dateOfBirth : String(existing.date_of_birth);
+    const nextAge = age !== undefined ? Number(age) : Number(existing.age);
+    const nextBlood = bloodGroup !== undefined ? bloodGroup : String(existing.blood_group || '');
+    const nextEmoji = avatarEmoji !== undefined ? avatarEmoji : String(existing.avatar_emoji || '👤');
+    const nextMeas =
+      measurements !== undefined ? JSON.stringify(measurements) : String(existing.measurements_json || '{}');
+
+    db.prepare(
+      `UPDATE family_members
+       SET name = ?, relationship = ?, gender = ?, date_of_birth = ?, age = ?, blood_group = ?, avatar_emoji = ?, measurements_json = ?, updated_at = ?
+       WHERE id = ? AND family_id = ?`
+    ).run(nextName, nextRel, nextGender, nextDob, nextAge, nextBlood, nextEmoji, nextMeas, now, memberId, req.user!.familyId);
+
+    if (memberId === req.user!.memberId && name !== undefined) {
+      db.prepare('UPDATE users SET name = ? WHERE id = ?').run(nextName, req.user!.id);
+    }
+
+    const updated = db.prepare('SELECT * FROM family_members WHERE id = ?').get(memberId) as Record<string, unknown>;
+    res.json(mapMemberRow(updated));
+  });
+
+  app.delete('/api/members/:id', requireAuth, (req: AuthedRequest, res) => {
+    const memberId = String(req.params.id);
+    const existing = db
+      .prepare('SELECT * FROM family_members WHERE id = ? AND family_id = ?')
+      .get(memberId, req.user!.familyId) as Record<string, unknown> | undefined;
+    if (!existing) {
+      res.status(404).json({ error: 'Family member not found' });
+      return;
+    }
+    if (Boolean(existing.is_primary_account) || memberId === req.user!.memberId) {
+      res.status(400).json({ error: 'Primary account member cannot be deleted' });
+      return;
+    }
+    db.prepare('DELETE FROM family_members WHERE id = ? AND family_id = ?').run(memberId, req.user!.familyId);
+    res.json({ ok: true, id: memberId });
   });
 
   // --- CATEGORIES (CREATE / EDIT / DELETE) ---

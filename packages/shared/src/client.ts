@@ -68,7 +68,7 @@ export class FamilyVaultClient {
     return this.request<FamilyMember[]>('/api/members');
   }
 
-  createMember(member: Omit<FamilyMember, 'id' | 'familyId' | 'createdAt' | 'updatedAt'>) {
+  createMember(member: Partial<FamilyMember> & { name: string; relationship: string; gender: string }) {
     return this.request<FamilyMember>('/api/members', {
       method: 'POST',
       body: JSON.stringify(member)
@@ -157,6 +157,26 @@ export class FamilyVaultClient {
         body: JSON.stringify(payload)
       }
     );
+  }
+
+  updateMember(id: string, patch: Partial<FamilyMember>) {
+    return this.request<FamilyMember>(`/api/members/${id}`, {
+      method: 'PUT',
+      body: JSON.stringify(patch)
+    });
+  }
+
+  deleteMember(id: string) {
+    return this.request<{ ok: boolean; id: string }>(`/api/members/${id}`, {
+      method: 'DELETE'
+    });
+  }
+
+  changePassword(currentPassword: string, newPassword: string, newPin?: string) {
+    return this.request<{ ok: boolean; message: string }>('/api/auth/change-password', {
+      method: 'POST',
+      body: JSON.stringify({ currentPassword, newPassword, newPin })
+    });
   }
 
   syncPull(since?: string) {
