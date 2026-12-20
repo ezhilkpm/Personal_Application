@@ -291,6 +291,19 @@ export default function FamilyVaultModernPortal() {
   const [brands, setBrands] = useState<TrackedBrand[]>([]);
   const [brandOffers, setBrandOffers] = useState<BrandOfferNotification[]>([]);
   const [brandsModalOpen, setBrandsModalOpen] = useState(false);
+  const [quickSearch, setQuickSearch] = useState('');
+  const [usefulSummary, setUsefulSummary] = useState<{
+    quickSizeCard: string;
+    highlights: string[];
+    missingEssentials: Array<{
+      title: string;
+      categorySlug: string;
+      subcategory: string;
+      reason: string;
+    }>;
+    source: 'GEMINI_AI' | 'LOCAL_SMART';
+  } | null>(null);
+  const [loadingSummary, setLoadingSummary] = useState(false);
 
   // 3-Level Drill-Down Navigation:
   // null -> Level 1 (Category Icon Grid)
@@ -375,6 +388,12 @@ export default function FamilyVaultModernPortal() {
         setBrandOffers(bData.offers);
       } catch {
         // Ignore if brands endpoint unavailable offline
+      }
+      try {
+        const summary = await client.getUsefulSummary(activeMemberId || activeSession.user.memberId);
+        setUsefulSummary(summary);
+      } catch {
+        // Ignore if offline
       }
       setSyncText('Synced');
     } catch {
@@ -1100,7 +1119,7 @@ export default function FamilyVaultModernPortal() {
                 </div>
               )}
 
-              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10 }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10, flexWrap: 'wrap' }}>
                 <button
                   type="button"
                   className="btn btn-secondary"
@@ -1108,13 +1127,38 @@ export default function FamilyVaultModernPortal() {
                 >
                   ← Back
                 </button>
-                <button
-                  type="submit"
-                  className="btn btn-primary"
-                  style={{ padding: '10px 20px', fontSize: 14 }}
-                >
-                  Complete Sign Up &amp; Enter Vault ✓
-                </button>
+                <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                  <button
+                    type="button"
+                    className="btn btn-secondary"
+                    onClick={async () => {
+                      setAuthError('');
+                      try {
+                        const nextSession = await createClient().register({
+                          name: regName.trim(),
+                          email: email.trim(),
+                          password,
+                          gender: regGender,
+                          age: Number(regAge) || 25
+                        });
+                        setRegStep(1);
+                        saveStoredSession(nextSession);
+                        setSession(nextSession);
+                      } catch (err) {
+                        setAuthError(err instanceof Error ? err.message : 'Sign up failed');
+                      }
+                    }}
+                  >
+                    Skip for Now &amp; Enter Vault →
+                  </button>
+                  <button
+                    type="submit"
+                    className="btn btn-primary"
+                    style={{ padding: '10px 20px', fontSize: 14 }}
+                  >
+                    Complete Sign Up &amp; Enter Vault ✓
+                  </button>
+                </div>
               </div>
             </form>
           </div>
@@ -1271,9 +1315,159 @@ export default function FamilyVaultModernPortal() {
       </header>
 
       <main style={{ maxWidth: 1080, margin: '28px auto', padding: '0 20px' }}>
-        {/* LEVEL 1: TOP-LEVEL CATEGORY ICONS */}
+        {/* LEVEL 1: QUICK SEARCH + GEMINI USEFUL SUMMARY + CATEGORY ICONS */}
         {!activeCategory && (
-          <div>
+          <div style={{ display: 'grid', gap: 18 }}>
+            {/* Quick Find Across All Saved Records */}
+            <div className="card" style={{ padding: 14, display: 'grid', gap: 10 }}>
+              <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
+                <input
+                  className="input"
+                  style={{ flex: 1, minWidth: 220 }}
+                  placeholder="🔍 Quick Find: search saved sizes, medicines, vehicle RC, groceries, bills..."
+                  value={quickSearch}
+                  onChange={(e) => setQuickSearch(e.target.value)}
+                />
+                {quickSearch && (
+                  <button className="btn btn-secondary" onClick={() => setQuickSearch('')}>
+                    Clear
+                  </button>
+                )}
+              </div>
+              {quickSearch.trim() && (
+                <div style={{ display: 'grid', gap: 8 }}>
+                  {(() => {
+                    const q = quickSearch.trim().toLowerCase();
+                    const matches = items.filter(
+                      (it) =>
+                        it.title.toLowerCase().includes(q) ||
+                        it.subcategory.toLowerCase().includes(q) ||
+                        (it.notes || '').toLowerCase().includes(q) ||
+                        JSON.stringify(it.attributes || {}).toLowerCase().includes(q)
+                    );
+                    if (matches.length === 0) {
+                      return (
+                        <div style={{ fontSize: 12, color: '#64748b' }}>
+                          No saved records matched &quot;{quickSearch}&quot;.
+                        </div>
+                      );
+                    }
+                    return matches.slice(0, 8).map((it) => (
+                      <div
+                        key={it.id}
+                        onClick={() => openEditItemModal(it)}
+                        style={{
+                          padding: 10,
+                          borderRadius: 10,
+                          background: '#f8fafc',
+                          border: '1px solid #e2e8f0',
+                          display: 'flex',
+                          justifyContent: 'space-between',
+                          alignItems: 'center',
+                          gap: 10,
+                          cursor: 'pointer'
+                        }}
+                      >
+                        <div>
+                          <div style={{ fontWeight: 800, fontSize: 13 }}>{it.title}</div>
+                          <div style={{ fontSize: 11, color: '#64748b' }}>
+                            {it.subcategory} {it.notes ? `• ${it.notes}` : ''}
+                          </div>
+                        </div>
+                        <button
+                          className="btn btn-secondary"
+                          style={{ padding: '4px 10px', fontSize: 11 }}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            openEditItemModal(it);
+                          }}
+                        >
+                          ✏️ Edit
+                        </button>
+                      </div>
+                    ));
+                  })()}
+                </div>
+              )}
+            </div>
+
+            {/* Gemini Useful Daily Summary & 1-Glance Size Card */}
+            {usefulSummary && (
+              <div
+                className="card"
+                style={{
+                  padding: 16,
+                  background: 'linear-gradient(135deg, #eff6ff 0%, #f8fafc 100%)',
+                  borderColor: '#bfdbfe',
+                  display: 'grid',
+                  gap: 10
+                }}
+              >
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8 }}>
+                  <div style={{ fontWeight: 900, fontSize: 14, color: '#1e3a8a' }}>
+                    ✨ Everyday Useful Summary ({usefulSummary.source === 'GEMINI_AI' ? 'Gemini AI' : 'Smart Vault'})
+                  </div>
+                  <button
+                    className="btn btn-secondary"
+                    style={{ padding: '4px 10px', fontSize: 11 }}
+                    disabled={loadingSummary}
+                    onClick={async () => {
+                      setLoadingSummary(true);
+                      try {
+                        const s = await createClient(session.token).getUsefulSummary(
+                          activeMemberId || session.user.memberId
+                        );
+                        setUsefulSummary(s);
+                      } finally {
+                        setLoadingSummary(false);
+                      }
+                    }}
+                  >
+                    {loadingSummary ? 'Analyzing...' : '✨ Refresh Useful Summary'}
+                  </button>
+                </div>
+
+                <div style={{ background: '#ffffff', border: '1px solid #dbeafe', borderRadius: 10, padding: '8px 12px', fontSize: 12.5, fontWeight: 700, color: '#0f172a' }}>
+                  📏 <strong>My Quick Sizes:</strong> {usefulSummary.quickSizeCard}
+                </div>
+
+                <div style={{ display: 'grid', gap: 4 }}>
+                  {usefulSummary.highlights.map((h) => (
+                    <div key={h} style={{ fontSize: 12, color: '#334155' }}>
+                      • {h}
+                    </div>
+                  ))}
+                </div>
+
+                {usefulSummary.missingEssentials.length > 0 && (
+                  <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', paddingTop: 4 }}>
+                    <span style={{ fontSize: 11, fontWeight: 700, color: '#475569' }}>Quick Add Useful Details:</span>
+                    {usefulSummary.missingEssentials.map((m) => (
+                      <button
+                        key={m.title}
+                        className="btn btn-primary"
+                        style={{ padding: '4px 10px', fontSize: 11 }}
+                        title={m.reason}
+                        onClick={() => {
+                          const cat = categories.find((c) => c.slug === m.categorySlug);
+                          if (cat) {
+                            setActiveCategoryId(cat.id);
+                            const subMatch = cat.subcategories.find((s) =>
+                              s.toLowerCase().includes(m.subcategory.toLowerCase().split(' ')[0])
+                            );
+                            setActiveSubcategory(subMatch || cat.subcategories[0] || m.subcategory);
+                          }
+                        }}
+                      >
+                        + {m.title}
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
+
+            <div>
             <div
               style={{
                 display: 'flex',
@@ -1390,6 +1584,7 @@ export default function FamilyVaultModernPortal() {
                     </div>
                   );
                 })}
+            </div>
             </div>
           </div>
         )}

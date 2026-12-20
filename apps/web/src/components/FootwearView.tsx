@@ -294,6 +294,7 @@ export default function FootwearView({
   const [footCm, setFootCm] = useState(25.5);
   const [selectedStyle, setSelectedStyle] = useState<FootwearStyleCard | null>(null);
   const [notice, setNotice] = useState('');
+  const [showGuides, setShowGuides] = useState(items.length === 0);
 
   useEffect(() => {
     setSelectedStyle(null);
@@ -305,6 +306,78 @@ export default function FootwearView({
 
   return (
     <div style={{ display: 'grid', gap: 16 }}>
+      {/* Saved Footwear Records FIRST for fast everyday access */}
+      {items.length > 0 && (
+        <div className="card" style={{ padding: 16, display: 'grid', gap: 10 }}>
+          <h4 style={{ margin: 0, fontSize: 14, fontWeight: 800 }}>My Saved {activeSubcategory} Records ({items.length})</h4>
+          {items.map((item) => (
+            <div
+              key={item.id}
+              onClick={() => onEditItem?.(item)}
+              style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, padding: 10, borderRadius: 10, background: '#f8fafc', border: '1px solid #e2e8f0', flexWrap: 'wrap', cursor: onEditItem ? 'pointer' : 'default' }}
+            >
+              <div>
+                <div style={{ fontWeight: 700, fontSize: 13 }}>{item.title}</div>
+                {item.notes && <div style={{ fontSize: 11, color: '#64748b' }}>{item.notes}</div>}
+                {item.attachments.length > 0 && (
+                  <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 4 }} onClick={(e) => e.stopPropagation()}>
+                    {item.attachments.map((att) => (
+                      <button
+                        key={att.id}
+                        className="btn btn-secondary"
+                        style={{ padding: '2px 8px', fontSize: 11 }}
+                        onClick={() => onDownloadProof(att.id, att.fileName)}
+                      >
+                        📎 {att.fileName}
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+              <div style={{ display: 'flex', gap: 6, alignItems: 'center' }} onClick={(e) => e.stopPropagation()}>
+                {onEditItem && (
+                  <button
+                    className="btn btn-secondary"
+                    style={{ padding: '4px 10px', fontSize: 11 }}
+                    onClick={() => onEditItem(item)}
+                  >
+                    ✏️ Edit
+                  </button>
+                )}
+                <label className="btn btn-secondary" style={{ padding: '4px 10px', fontSize: 11, cursor: 'pointer' }}>
+                  + Proof
+                  <input
+                    type="file"
+                    style={{ display: 'none' }}
+                    onChange={(e) => onUploadProof(item.id, e.target.files?.[0] ?? null)}
+                  />
+                </label>
+                <button
+                  className="btn btn-secondary"
+                  style={{ padding: '4px 10px', fontSize: 11, color: '#b91c1c' }}
+                  onClick={() => onDeleteItem(item.id)}
+                >
+                  Delete
+                </button>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+        <button
+          type="button"
+          className="btn btn-secondary"
+          style={{ fontSize: 12, fontWeight: 700 }}
+          onClick={() => setShowGuides((v) => !v)}
+        >
+          {showGuides ? '▲ Hide Footwear Size Converter & Style Guides' : `📖 Show Footwear Size Converter & Style Guides (${filteredStyles.length})`}
+        </button>
+      </div>
+
+      {showGuides && (
+        <>
       {/* Interactive Foot Length -> UK / US / EU Size Converter */}
       <div
         className="card"
@@ -448,64 +521,7 @@ export default function FootwearView({
           </div>
         </div>
       )}
-
-      {/* Saved Footwear Records */}
-      {items.length > 0 && (
-        <div className="card" style={{ padding: 16, display: 'grid', gap: 10 }}>
-          <h4 style={{ margin: 0, fontSize: 14, fontWeight: 800 }}>Saved {activeSubcategory} Records ({items.length})</h4>
-          {items.map((item) => (
-            <div
-              key={item.id}
-              onClick={() => onEditItem?.(item)}
-              style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, padding: 10, borderRadius: 10, background: '#f8fafc', border: '1px solid #e2e8f0', flexWrap: 'wrap', cursor: onEditItem ? 'pointer' : 'default' }}
-            >
-              <div>
-                <div style={{ fontWeight: 700, fontSize: 13 }}>{item.title}</div>
-                {item.notes && <div style={{ fontSize: 11, color: '#64748b' }}>{item.notes}</div>}
-                {item.attachments.length > 0 && (
-                  <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 4 }} onClick={(e) => e.stopPropagation()}>
-                    {item.attachments.map((att) => (
-                      <button
-                        key={att.id}
-                        className="btn btn-secondary"
-                        style={{ padding: '2px 8px', fontSize: 11 }}
-                        onClick={() => onDownloadProof(att.id, att.fileName)}
-                      >
-                        📎 {att.fileName}
-                      </button>
-                    ))}
-                  </div>
-                )}
-              </div>
-              <div style={{ display: 'flex', gap: 6, alignItems: 'center' }} onClick={(e) => e.stopPropagation()}>
-                {onEditItem && (
-                  <button
-                    className="btn btn-secondary"
-                    style={{ padding: '4px 10px', fontSize: 11 }}
-                    onClick={() => onEditItem(item)}
-                  >
-                    ✏️ Edit
-                  </button>
-                )}
-                <label className="btn btn-secondary" style={{ padding: '4px 10px', fontSize: 11, cursor: 'pointer' }}>
-                  + Proof
-                  <input
-                    type="file"
-                    style={{ display: 'none' }}
-                    onChange={(e) => onUploadProof(item.id, e.target.files?.[0] ?? null)}
-                  />
-                </label>
-                <button
-                  className="btn btn-secondary"
-                  style={{ padding: '4px 10px', fontSize: 11, color: '#b91c1c' }}
-                  onClick={() => onDeleteItem(item.id)}
-                >
-                  Delete
-                </button>
-              </div>
-            </div>
-          ))}
-        </div>
+        </>
       )}
     </div>
   );

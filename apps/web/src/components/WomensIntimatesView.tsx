@@ -128,6 +128,7 @@ export default function WomensIntimatesView({
   const [bust, setBust] = useState(36.0);
   const [selectedStyle, setSelectedStyle] = useState<InnerwearStyleCard | null>(null);
   const [notice, setNotice] = useState('');
+  const [showGuides, setShowGuides] = useState(items.length === 0);
 
   useEffect(() => {
     setSelectedStyle(null);
@@ -142,6 +143,65 @@ export default function WomensIntimatesView({
 
   return (
     <div style={{ display: 'grid', gap: 16 }}>
+      {/* Saved Records FIRST */}
+      {items.length > 0 && (
+        <div style={{ display: 'grid', gap: 10 }}>
+          <h4 style={{ margin: 0, fontSize: 14, fontWeight: 800 }}>My Saved Innerwear Records ({items.length})</h4>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: 12 }}>
+            {items.map((item) => (
+              <div
+                key={item.id}
+                className="card"
+                onClick={() => onEditItem?.(item)}
+                style={{ padding: 14, display: 'grid', gap: 8, cursor: onEditItem ? 'pointer' : 'default' }}
+              >
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 6 }}>
+                  <strong style={{ fontSize: 13 }}>{item.title}</strong>
+                  <div style={{ display: 'flex', gap: 4, flexShrink: 0 }} onClick={(e) => e.stopPropagation()}>
+                    {onEditItem && (
+                      <button className="btn btn-secondary" style={{ padding: '3px 8px', fontSize: 10 }} onClick={() => onEditItem(item)}>
+                        ✏️ Edit
+                      </button>
+                    )}
+                    <button className="btn btn-danger" style={{ padding: '3px 8px', fontSize: 10 }} onClick={() => void onDeleteItem(item.id)}>
+                      Delete
+                    </button>
+                  </div>
+                </div>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }} onClick={(e) => e.stopPropagation()}>
+                  <span style={{ fontSize: 11 }}>📎 Proofs ({item.attachments.length})</span>
+                  <label className="btn btn-secondary" style={{ padding: '3px 8px', fontSize: 10 }}>
+                    + Upload
+                    <input type="file" style={{ display: 'none' }} onChange={(e) => void onUploadProof(item.id, e.target.files?.[0] || null)} />
+                  </label>
+                </div>
+                {item.attachments.map((att) => (
+                  <div key={att.id} style={{ display: 'flex', justifyContent: 'space-between', fontSize: 10, background: '#eff6ff', padding: '4px 8px', borderRadius: 6 }}>
+                    <span>🔒 {att.fileName}</span>
+                    <button className="btn btn-primary" style={{ padding: '2px 6px', fontSize: 10 }} onClick={() => void onDownloadProof(att.id, att.fileName)}>
+                      View
+                    </button>
+                  </div>
+                ))}
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      <div>
+        <button
+          type="button"
+          className="btn btn-secondary"
+          style={{ fontSize: 12, fontWeight: 700 }}
+          onClick={() => setShowGuides((v) => !v)}
+        >
+          {showGuides ? '▲ Hide Innerwear Size Guide & Styles' : `📖 Show Innerwear Size Guide & Styles (${filteredStyles.length})`}
+        </button>
+      </div>
+
+      {showGuides && (
+        <>
       {!isCamisoleBriefs ? (
         /* Interactive Bra Sizing Calculator */
         <div
@@ -328,51 +388,7 @@ export default function WomensIntimatesView({
           </div>
         </div>
       )}
-
-      {/* Saved Records */}
-      {items.length > 0 && (
-        <div style={{ display: 'grid', gap: 10 }}>
-          <h4 style={{ margin: 0, fontSize: 14, fontWeight: 800 }}>Saved Innerwear Records ({items.length})</h4>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: 12 }}>
-            {items.map((item) => (
-              <div
-                key={item.id}
-                className="card"
-                onClick={() => onEditItem?.(item)}
-                style={{ padding: 14, display: 'grid', gap: 8, cursor: onEditItem ? 'pointer' : 'default' }}
-              >
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 6 }}>
-                  <strong style={{ fontSize: 13 }}>{item.title}</strong>
-                  <div style={{ display: 'flex', gap: 4, flexShrink: 0 }} onClick={(e) => e.stopPropagation()}>
-                    {onEditItem && (
-                      <button className="btn btn-secondary" style={{ padding: '3px 8px', fontSize: 10 }} onClick={() => onEditItem(item)}>
-                        ✏️ Edit
-                      </button>
-                    )}
-                    <button className="btn btn-danger" style={{ padding: '3px 8px', fontSize: 10 }} onClick={() => void onDeleteItem(item.id)}>
-                      Delete
-                    </button>
-                  </div>
-                </div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }} onClick={(e) => e.stopPropagation()}>
-                  <span style={{ fontSize: 11 }}>📎 Proofs ({item.attachments.length})</span>
-                  <label className="btn btn-secondary" style={{ padding: '3px 8px', fontSize: 10 }}>
-                    + Upload
-                    <input type="file" style={{ display: 'none' }} onChange={(e) => void onUploadProof(item.id, e.target.files?.[0] || null)} />
-                  </label>
-                </div>
-                {item.attachments.map((att) => (
-                  <div key={att.id} style={{ display: 'flex', justifyContent: 'space-between', fontSize: 10, background: '#eff6ff', padding: '4px 8px', borderRadius: 6 }}>
-                    <span>🔒 {att.fileName}</span>
-                    <button className="btn btn-primary" style={{ padding: '2px 6px', fontSize: 10 }} onClick={() => void onDownloadProof(att.id, att.fileName)}>
-                      View
-                    </button>
-                  </div>
-                ))}
-              </div>
-            ))}
-          </div>
-        </div>
+        </>
       )}
     </div>
   );

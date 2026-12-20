@@ -985,6 +985,137 @@ Return ONLY JSON:
     res.json({ imageDataUrl, source });
   });
 
+  app.post('/api/ai/useful-summary', requireAuth, async (req: AuthedRequest, res) => {
+    const { memberId } = (req.body || {}) as { memberId?: string };
+    const familyId = req.user!.familyId;
+    const targetMemberId = memberId || req.user!.memberId;
+
+    const memberRow = db
+      .prepare('SELECT * FROM family_members WHERE id = ? AND family_id = ?')
+      .get(targetMemberId, familyId) as Record<string, unknown> | undefined;
+    const member = memberRow ? mapMemberRow(memberRow) : null;
+    const ms = member?.measurements || {};
+
+    const itemRows = db
+      .prepare('SELECT * FROM vault_items WHERE family_id = ? AND deleted_at IS NULL ORDER BY updated_at DESC')
+      .all(familyId) as Record<string, unknown>[];
+    const items = itemRows.map((r) => mapItemRow(db, r));
+
+    const unreadOffers = (
+      db
+        .prepare('SELECT COUNT(*) as cnt FROM brand_offers WHERE family_id = ? AND is_read = 0')
+        .get(familyId) as { cnt: number }
+    ).cnt;
+
+    const quickSizeCard = member
+      ? `${member.name} (${member.gender}, ${member.age}y): ${
+          member.gender === 'FEMALE' ? 'Bust' : 'Chest'
+        } ${ms.chestInches ?? '—'}" • Waist ${ms.waistInches ?? '—'}" • Height ${ms.heightCm ?? '—'}cm • Tag ${ms.shirtTag || '—'}${
+          ms.footLengthCm ? ` • Foot ${ms.footLengthCm}cm` : ''
+        }`
+      : 'Set your 4 quick body sizes in Profile for instant fit recommendations.';
+
+    const hasHealth = items.some((i) => /medicine|prescription|doctor|allergy|lab/i.test(i.subcategory + i.title));
+    const hasVehicle = items.some((i) => /rc|insurance|license|service|vehicle/i.test(i.subcategory + i.title));
+    const hasGrocery = items.some((i) => /grocery|pantry|bill|ration/i.test(i.subcategory + i.title));
+    const hasFootwear = items.some((i) => /shoe|heel|sandal|footwear|jutti/i.test(i.subcategory + i.title));
+
+    const missingEssentials: Array<{
+      title: string;
+      categorySlug: string;
+      subcategory: string;
+      reason: string;
+    }> = [];
+    if (!hasVehicle) {
+      missingEssentials.push({
+        title: 'Vehicle RC & Insurance',
+        categorySlug: 'mobility-vehicles',
+        subcategory: 'RC Book & Registration',
+        reason: 'Keep RC, insurance & service dates handy at traffic stops or renewals.'
+      });
+    }
+    if (!hasHealth) {
+      missingEssentials.push({
+        title: 'Regular Medicines & Blood Group',
+        categorySlug: 'health-wellness',
+        subcategory: 'Prescriptions & Medicines',
+        reason: 'Quick access to dosage, doctor notes & prescriptions in emergencies.'
+      });
+    }
+    if (!hasGrocery) {
+      missingEssentials.push({
+        title: 'Monthly Grocery & Bills',
+        categorySlug: 'home-pantry-bills',
+        subcategory: 'Monthly Grocery List',
+        reason: 'Track recurring household staples & compare prices.'
+      });
+    }
+    if (!hasFootwear) {
+      missingEssentials.push({
+        title: 'Everyday Shoe Size',
+        categorySlug: 'footwear-sneakers',
+        subcategory: 'Running & Sports Shoes',
+        reason: 'Save UK/EU shoe size once for fast online/store shopping.'
+      });
+    }
+
+    let highlights: string[] = [
+      `You have ${items.length} encrypted record(s) saved across your family vault.`,
+      unreadOffers > 0
+        ? `🔔 ${unreadOffers} new brand/shop offer alert(s) waiting in Brands & Offers.`
+        : 'Save your favorite brands in Brands & Offers for daily website discount checks.',
+      ms.chestInches && ms.waistInches
+        ? `Your core shopping sizes (${member?.gender === 'FEMALE' ? 'Bust' : 'Chest'} ${ms.chestInches}", Waist ${ms.waistInches}") are ready for instant use.`
+        : 'Add your 4 quick body sizes in Profile so clothing & footwear sizes auto-calculate.'
+    ];
+    let source: 'GEMINI_AI' | 'LOCAL_SMART' = 'LOCAL_SMART';
+
+    const apiKey = process.env.GEMINI_API_KEY || '';
+    if (apiKey) {
+      try {
+        const prompt = `You are a practical personal assistant for a family vault app. Summarize 3 short, ultra-useful everyday tips (max 18 words each) based on:
+Member: ${member?.name || 'User'} (${member?.gender || 'ALL'}, age ${member?.age || 30})
+Saved items (${items.length}): ${items.slice(0, 12).map((i) => `${i.subcategory}: ${i.title}`).join('; ') || 'None yet'}
+Unread brand offers: ${unreadOffers}
+Return strict JSON: { "highlights": ["tip 1", "tip 2", "tip 3"] }`;
+
+        const gRes = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
+          {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [{ parts: [{ text: prompt }] }],
+              generationConfig: { responseMimeType: 'application/json' }
+            })
+          }
+        );
+        if (gRes.ok) {
+          const gData = (await gRes.json()) as {
+            candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
+          };
+          const raw = gData.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (raw) {
+            const parsed = JSON.parse(raw) as { highlights?: string[] };
+            if (Array.isArray(parsed.highlights) && parsed.highlights.length > 0) {
+              highlights = parsed.highlights.slice(0, 4);
+              source = 'GEMINI_AI';
+            }
+          }
+        }
+      } catch {
+        // Keep local smart highlights
+      }
+    }
+
+    res.json({
+      quickSizeCard,
+      highlights,
+      missingEssentials: missingEssentials.slice(0, 3),
+      source
+    });
+  });
+
   // --- OFFLINE/ONLINE SYNC ENGINE ---
   app.get('/api/sync', requireAuth, (req: AuthedRequest, res) => {
     const familyId = req.user!.familyId;

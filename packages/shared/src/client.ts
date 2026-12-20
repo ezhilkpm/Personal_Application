@@ -223,6 +223,23 @@ export class FamilyVaultClient {
     });
   }
 
+  getUsefulSummary(memberId?: string) {
+    return this.request<{
+      quickSizeCard: string;
+      highlights: string[];
+      missingEssentials: Array<{
+        title: string;
+        categorySlug: string;
+        subcategory: string;
+        reason: string;
+      }>;
+      source: 'GEMINI_AI' | 'LOCAL_SMART';
+    }>('/api/ai/useful-summary', {
+      method: 'POST',
+      body: JSON.stringify({ memberId })
+    });
+  }
+
   syncPull(since?: string) {
     const suffix = since ? `?since=${encodeURIComponent(since)}` : '';
     return this.request<SyncPullResponse>(`/api/sync${suffix}`);

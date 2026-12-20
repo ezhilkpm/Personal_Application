@@ -81,6 +81,7 @@ export function MeasurementFields({
   onChange: (next: MemberMeasurements) => void;
 }) {
   const [activeZone, setActiveZone] = useState<keyof MemberMeasurements | null>(null);
+  const [showAdvanced, setShowAdvanced] = useState(false);
 
   useEffect(() => {
     setActiveZone(null);
@@ -196,7 +197,9 @@ export function MeasurementFields({
           justifyContent: 'space-between',
           gap: 10,
           background: isFocused ? 'rgba(30, 41, 59, 0.98)' : 'rgba(15, 23, 42, 0.86)',
-          border: isFocused ? `1px solid ${color}` : '1px solid rgba(51, 65, 85, 0.8)',
+          borderTop: isFocused ? `1px solid ${color}` : '1px solid rgba(51, 65, 85, 0.8)',
+          borderRight: isFocused ? `1px solid ${color}` : '1px solid rgba(51, 65, 85, 0.8)',
+          borderBottom: isFocused ? `1px solid ${color}` : '1px solid rgba(51, 65, 85, 0.8)',
           borderLeft: `4px solid ${color}`,
           boxShadow: isFocused ? `0 0 12px ${color}40` : 'none',
           borderRadius: 10,
@@ -356,98 +359,34 @@ export function MeasurementFields({
         </div>
 
         <div style={{ display: 'grid', gap: 7, alignContent: 'start' }}>
-          {gender === 'FEMALE' ? (
-            <>
-              {hudRow('#ec4899', 'FULL BUST', 'CIRCUMFERENCE', 'chestInches', 'in')}
-              {hudRow('#a855f7', 'UNDERBUST', 'CIRCUMFERENCE + BRA', 'underbustInches', 'in', 0.5, (
-                <input
-                  type="text"
-                  placeholder="34B"
-                  value={String(value.braSize ?? '')}
-                  onChange={(e) => onChange({ ...value, braSize: e.target.value })}
-                  style={{
-                    width: 56,
-                    padding: '4px 6px',
-                    borderRadius: 6,
-                    border: '1px solid #a855f7',
-                    background: '#020617',
-                    color: '#f472b6',
-                    fontSize: 12,
-                    fontWeight: 800,
-                    textAlign: 'center'
-                  }}
-                />
-              ))}
-              {hudRow('#22d3ee', 'WAIST', 'CIRCUMFERENCE', 'waistInches', 'in')}
-              {hudRow('#eab308', 'HIPS', 'CIRCUMFERENCE', 'hipInches', 'in')}
-              {hudRow('#10b981', 'SHOULDERS', 'LENGTH', 'shoulderInches', 'in')}
-              {hudRow('#0284c7', 'KURTI / DRESS', 'LENGTH', 'kurtiLengthInches', 'in')}
-              {hudRow('#f43f5e', 'INSEAM', 'LENGTH', 'inseamInches', 'in')}
-              {hudRow('#38bdf8', 'THIGH', 'CIRCUMFERENCE', 'thighInches', 'in')}
-              {hudRow('#94a3b8', 'HEIGHT & WEIGHT', 'CM / KG', 'heightCm', 'cm', 1, (
-                <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-                  <input
-                    type="number"
-                    step={0.5}
-                    placeholder="kg"
-                    value={value.weightKg ?? ''}
-                    onChange={(e) =>
-                      onChange({ ...value, weightKg: e.target.value === '' ? undefined : Number(e.target.value) })
-                    }
-                    style={{
-                      width: 50,
-                      padding: '4px 6px',
-                      borderRadius: 6,
-                      border: '1px solid #475569',
-                      background: '#020617',
-                      color: '#ffffff',
-                      fontSize: 12,
-                      fontWeight: 700,
-                      textAlign: 'right'
-                    }}
-                  />
-                  <span style={{ fontSize: 10, color: '#94a3b8' }}>kg</span>
-                </div>
-              ))}
-              {hudRow('#38bdf8', 'FOOT LENGTH', 'HEEL TO TOE (CM)', 'footLengthCm', 'cm', 0.5)}
-            </>
-          ) : (
-            <>
-              {hudRow('#ec4899', 'CHEST', 'CIRCUMFERENCE', 'chestInches', 'in')}
-              {hudRow('#22d3ee', 'WAIST', 'CIRCUMFERENCE', 'waistInches', 'in')}
-              {hudRow('#eab308', 'HIPS', 'CIRCUMFERENCE', 'hipInches', 'in')}
-              {hudRow('#f43f5e', 'INSEAM', 'LENGTH', 'inseamInches', 'in')}
-              {hudRow('#a855f7', 'NECK / COLLAR', 'CIRCUMFERENCE', 'collarInches', 'in')}
-              {hudRow('#10b981', 'SHOULDERS', 'LENGTH', 'shoulderInches', 'in')}
-              {hudRow('#38bdf8', 'THIGH', 'CIRCUMFERENCE', 'thighInches', 'in')}
-              {hudRow('#94a3b8', 'HEIGHT & WEIGHT', 'CM / KG', 'heightCm', 'cm', 1, (
-                <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-                  <input
-                    type="number"
-                    step={0.5}
-                    placeholder="kg"
-                    value={value.weightKg ?? ''}
-                    onChange={(e) =>
-                      onChange({ ...value, weightKg: e.target.value === '' ? undefined : Number(e.target.value) })
-                    }
-                    style={{
-                      width: 50,
-                      padding: '4px 6px',
-                      borderRadius: 6,
-                      border: '1px solid #475569',
-                      background: '#020617',
-                      color: '#ffffff',
-                      fontSize: 12,
-                      fontWeight: 700,
-                      textAlign: 'right'
-                    }}
-                  />
-                  <span style={{ fontSize: 10, color: '#94a3b8' }}>kg</span>
-                </div>
-              ))}
-              {hudRow('#38bdf8', 'FOOT LENGTH', 'HEEL TO TOE (CM)', 'footLengthCm', 'cm', 0.5)}
-            </>
-          )}
+          {/* Quick Mode (4 Essentials) */}
+          {hudRow('#ec4899', gender === 'FEMALE' ? 'FULL BUST' : 'CHEST', 'ESSENTIAL • CIRCUMFERENCE', 'chestInches', 'in')}
+          {hudRow('#22d3ee', 'WAIST', 'ESSENTIAL • CIRCUMFERENCE', 'waistInches', 'in')}
+          {hudRow('#94a3b8', 'HEIGHT & WEIGHT', 'ESSENTIAL • CM / KG', 'heightCm', 'cm', 1, (
+            <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+              <input
+                type="number"
+                step={0.5}
+                placeholder="kg"
+                value={value.weightKg ?? ''}
+                onChange={(e) =>
+                  onChange({ ...value, weightKg: e.target.value === '' ? undefined : Number(e.target.value) })
+                }
+                style={{
+                  width: 50,
+                  padding: '4px 6px',
+                  borderRadius: 6,
+                  border: '1px solid #475569',
+                  background: '#020617',
+                  color: '#ffffff',
+                  fontSize: 12,
+                  fontWeight: 700,
+                  textAlign: 'right'
+                }}
+              />
+              <span style={{ fontSize: 10, color: '#94a3b8' }}>kg</span>
+            </div>
+          ))}
 
           <div
             style={{
@@ -501,6 +440,67 @@ export function MeasurementFields({
               />
             </div>
           </div>
+
+          <button
+            type="button"
+            onClick={() => setShowAdvanced((v) => !v)}
+            style={{
+              background: 'rgba(30, 41, 59, 0.9)',
+              color: '#38bdf8',
+              border: '1px dashed #38bdf8',
+              borderRadius: 10,
+              padding: '7px 12px',
+              fontSize: 11.5,
+              fontWeight: 800,
+              cursor: 'pointer',
+              textAlign: 'center'
+            }}
+          >
+            {showAdvanced
+              ? '▲ Hide Advanced / Tailored Measurements'
+              : '▼ + Show Advanced / Tailored Measurements (Optional)'}
+          </button>
+
+          {showAdvanced && (
+            gender === 'FEMALE' ? (
+              <>
+                {hudRow('#a855f7', 'UNDERBUST', 'CIRCUMFERENCE + BRA', 'underbustInches', 'in', 0.5, (
+                  <input
+                    type="text"
+                    placeholder="34B"
+                    value={String(value.braSize ?? '')}
+                    onChange={(e) => onChange({ ...value, braSize: e.target.value })}
+                    style={{
+                      width: 56,
+                      padding: '4px 6px',
+                      borderRadius: 6,
+                      border: '1px solid #a855f7',
+                      background: '#020617',
+                      color: '#f472b6',
+                      fontSize: 12,
+                      fontWeight: 800,
+                      textAlign: 'center'
+                    }}
+                  />
+                ))}
+                {hudRow('#eab308', 'HIPS', 'CIRCUMFERENCE', 'hipInches', 'in')}
+                {hudRow('#10b981', 'SHOULDERS', 'LENGTH', 'shoulderInches', 'in')}
+                {hudRow('#0284c7', 'KURTI / DRESS', 'LENGTH', 'kurtiLengthInches', 'in')}
+                {hudRow('#f43f5e', 'INSEAM', 'LENGTH', 'inseamInches', 'in')}
+                {hudRow('#38bdf8', 'THIGH', 'CIRCUMFERENCE', 'thighInches', 'in')}
+                {hudRow('#38bdf8', 'FOOT LENGTH', 'HEEL TO TOE (CM)', 'footLengthCm', 'cm', 0.5)}
+              </>
+            ) : (
+              <>
+                {hudRow('#eab308', 'HIPS', 'CIRCUMFERENCE', 'hipInches', 'in')}
+                {hudRow('#a855f7', 'NECK / COLLAR', 'CIRCUMFERENCE', 'collarInches', 'in')}
+                {hudRow('#10b981', 'SHOULDERS', 'LENGTH', 'shoulderInches', 'in')}
+                {hudRow('#f43f5e', 'INSEAM', 'LENGTH', 'inseamInches', 'in')}
+                {hudRow('#38bdf8', 'THIGH', 'CIRCUMFERENCE', 'thighInches', 'in')}
+                {hudRow('#38bdf8', 'FOOT LENGTH', 'HEEL TO TOE (CM)', 'footLengthCm', 'cm', 0.5)}
+              </>
+            )
+          )}
         </div>
       </div>
     </div>
