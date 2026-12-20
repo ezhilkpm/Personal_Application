@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 420" width="400" height="420">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#fffbeb"/>
+      <stop offset="100%" stop-color="#fef9c3"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="420" rx="18" fill="url(#bg)"/>
+  <path d="M138 54 L262 54 L296 96 L278 134 L254 120 L254 198 L146 198 L146 120 L122 134 L104 96 Z" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+      <rect x="142" y="198" width="116" height="148" fill="#fefce8" stroke="#ca8a04" stroke-width="2"/>
+      <rect x="142" y="324" width="116" height="18" fill="#eab308"/>
+      <rect x="142" y="198" width="116" height="10" fill="#ca8a04"/>
+  <text x="200" y="388" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" font-weight="800" fill="#0f172a">Ramraj Double Muzham Veshti & Shirt</text>
+  <text x="200" y="406" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10.5" fill="#854d0e">Pure Combed Cotton / Silk • Gold Kasavu Zari Border</text>
+</svg>

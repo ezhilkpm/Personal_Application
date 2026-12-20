@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 420" width="400" height="420">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#eff6ff"/>
+      <stop offset="100%" stop-color="#dbeafe"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="420" rx="18" fill="url(#bg)"/>
+  <path d="M122 56 L278 56 L296 168 L286 346 L216 346 L200 178 L184 346 L114 346 L104 168 Z" fill="#3b82f6" stroke="#1e3a8a" stroke-width="2"/>
+  <text x="200" y="388" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" font-weight="800" fill="#0f172a">Relaxed & Baggy Wide-Leg Jeans</text>
+  <text x="200" y="406" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10.5" fill="#1e40af">Loose Streetwear Fit • Non-Stretch Heavy Denim</text>
+</svg>

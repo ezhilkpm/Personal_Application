@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 420" width="400" height="420">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#fdf2f8"/>
+      <stop offset="100%" stop-color="#fce7f3"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="420" rx="18" fill="url(#bg)"/>
+  <path d="M158 62 L242 62 L274 96 L256 132 L236 120 L236 164 L164 164 L164 120 L144 132 L126 96 Z" fill="#059669" stroke="#065f46" stroke-width="2"/>
+      <path d="M164 164 L236 164 L296 342 L104 342 Z" fill="#db2777" stroke="#831843" stroke-width="2"/>
+      <rect x="112" y="314" width="176" height="28" fill="#fbbf24"/>
+  <text x="200" y="388" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" font-weight="800" fill="#0f172a">Pattu Pavadai & Langa Voni Set</text>
+  <text x="200" y="406" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10.5" fill="#9d174d">Traditional Silk Skirt • Contrast Zari Blouse</text>
+</svg>

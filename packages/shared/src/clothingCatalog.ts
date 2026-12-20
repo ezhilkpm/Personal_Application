@@ -1014,28 +1014,50 @@ export const INDIAN_CLOTHING_STYLES: ClothingStyleGuide[] = [
   }
 ];
 
+const STYLE_IMAGE_MAP: Record<string, string> = {
+  'pants-bootcut': '/images/styles/bootcut-jeans.jpg',
+  'pants-straight': '/images/styles/straight-jeans.jpg',
+  'pants-slim': '/images/styles/pants-slim.svg',
+  'pants-skinny': '/images/styles/pants-skinny.svg',
+  'pants-relaxed-baggy': '/images/styles/pants-relaxed-baggy.svg',
+  'pants-mom-fit': '/images/styles/womens-mom-jeans.jpg',
+  'pants-wide-palazzo': '/images/styles/pants-wide-palazzo.svg',
+  'pants-formal-trousers': '/images/styles/formal-trousers.svg',
+  'pants-chinos': '/images/styles/mens-chinos.svg',
+  'pants-cargo-jogger': '/images/styles/pants-cargo-jogger.svg',
+  'pants-track-athleisure': '/images/styles/pants-track-athleisure.svg',
+  'shirt-oxford-formal': '/images/styles/mens-oxford-shirt.jpg',
+  'shirt-linen-casual': '/images/styles/shirt-linen-casual.svg',
+  'tshirt-crew-polo': '/images/styles/polo-crewneck.jpg',
+  'tshirt-oversized': '/images/styles/oversized-tee.jpg',
+  'tshirt-henley-vneck': '/images/styles/tshirt-henley-vneck.svg',
+  'tshirt-dryfit-active': '/images/styles/tshirt-dryfit-active.svg',
+  'saree-kanchipuram': '/images/styles/womens-saree.jpg',
+  'saree-princess-blouse': '/images/styles/saree-princess-blouse.svg',
+  'saree-banarasi-festive': '/images/styles/saree-banarasi-festive.svg',
+  'saree-cotton-linen': '/images/styles/saree-cotton-linen.svg',
+  'saree-boatneck-blouse': '/images/styles/saree-boatneck-blouse.svg',
+  'chudithar-kurti-palazzo': '/images/styles/kurti-palazzo.jpg',
+  'chudithar-anarkali': '/images/styles/chudithar-anarkali.svg',
+  'chudithar-aline-office': '/images/styles/chudithar-aline-office.svg',
+  'chudithar-patiala-salwar': '/images/styles/chudithar-patiala-salwar.svg',
+  'chudithar-fusion-coord': '/images/styles/chudithar-fusion-coord.svg',
+  'trad-ramraj-veshti': '/images/styles/trad-ramraj-veshti.svg',
+  'trad-ramraj-kurta-pyjama': '/images/styles/traditional-kurta.jpg',
+  'trad-pattu-pavadai': '/images/styles/trad-pattu-pavadai.svg',
+  'decathlon-quechua-jacket': '/images/styles/decathlon-trek.jpg',
+  'decathlon-domyos-track': '/images/styles/decathlon-domyos-track.svg',
+  'decathlon-kiprun-running': '/images/styles/decathlon-kiprun-tee.svg',
+  'uniform-school-shirt': '/images/styles/uniform-school-shirt.svg',
+  'uniform-school-skirt-pinafore': '/images/styles/uniform-school-skirt-pinafore.svg',
+  'uniform-school-trousers': '/images/styles/uniform-school-trousers.svg',
+  'uniform-house-blazer-accessories': '/images/styles/school-uniform.svg',
+  'uniform-office-corporate': '/images/styles/uniform-office-corporate.svg'
+};
+
 export function getSampleImageForStyle(style: ClothingStyleGuide): string {
   if (style.sampleImage) return style.sampleImage;
-  const id = style.id;
-  if (id.includes('saree')) return '/images/styles/womens-saree.jpg';
-  if (id.includes('chudithar')) return '/images/styles/kurti-palazzo.jpg';
-  if (id.includes('pattu-pavadai')) return '/images/styles/womens-saree.jpg';
-  if (id.includes('uniform')) return '/images/styles/school-uniform.svg';
-  if (id.includes('bootcut')) return '/images/styles/bootcut-jeans.jpg';
-  if (id.includes('mom-fit') || id.includes('wide-palazzo')) return '/images/styles/womens-mom-jeans.jpg';
-  if (id.includes('formal-trousers')) return '/images/styles/formal-trousers.svg';
-  if (id.includes('chinos')) return '/images/styles/mens-chinos.svg';
-  if (id.includes('oxford') || id.includes('linen')) return '/images/styles/mens-oxford-shirt.jpg';
-  if (id.includes('polo') || id.includes('henley')) return '/images/styles/polo-crewneck.jpg';
-  if (id.includes('oversized')) return '/images/styles/oversized-tee.jpg';
-  if (id.includes('decathlon-domyos') || id.includes('track')) {
-    return '/images/styles/decathlon-domyos-track.svg';
-  }
-  if (id.includes('decathlon-kiprun') || id.includes('dryfit')) {
-    return '/images/styles/decathlon-kiprun-tee.svg';
-  }
-  if (id.includes('decathlon')) return '/images/styles/decathlon-trek.jpg';
-  if (id.includes('trad')) return '/images/styles/traditional-kurta.jpg';
+  if (STYLE_IMAGE_MAP[style.id]) return STYLE_IMAGE_MAP[style.id];
   if (style.type === 'PANTS') return '/images/styles/straight-jeans.jpg';
   if (style.type === 'SHIRTS') return '/images/styles/mens-oxford-shirt.jpg';
   if (style.type === 'TSHIRTS') return '/images/styles/polo-crewneck.jpg';

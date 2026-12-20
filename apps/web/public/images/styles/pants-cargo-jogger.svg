@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 420" width="400" height="420">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#f0fdf4"/>
+      <stop offset="100%" stop-color="#dcfce7"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="420" rx="18" fill="url(#bg)"/>
+  <path d="M128 56 L272 56 L282 162 L262 342 L218 342 L200 176 L182 342 L138 342 L118 162 Z" fill="#3f6212" stroke="#1a2e05" stroke-width="2"/>
+      <rect x="116" y="176" width="26" height="44" rx="4" fill="#4d7c0f" stroke="#1a2e05" stroke-width="1.5"/>
+      <rect x="258" y="176" width="26" height="44" rx="4" fill="#4d7c0f" stroke="#1a2e05" stroke-width="1.5"/>
+  <text x="200" y="388" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" font-weight="800" fill="#0f172a">Multi-Pocket Cargo & Cuffed Joggers</text>
+  <text x="200" y="406" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10.5" fill="#14532d">Bellowed Thigh Flap Pockets • Elasticated Cuffs</text>
+</svg>

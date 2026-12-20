@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 420" width="400" height="420">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#f5f3ff"/>
+      <stop offset="100%" stop-color="#ede9fe"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="420" rx="18" fill="url(#bg)"/>
+  <rect x="164" y="64" width="72" height="84" rx="6" fill="#f59e0b" stroke="#b45309" stroke-width="2"/>
+      <path d="M142 58 L164 58 L164 282 L124 282 L134 110 L114 140 L100 112 Z" fill="#6d28d9" stroke="#4c1d95" stroke-width="2"/>
+      <path d="M236 58 L258 58 L300 112 L286 140 L266 110 L276 282 L236 282 Z" fill="#6d28d9" stroke="#4c1d95" stroke-width="2"/>
+      <path d="M164 156 L236 156 L256 336 L208 336 L200 226 L192 336 L144 336 Z" fill="#312e81" stroke="#1e1b4b" stroke-width="2"/>
+  <text x="200" y="388" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" font-weight="800" fill="#0f172a">Indo-Western Fusion Shrug & Culottes</text>
+  <text x="200" y="406" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10.5" fill="#5b21b6">Longline Ethnic Shrug • Crop Top • Wide Culottes</text>
+</svg>

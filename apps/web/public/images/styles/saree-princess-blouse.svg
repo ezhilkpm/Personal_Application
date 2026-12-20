@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 420" width="400" height="420">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#fef2f2"/>
+      <stop offset="100%" stop-color="#fee2e2"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="420" rx="18" fill="url(#bg)"/>
+  <path d="M132 74 L168 74 Q200 128 232 74 L268 74 L306 116 L286 164 L258 148 L258 256 L142 256 L142 148 L114 164 L94 116 Z" fill="#dc2626" stroke="#7f1d1d" stroke-width="2.5"/>
+      <path d="M168 90 Q180 175 166 256" fill="none" stroke="#fecaca" stroke-width="2"/>
+      <path d="M232 90 Q220 175 234 256" fill="none" stroke="#fecaca" stroke-width="2"/>
+      <rect x="142" y="242" width="116" height="14" fill="#fbbf24"/>
+  <text x="200" y="388" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" font-weight="800" fill="#0f172a">Princess Cut Padded Saree Blouse</text>
+  <text x="200" y="406" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10.5" fill="#991b1b">Curved Bust Seams • Cotton Lining • Elbow/Sleeveless</text>
+</svg>

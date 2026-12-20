@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 420" width="400" height="420">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#fdf4ff"/>
+      <stop offset="100%" stop-color="#fae8ff"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="420" rx="18" fill="url(#bg)"/>
+  <path d="M126 62 L274 62 L292 336 L108 336 Z" fill="#a21caf" stroke="#701a75" stroke-width="2"/>
+      <path d="M126 62 L274 62 L212 225 L118 225 Z" fill="#c026d3" stroke="#fbbf24" stroke-width="2"/>
+      <rect x="108" y="304" width="184" height="32" fill="#fbbf24" opacity="0.9"/>
+      <line x1="176" y1="225" x2="170" y2="336" stroke="#fae8ff" stroke-width="1.5"/>
+      <line x1="200" y1="225" x2="200" y2="336" stroke="#fae8ff" stroke-width="1.5"/>
+      <line x1="224" y1="225" x2="230" y2="336" stroke="#fae8ff" stroke-width="1.5"/>
+  <text x="200" y="388" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" font-weight="800" fill="#0f172a">Banarasi Georgette / Organza Saree</text>
+  <text x="200" y="406" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10.5" fill="#86198f">6.25m Zari Kadwa Weave • Contrast Brocade Blouse</text>
+</svg>

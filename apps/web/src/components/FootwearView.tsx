@@ -238,7 +238,7 @@ const FOOTWEAR_STYLES: FootwearStyleCard[] = [
     id: 'casual-everyday-sneakers',
     group: 'CASUAL',
     name: 'Everyday Low-Top Casual Sneakers',
-    image: '/images/styles/footwear-sample.jpg',
+    image: '/images/styles/casual-sneakers.svg',
     spec: 'Cup-Sole Rubber Base • Breathable Canvas or Faux-Leather Upper',
     brands: 'Puma, Adidas, Red Tape, Zudio, Converse, U.S. Polo Assn.',
     idealFor: 'Jeans, chinos, oversized tees & weekend outings',

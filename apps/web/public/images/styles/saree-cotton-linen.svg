@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 420" width="400" height="420">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ecfeff"/>
+      <stop offset="100%" stop-color="#cffafe"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="420" rx="18" fill="url(#bg)"/>
+  <path d="M128 64 L272 64 L288 334 L112 334 Z" fill="#0e7490" stroke="#164e63" stroke-width="2"/>
+      <path d="M128 64 L268 64 L216 218 L120 218 Z" fill="#0891b2" stroke="#fef3c7" stroke-width="2"/>
+      <rect x="112" y="310" width="176" height="24" fill="#b45309"/>
+      <line x1="172" y1="218" x2="168" y2="334" stroke="#cffafe" stroke-width="1.5"/>
+      <line x1="200" y1="218" x2="200" y2="334" stroke="#cffafe" stroke-width="1.5"/>
+      <line x1="228" y1="218" x2="232" y2="334" stroke="#cffafe" stroke-width="1.5"/>
+  <text x="200" y="388" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" font-weight="800" fill="#0f172a">Handloom Cotton & Linen Office Saree</text>
+  <text x="200" y="406" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10.5" fill="#155e75">Breathable 100s Count Cotton • Crisp Temple Border</text>
+</svg>

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 420" width="400" height="420">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#fff7ed"/>
+      <stop offset="100%" stop-color="#ffedd5"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="420" rx="18" fill="url(#bg)"/>
+  <path d="M114 78 Q200 102 286 78 L334 140 L306 184 L266 154 L266 260 L134 260 L134 154 L94 184 L66 140 Z" fill="#ea580c" stroke="#9a3412" stroke-width="2.5"/>
+      <rect x="74" y="138" width="28" height="44" transform="rotate(-32 74 138)" fill="#fbbf24" opacity="0.85"/>
+      <rect x="298" y="124" width="28" height="44" transform="rotate(32 298 124)" fill="#fbbf24" opacity="0.85"/>
+  <text x="200" y="388" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" font-weight="800" fill="#0f172a">Boat-Neck & Elbow-Sleeve Blouse</text>
+  <text x="200" y="406" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10.5" fill="#9a3412">Wide Boat Collar • 10.5" Elbow Zari Sleeves</text>
+</svg>

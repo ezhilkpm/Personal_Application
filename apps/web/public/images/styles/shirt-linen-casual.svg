@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 420" width="400" height="420">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ecfeff"/>
+      <stop offset="100%" stop-color="#cffafe"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="420" rx="18" fill="url(#bg)"/>
+  <path d="M144 58 L256 58 L314 108 L292 154 L264 138 L264 318 L136 318 L136 138 L108 154 L86 108 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="2"/>
+      <rect x="172" y="48" width="56" height="16" rx="4" fill="#e0f2fe" stroke="#0369a1" stroke-width="1.5"/>
+      <line x1="200" y1="64" x2="200" y2="318" stroke="#0284c7" stroke-width="1.5"/>
+  <text x="200" y="388" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" font-weight="800" fill="#0f172a">Linen & Mandarin Collar Casual Shirt</text>
+  <text x="200" y="406" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10.5" fill="#0e7490">100% Breathable Linen • Roll-Up Sleeve Tabs</text>
+</svg>

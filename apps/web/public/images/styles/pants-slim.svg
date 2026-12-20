@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 420" width="400" height="420">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#f1f5f9"/>
+      <stop offset="100%" stop-color="#e2e8f0"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="420" rx="18" fill="url(#bg)"/>
+  <path d="M134 56 L266 56 L272 152 L252 346 L212 346 L200 170 L188 346 L148 346 L128 152 Z" fill="#1d4ed8" stroke="#1e3a8a" stroke-width="2"/>
+      <rect x="134" y="56" width="132" height="18" fill="#1e40af"/>
+  <text x="200" y="388" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" font-weight="800" fill="#0f172a">Slim Fit Tapered Denim</text>
+  <text x="200" y="406" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10.5" fill="#1e3a8a">Streamlined Thigh • Narrow 14"–15" Ankle</text>
+</svg>
