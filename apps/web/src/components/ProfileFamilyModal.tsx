@@ -113,7 +113,7 @@ function MeasurementFields({
     waistInches: {
       title: gender === 'FEMALE' ? 'NATURAL WAIST' : 'WAIST (TROUSER LINE)',
       color: '#22d3ee',
-      image: guideImage,
+      image: gender === 'FEMALE' ? '/images/styles/guide-waist-female.jpg' : '/images/styles/guide-waist-male.jpg',
       tip:
         gender === 'FEMALE'
           ? 'Measure around the narrowest part of your torso just above your belly button without sucking in.'
@@ -128,7 +128,7 @@ function MeasurementFields({
     shoulderInches: {
       title: 'SHOULDER WIDTH',
       color: '#10b981',
-      image: gender === 'FEMALE' ? '/images/styles/measurement-3d-female.jpg' : '/images/styles/guide-shoulders.jpg',
+      image: gender === 'FEMALE' ? '/images/styles/guide-shoulders-female.jpg' : '/images/styles/guide-shoulders.jpg',
       tip: 'Measure straight across your upper back from the outer tip of one shoulder bone to the other.'
     },
     collarInches: {
@@ -140,13 +140,13 @@ function MeasurementFields({
     kurtiLengthInches: {
       title: 'KURTI / DRESS LENGTH (HPS TO HEM)',
       color: '#0284c7',
-      image: '/images/styles/measurement-3d-female.jpg',
+      image: '/images/styles/guide-kurti-female.jpg',
       tip: 'Measure from Highest Point of Shoulder (HPS) straight down over bust apex to desired hem: 34–36" Short Kurti, 40–42" Knee Kurti, 44–46" Calf, 52–56" Anarkali/Floor.'
     },
     thighInches: {
       title: 'THIGH CIRCUMFERENCE',
       color: '#38bdf8',
-      image: guideImage,
+      image: gender === 'FEMALE' ? '/images/styles/guide-thigh-female.jpg' : '/images/styles/guide-thigh-male.jpg',
       tip: 'Measure around the fullest part of your upper thigh approximately 2 inches below the crotch.'
     },
     inseamInches: {
