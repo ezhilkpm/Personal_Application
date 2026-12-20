@@ -114,8 +114,8 @@ function MeasurementFields({
 
   const guideImage =
     gender === 'FEMALE'
-      ? '/images/styles/measurement-3d-female.svg'
-      : '/images/styles/measurement-3d-male.svg';
+      ? '/images/styles/measurement-3d-female.jpg'
+      : '/images/styles/measurement-3d-male.jpg';
 
   const toCm = (inches: number | undefined) =>
     inches !== undefined && !Number.isNaN(inches) ? `${(inches * 2.54).toFixed(1)} cm` : '— cm';
