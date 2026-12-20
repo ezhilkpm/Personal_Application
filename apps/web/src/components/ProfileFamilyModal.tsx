@@ -35,7 +35,7 @@ const RELATIONSHIP_OPTIONS: Array<{ value: Relationship; label: string; defaultG
   { value: 'OTHER', label: 'Other Family Member' }
 ];
 
-function defaultMeasurementsForGender(gender: Gender, age: number): MemberMeasurements {
+export function defaultMeasurementsForGender(gender: Gender, age: number): MemberMeasurements {
   const isChild = age < 14;
   if (gender === 'FEMALE') {
     return {
@@ -71,7 +71,7 @@ function defaultMeasurementsForGender(gender: Gender, age: number): MemberMeasur
   };
 }
 
-function MeasurementFields({
+export function MeasurementFields({
   gender,
   value,
   onChange

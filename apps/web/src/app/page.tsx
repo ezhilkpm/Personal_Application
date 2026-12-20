@@ -4,7 +4,9 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   AuthSession,
   BrandOfferNotification,
+  DEFAULT_PERSONAL_SIZES,
   FamilyMember,
+  MemberMeasurements,
   TrackedBrand,
   VaultCategory,
   VaultItem
@@ -12,7 +14,11 @@ import {
 import BrandsOffersModal from '../components/BrandsOffersModal';
 import ClothingWardrobeView from '../components/ClothingWardrobeView';
 import FootwearView from '../components/FootwearView';
-import ProfileFamilyModal, { getInitials } from '../components/ProfileFamilyModal';
+import ProfileFamilyModal, {
+  MeasurementFields,
+  defaultMeasurementsForGender,
+  getInitials
+} from '../components/ProfileFamilyModal';
 import WomensIntimatesView from '../components/WomensIntimatesView';
 import {
   clearPendingQueues,
@@ -267,6 +273,10 @@ export default function FamilyVaultModernPortal() {
   const [regName, setRegName] = useState('');
   const [regAge, setRegAge] = useState('28');
   const [regGender, setRegGender] = useState<'MALE' | 'FEMALE'>('MALE');
+  const [regStep, setRegStep] = useState<1 | 2>(1);
+  const [regMeasurements, setRegMeasurements] = useState<MemberMeasurements>(() =>
+    defaultMeasurementsForGender('MALE', 28)
+  );
   const [adminGenderView, setAdminGenderView] = useState<'ALL' | 'MALE' | 'FEMALE'>('ALL');
   const [mobileAppModalOpen, setMobileAppModalOpen] = useState(false);
   const [authError, setAuthError] = useState('');
@@ -375,6 +385,16 @@ export default function FamilyVaultModernPortal() {
   async function handleLogin(e: React.FormEvent) {
     e.preventDefault();
     setAuthError('');
+    if (authMode === 'REGISTER' && regStep === 1) {
+      if (!regName.trim() || !email.trim() || !password) {
+        setAuthError('Please fill in Full Name, Email / Username, and Password first.');
+        return;
+      }
+      setRegMeasurements(defaultMeasurementsForGender(regGender, Number(regAge) || 28));
+      setRegStep(2);
+      return;
+    }
+
     try {
       const client = createClient();
       const nextSession =
@@ -385,8 +405,28 @@ export default function FamilyVaultModernPortal() {
               email: email.trim(),
               password,
               gender: regGender,
-              age: Number(regAge) || 25
+              age: Number(regAge) || 25,
+              measurements: regMeasurements
             });
+      if (authMode === 'REGISTER' && typeof window !== 'undefined') {
+        window.localStorage.setItem(
+          'pfv_personal_clothing_sizes',
+          JSON.stringify({
+            waistInches: regMeasurements.waistInches ?? DEFAULT_PERSONAL_SIZES.waistInches,
+            hipInches: regMeasurements.hipInches ?? DEFAULT_PERSONAL_SIZES.hipInches,
+            inseamInches: regMeasurements.inseamInches ?? DEFAULT_PERSONAL_SIZES.inseamInches,
+            thighInches: regMeasurements.thighInches ?? DEFAULT_PERSONAL_SIZES.thighInches,
+            heightCm: regMeasurements.heightCm ?? DEFAULT_PERSONAL_SIZES.heightCm,
+            chestInches: regMeasurements.chestInches ?? DEFAULT_PERSONAL_SIZES.chestInches,
+            collarInches: regMeasurements.collarInches ?? DEFAULT_PERSONAL_SIZES.collarInches,
+            shoulderInches: regMeasurements.shoulderInches ?? DEFAULT_PERSONAL_SIZES.shoulderInches,
+            shirtTag: regMeasurements.shirtTag || DEFAULT_PERSONAL_SIZES.shirtTag,
+            tshirtTag: regMeasurements.tshirtTag || DEFAULT_PERSONAL_SIZES.tshirtTag,
+            gender: regGender
+          })
+        );
+      }
+      setRegStep(1);
       saveStoredSession(nextSession);
       setSession(nextSession);
     } catch (err) {
@@ -857,6 +897,7 @@ export default function FamilyVaultModernPortal() {
                 }}
                 onClick={() => {
                   setAuthMode('LOGIN');
+                  setRegStep(1);
                   setAuthError('');
                 }}
               >
@@ -876,6 +917,7 @@ export default function FamilyVaultModernPortal() {
                 }}
                 onClick={() => {
                   setAuthMode('REGISTER');
+                  setRegStep(1);
                   setEmail('');
                   setPassword('');
                   setAuthError('');
@@ -995,11 +1037,88 @@ export default function FamilyVaultModernPortal() {
                   cursor: 'pointer'
                 }}
               >
-                {authMode === 'LOGIN' ? 'Sign In' : 'Create Profile & Enter'}
+                {authMode === 'LOGIN' ? 'Sign In' : 'Next: Enter Body Measurements →'}
               </button>
             </form>
           </div>
         </div>
+
+        {/* Step 2 of Sign Up: Full 3D Body Scan & Measurements Modal */}
+        {authMode === 'REGISTER' && regStep === 2 && (
+          <div
+            style={{
+              position: 'fixed',
+              inset: 0,
+              background: 'rgba(15, 23, 42, 0.78)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              padding: 16,
+              zIndex: 70
+            }}
+          >
+            <form
+              onSubmit={handleLogin}
+              className="card"
+              style={{
+                width: '100%',
+                maxWidth: 880,
+                maxHeight: '92vh',
+                overflowY: 'auto',
+                padding: 22,
+                display: 'grid',
+                gap: 14
+              }}
+            >
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
+                <div>
+                  <h3 style={{ margin: 0, fontSize: 18, fontWeight: 900, color: '#0f172a' }}>
+                    Step 2 of 2: Complete Body Measurements ({regName} • {regGender})
+                  </h3>
+                  <div style={{ fontSize: 12, color: '#64748b' }}>
+                    Review or adjust your body measurements below to finish creating your personal vault.
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  className="btn btn-secondary"
+                  onClick={() => setRegStep(1)}
+                >
+                  ← Back to Account
+                </button>
+              </div>
+
+              <MeasurementFields
+                gender={regGender}
+                value={regMeasurements}
+                onChange={setRegMeasurements}
+              />
+
+              {authError && (
+                <div style={{ background: '#fee2e2', color: '#b91c1c', padding: '8px 12px', borderRadius: 8, fontSize: 12, fontWeight: 700 }}>
+                  ⚠ {authError}
+                </div>
+              )}
+
+              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10 }}>
+                <button
+                  type="button"
+                  className="btn btn-secondary"
+                  onClick={() => setRegStep(1)}
+                >
+                  ← Back
+                </button>
+                <button
+                  type="submit"
+                  className="btn btn-primary"
+                  style={{ padding: '10px 20px', fontSize: 14 }}
+                >
+                  Complete Sign Up &amp; Enter Vault ✓
+                </button>
+              </div>
+            </form>
+          </div>
+        )}
       </div>
     );
   }

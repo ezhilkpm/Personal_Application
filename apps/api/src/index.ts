@@ -166,7 +166,7 @@ export function createApp(options?: { dbPath?: string; uploadsDir?: string }) {
   });
 
   app.post('/api/auth/register', (req, res) => {
-    const { name, email, password, pin, gender, dateOfBirth, age: inputAge } = req.body as {
+    const { name, email, password, pin, gender, dateOfBirth, age: inputAge, measurements } = req.body as {
       name: string;
       email: string;
       password: string;
@@ -174,6 +174,7 @@ export function createApp(options?: { dbPath?: string; uploadsDir?: string }) {
       gender: 'MALE' | 'FEMALE' | 'OTHER';
       dateOfBirth?: string;
       age?: number;
+      measurements?: Record<string, unknown>;
     };
 
     if (!name || !email || !password || !gender) {
@@ -204,8 +205,8 @@ export function createApp(options?: { dbPath?: string; uploadsDir?: string }) {
 
     db.prepare(
       `INSERT INTO family_members
-       (id, family_id, name, relationship, gender, date_of_birth, age, avatar_emoji, is_primary_account, created_at, updated_at)
-       VALUES (?, ?, ?, 'SELF', ?, ?, ?, ?, 1, ?, ?)`
+       (id, family_id, name, relationship, gender, date_of_birth, age, avatar_emoji, measurements_json, is_primary_account, created_at, updated_at)
+       VALUES (?, ?, ?, 'SELF', ?, ?, ?, ?, ?, 1, ?, ?)`
     ).run(
       memberId,
       familyId,
@@ -214,6 +215,7 @@ export function createApp(options?: { dbPath?: string; uploadsDir?: string }) {
       dateOfBirth || '1995-01-01',
       age,
       gender === 'FEMALE' ? '👩' : '👨',
+      JSON.stringify(measurements || {}),
       now,
       now
     );

@@ -3,6 +3,7 @@ import {
   BrandOfferNotification,
   FamilyMember,
   GeminiValidationResult,
+  MemberMeasurements,
   ProofAttachment,
   SyncPullResponse,
   SyncPushPayload,
@@ -59,6 +60,7 @@ export class FamilyVaultClient {
     gender: 'MALE' | 'FEMALE' | 'OTHER';
     dateOfBirth?: string;
     age?: number;
+    measurements?: MemberMeasurements;
   }) {
     return this.request<AuthSession>('/api/auth/register', {
       method: 'POST',
