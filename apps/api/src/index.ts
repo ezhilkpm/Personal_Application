@@ -1195,6 +1195,242 @@ Return ONLY JSON:
     res.json(rows.map(mapPermissionRow));
   });
 
+  // --- TRACKED BRANDS, SHOPS & DAILY OFFER NOTIFICATIONS ---
+  async function scanBrandWebsiteOffers(brandRow: Record<string, unknown>, source: 'LIVE_SITE' | 'DAILY_SCAN') {
+    const brandId = String(brandRow.id);
+    const familyId = String(brandRow.family_id);
+    const brandName = String(brandRow.brand_name);
+    const shopName = String(brandRow.shop_name || '');
+    const websiteUrl = String(brandRow.website_url);
+    const targetPct = Number(brandRow.target_discount_pct || 20);
+    const now = new Date().toISOString();
+    const todayKey = now.slice(0, 10);
+
+    let offerTitle = '';
+    let discountBadge = '';
+    let lastStatus = 'CHECKED_NO_NEW_OFFER';
+
+    try {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 6500);
+      const siteRes = await fetch(websiteUrl, {
+        signal: controller.signal,
+        headers: {
+          'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) FamilyVaultOfferMonitor/1.0'
+        }
+      });
+      clearTimeout(timer);
+
+      if (siteRes.ok) {
+        const html = await siteRes.text();
+        const plain = html
+          .replace(/<script[\s\S]*?<\/script>/gi, ' ')
+          .replace(/<style[\s\S]*?<\/style>/gi, ' ')
+          .replace(/<[^>]+>/g, ' ')
+          .replace(/\s+/g, ' ');
+
+        const pctMatch = plain.match(/(?:up\s*to|flat|save|min\.?|extra)?\s*(\d{1,2})\s*%\s*(?:off|discount|cashback|sale)/i);
+        const bogoMatch = plain.match(/(buy\s+\d+\s+get\s+\d+|bogo|festive\s+sale|mega\s+sale|clearance\s+sale|end\s+of\s+season)/i);
+        const titleMatch = html.match(/<title[^>]*>([^<]{3,120})<\/title>/i);
+        const metaMatch = html.match(/<meta[^>]+name=["']description["'][^>]+content=["']([^"']{10,180})["']/i);
+
+        if (pctMatch) {
+          const pct = Number(pctMatch[1]);
+          discountBadge = `${pct}% OFF`;
+          const snippet = plain.slice(Math.max(0, (pctMatch.index || 0) - 30), (pctMatch.index || 0) + 95).trim();
+          offerTitle = `${brandName}: ${snippet}`;
+          lastStatus = pct >= targetPct ? 'TARGET_OFFER_FOUND' : 'OFFER_FOUND';
+        } else if (bogoMatch) {
+          discountBadge = bogoMatch[1].toUpperCase();
+          const snippet = plain.slice(Math.max(0, (bogoMatch.index || 0) - 25), (bogoMatch.index || 0) + 95).trim();
+          offerTitle = `${brandName}: ${snippet}`;
+          lastStatus = 'OFFER_FOUND';
+        } else if (metaMatch || titleMatch) {
+          discountBadge = 'STORE LIVE';
+          offerTitle = `${brandName} (${shopName || 'Official Site'}): ${(metaMatch?.[1] || titleMatch?.[1] || '').trim()}`;
+          lastStatus = 'SITE_CHECKED';
+        }
+      } else {
+        lastStatus = `HTTP_${siteRes.status}`;
+      }
+    } catch {
+      lastStatus = 'SITE_TIMEOUT_OR_BLOCKED';
+    }
+
+    db.prepare('UPDATE tracked_brands SET last_checked_at = ?, last_status = ? WHERE id = ?').run(
+      now,
+      lastStatus,
+      brandId
+    );
+
+    if (!offerTitle) return null;
+
+    const existingToday = db
+      .prepare(
+        `SELECT id FROM brand_offers WHERE brand_id = ? AND offer_title = ? AND substr(detected_at, 1, 10) = ?`
+      )
+      .get(brandId, offerTitle, todayKey) as { id: string } | undefined;
+
+    if (existingToday) return null;
+
+    const offerId = `ofr_${crypto.randomUUID().slice(0, 8)}`;
+    db.prepare(
+      `INSERT INTO brand_offers
+       (id, family_id, brand_id, brand_name, shop_name, website_url, offer_title, discount_badge, source, is_read, detected_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?)`
+    ).run(offerId, familyId, brandId, brandName, shopName, websiteUrl, offerTitle, discountBadge, source, now);
+
+    const row = db.prepare('SELECT * FROM brand_offers WHERE id = ?').get(offerId) as Record<string, unknown>;
+    return {
+      id: String(row.id),
+      familyId: String(row.family_id),
+      brandId: String(row.brand_id),
+      brandName: String(row.brand_name),
+      shopName: String(row.shop_name || ''),
+      websiteUrl: String(row.website_url),
+      offerTitle: String(row.offer_title),
+      discountBadge: String(row.discount_badge),
+      source: row.source as 'LIVE_SITE' | 'GEMINI_AI' | 'DAILY_SCAN',
+      isRead: Boolean(row.is_read),
+      detectedAt: String(row.detected_at)
+    };
+  }
+
+  app.get('/api/brands', requireAuth, (req: AuthedRequest, res) => {
+    const brandRows = db
+      .prepare('SELECT * FROM tracked_brands WHERE family_id = ? ORDER BY created_at DESC')
+      .all(req.user!.familyId) as Record<string, unknown>[];
+    const offerRows = db
+      .prepare('SELECT * FROM brand_offers WHERE family_id = ? ORDER BY detected_at DESC LIMIT 40')
+      .all(req.user!.familyId) as Record<string, unknown>[];
+
+    res.json({
+      brands: brandRows.map((r) => ({
+        id: String(r.id),
+        familyId: String(r.family_id),
+        brandName: String(r.brand_name),
+        shopName: String(r.shop_name || ''),
+        websiteUrl: String(r.website_url),
+        categoryHint: String(r.category_hint || 'Apparel & Style'),
+        targetDiscountPct: Number(r.target_discount_pct || 20),
+        notes: String(r.notes || ''),
+        lastCheckedAt: r.last_checked_at ? String(r.last_checked_at) : null,
+        lastStatus: r.last_status ? String(r.last_status) : 'PENDING',
+        createdAt: String(r.created_at)
+      })),
+      offers: offerRows.map((r) => ({
+        id: String(r.id),
+        familyId: String(r.family_id),
+        brandId: String(r.brand_id),
+        brandName: String(r.brand_name),
+        shopName: String(r.shop_name || ''),
+        websiteUrl: String(r.website_url),
+        offerTitle: String(r.offer_title),
+        discountBadge: String(r.discount_badge),
+        source: String(r.source) as 'LIVE_SITE' | 'GEMINI_AI' | 'DAILY_SCAN',
+        isRead: Boolean(r.is_read),
+        detectedAt: String(r.detected_at)
+      }))
+    });
+  });
+
+  app.post('/api/brands', requireAuth, (req: AuthedRequest, res) => {
+    const { brandName, shopName, websiteUrl, categoryHint, targetDiscountPct, notes } = req.body as {
+      brandName?: string;
+      shopName?: string;
+      websiteUrl?: string;
+      categoryHint?: string;
+      targetDiscountPct?: number;
+      notes?: string;
+    };
+    if (!brandName || !websiteUrl) {
+      res.status(400).json({ error: 'brandName and websiteUrl are required' });
+      return;
+    }
+    const cleanUrl = websiteUrl.trim().startsWith('http')
+      ? websiteUrl.trim()
+      : `https://${websiteUrl.trim()}`;
+    const id = `brd_${crypto.randomUUID().slice(0, 8)}`;
+    const now = new Date().toISOString();
+    db.prepare(
+      `INSERT INTO tracked_brands
+       (id, family_id, brand_name, shop_name, website_url, category_hint, target_discount_pct, notes, last_status, created_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'PENDING', ?)`
+    ).run(
+      id,
+      req.user!.familyId,
+      brandName.trim(),
+      (shopName || '').trim(),
+      cleanUrl,
+      categoryHint || 'Apparel & Style',
+      Number(targetDiscountPct) || 20,
+      (notes || '').trim(),
+      now
+    );
+
+    const row = db.prepare('SELECT * FROM tracked_brands WHERE id = ?').get(id) as Record<string, unknown>;
+    res.status(201).json({
+      id: String(row.id),
+      familyId: String(row.family_id),
+      brandName: String(row.brand_name),
+      shopName: String(row.shop_name || ''),
+      websiteUrl: String(row.website_url),
+      categoryHint: String(row.category_hint || 'Apparel & Style'),
+      targetDiscountPct: Number(row.target_discount_pct || 20),
+      notes: String(row.notes || ''),
+      lastCheckedAt: null,
+      lastStatus: 'PENDING',
+      createdAt: String(row.created_at)
+    });
+  });
+
+  app.delete('/api/brands/:id', requireAuth, (req: AuthedRequest, res) => {
+    const brandId = String(req.params.id);
+    db.prepare('DELETE FROM brand_offers WHERE brand_id = ? AND family_id = ?').run(brandId, req.user!.familyId);
+    db.prepare('DELETE FROM tracked_brands WHERE id = ? AND family_id = ?').run(brandId, req.user!.familyId);
+    res.json({ ok: true, id: brandId });
+  });
+
+  app.post('/api/brands/check-offers', requireAuth, async (req: AuthedRequest, res) => {
+    const { brandId } = (req.body || {}) as { brandId?: string };
+    const rows = brandId
+      ? (db
+          .prepare('SELECT * FROM tracked_brands WHERE id = ? AND family_id = ?')
+          .all(brandId, req.user!.familyId) as Record<string, unknown>[])
+      : (db
+          .prepare('SELECT * FROM tracked_brands WHERE family_id = ?')
+          .all(req.user!.familyId) as Record<string, unknown>[]);
+
+    const newOffers = [];
+    for (const r of rows) {
+      const found = await scanBrandWebsiteOffers(r, 'LIVE_SITE');
+      if (found) newOffers.push(found);
+    }
+    res.json({ checkedCount: rows.length, newOffers });
+  });
+
+  app.post('/api/brands/offers/:id/read', requireAuth, (req: AuthedRequest, res) => {
+    const offerId = String(req.params.id);
+    db.prepare('UPDATE brand_offers SET is_read = 1 WHERE id = ? AND family_id = ?').run(
+      offerId,
+      req.user!.familyId
+    );
+    res.json({ ok: true });
+  });
+
+  // Daily 24-hour background offer checker
+  const dailyTimer = setInterval(async () => {
+    try {
+      const allBrands = db.prepare('SELECT * FROM tracked_brands').all() as Record<string, unknown>[];
+      for (const b of allBrands) {
+        await scanBrandWebsiteOffers(b, 'DAILY_SCAN');
+      }
+    } catch {
+      // Ignore background scan errors
+    }
+  }, 24 * 60 * 60 * 1000);
+  dailyTimer.unref();
+
   return app;
 }
 

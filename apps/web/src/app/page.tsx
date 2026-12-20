@@ -1,7 +1,15 @@
 'use client';
 
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { AuthSession, FamilyMember, VaultCategory, VaultItem } from '@family-vault/shared';
+import {
+  AuthSession,
+  BrandOfferNotification,
+  FamilyMember,
+  TrackedBrand,
+  VaultCategory,
+  VaultItem
+} from '@family-vault/shared';
+import BrandsOffersModal from '../components/BrandsOffersModal';
 import ClothingWardrobeView from '../components/ClothingWardrobeView';
 import FootwearView from '../components/FootwearView';
 import ProfileFamilyModal, { getInitials } from '../components/ProfileFamilyModal';
@@ -270,6 +278,9 @@ export default function FamilyVaultModernPortal() {
   const [members, setMembers] = useState<FamilyMember[]>([]);
   const [activeMemberId, setActiveMemberId] = useState<string>('');
   const [profileModalOpen, setProfileModalOpen] = useState(false);
+  const [brands, setBrands] = useState<TrackedBrand[]>([]);
+  const [brandOffers, setBrandOffers] = useState<BrandOfferNotification[]>([]);
+  const [brandsModalOpen, setBrandsModalOpen] = useState(false);
 
   // 3-Level Drill-Down Navigation:
   // null -> Level 1 (Category Icon Grid)
@@ -347,6 +358,13 @@ export default function FamilyVaultModernPortal() {
       setMembers(data.members || []);
       if (!activeMemberId && data.members?.length) {
         setActiveMemberId(activeSession.user.memberId || data.members[0].id);
+      }
+      try {
+        const bData = await client.getTrackedBrands();
+        setBrands(bData.brands);
+        setBrandOffers(bData.offers);
+      } catch {
+        // Ignore if brands endpoint unavailable offline
       }
       setSyncText('Synced');
     } catch {
@@ -1058,6 +1076,28 @@ export default function FamilyVaultModernPortal() {
           )}
           <button className="btn btn-secondary" onClick={() => void syncNow(session)}>
             🔄 Sync
+          </button>
+          <button
+            className="btn btn-secondary"
+            onClick={() => setBrandsModalOpen(true)}
+            style={{ position: 'relative' }}
+          >
+            🏷️ Brands &amp; Offers
+            {brandOffers.filter((o) => !o.isRead).length > 0 && (
+              <span
+                style={{
+                  marginLeft: 6,
+                  background: '#dc2626',
+                  color: '#ffffff',
+                  borderRadius: 999,
+                  padding: '1px 6px',
+                  fontSize: 10,
+                  fontWeight: 800
+                }}
+              >
+                {brandOffers.filter((o) => !o.isRead).length}
+              </span>
+            )}
           </button>
           <button
             className="btn btn-secondary"
@@ -1889,6 +1929,22 @@ export default function FamilyVaultModernPortal() {
             </form>
           </div>
         </div>
+      )}
+
+      {/* Tracked Brands, Shops & Daily Offer Notifications Modal */}
+      {session && (
+        <BrandsOffersModal
+          open={brandsModalOpen}
+          session={session}
+          brands={brands}
+          offers={brandOffers}
+          onClose={() => setBrandsModalOpen(false)}
+          onRefresh={async () => {
+            const bData = await createClient(session.token).getTrackedBrands();
+            setBrands(bData.brands);
+            setBrandOffers(bData.offers);
+          }}
+        />
       )}
 
       {/* Profile, Change Password & Family Members Modal */}

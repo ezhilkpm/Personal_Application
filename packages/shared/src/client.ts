@@ -1,10 +1,12 @@
 import {
   AuthSession,
+  BrandOfferNotification,
   FamilyMember,
   GeminiValidationResult,
   ProofAttachment,
   SyncPullResponse,
   SyncPushPayload,
+  TrackedBrand,
   VaultCategory,
   VaultItem
 } from './types.js';
@@ -176,6 +178,46 @@ export class FamilyVaultClient {
     return this.request<{ ok: boolean; message: string }>('/api/auth/change-password', {
       method: 'POST',
       body: JSON.stringify({ currentPassword, newPassword, newPin })
+    });
+  }
+
+  getTrackedBrands() {
+    return this.request<{ brands: TrackedBrand[]; offers: BrandOfferNotification[] }>('/api/brands');
+  }
+
+  addTrackedBrand(payload: {
+    brandName: string;
+    shopName?: string;
+    websiteUrl: string;
+    categoryHint?: string;
+    targetDiscountPct?: number;
+    notes?: string;
+  }) {
+    return this.request<TrackedBrand>('/api/brands', {
+      method: 'POST',
+      body: JSON.stringify(payload)
+    });
+  }
+
+  deleteTrackedBrand(id: string) {
+    return this.request<{ ok: boolean; id: string }>(`/api/brands/${id}`, {
+      method: 'DELETE'
+    });
+  }
+
+  checkBrandOffers(brandId?: string) {
+    return this.request<{ checkedCount: number; newOffers: BrandOfferNotification[] }>(
+      '/api/brands/check-offers',
+      {
+        method: 'POST',
+        body: JSON.stringify({ brandId })
+      }
+    );
+  }
+
+  markOfferRead(offerId: string) {
+    return this.request<{ ok: boolean }>(`/api/brands/offers/${offerId}/read`, {
+      method: 'POST'
     });
   }
 

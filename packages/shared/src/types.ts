@@ -131,6 +131,34 @@ export interface GeminiValidationResult {
   source: 'GEMINI_AI' | 'LOCAL_RULES';
 }
 
+export interface TrackedBrand {
+  id: string;
+  familyId: string;
+  brandName: string;
+  shopName: string;
+  websiteUrl: string;
+  categoryHint: string;
+  targetDiscountPct: number;
+  notes: string;
+  lastCheckedAt?: string | null;
+  lastStatus?: string;
+  createdAt: string;
+}
+
+export interface BrandOfferNotification {
+  id: string;
+  familyId: string;
+  brandId: string;
+  brandName: string;
+  shopName: string;
+  websiteUrl: string;
+  offerTitle: string;
+  discountBadge: string;
+  source: 'LIVE_SITE' | 'GEMINI_AI' | 'DAILY_SCAN';
+  isRead: boolean;
+  detectedAt: string;
+}
+
 export interface SyncPullResponse {
   serverTime: string;
   members: FamilyMember[];

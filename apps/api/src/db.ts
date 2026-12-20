@@ -114,6 +114,34 @@ function initSchema(db: DatabaseSync) {
       can_view INTEGER NOT NULL DEFAULT 1,
       can_edit INTEGER NOT NULL DEFAULT 0
     );
+
+    CREATE TABLE IF NOT EXISTS tracked_brands (
+      id TEXT PRIMARY KEY,
+      family_id TEXT NOT NULL,
+      brand_name TEXT NOT NULL,
+      shop_name TEXT NOT NULL DEFAULT '',
+      website_url TEXT NOT NULL,
+      category_hint TEXT NOT NULL DEFAULT 'Apparel & Style',
+      target_discount_pct INTEGER NOT NULL DEFAULT 20,
+      notes TEXT NOT NULL DEFAULT '',
+      last_checked_at TEXT DEFAULT NULL,
+      last_status TEXT DEFAULT 'PENDING',
+      created_at TEXT NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS brand_offers (
+      id TEXT PRIMARY KEY,
+      family_id TEXT NOT NULL,
+      brand_id TEXT NOT NULL,
+      brand_name TEXT NOT NULL,
+      shop_name TEXT NOT NULL DEFAULT '',
+      website_url TEXT NOT NULL,
+      offer_title TEXT NOT NULL,
+      discount_badge TEXT NOT NULL,
+      source TEXT NOT NULL DEFAULT 'LIVE_SITE',
+      is_read INTEGER NOT NULL DEFAULT 0,
+      detected_at TEXT NOT NULL
+    );
   `);
 
   const memberCols = db.prepare('PRAGMA table_info(family_members)').all() as Array<{ name: string }>;
