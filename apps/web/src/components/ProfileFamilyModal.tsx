@@ -93,12 +93,12 @@ function MeasurementFields({
 
   const ZONE_GUIDES: Record<
     string,
-    { title: string; color: string; image?: string; tip: string }
+    { title: string; color: string; image: string; tip: string }
   > = {
     chestInches: {
       title: gender === 'FEMALE' ? 'FULL BUST (APEX)' : 'CHEST CIRCUMFERENCE',
       color: '#ec4899',
-      image: gender === 'FEMALE' ? '/images/styles/guide-bust-full.jpg' : undefined,
+      image: gender === 'FEMALE' ? '/images/styles/guide-bust-full.jpg' : '/images/styles/guide-chest-male.jpg',
       tip:
         gender === 'FEMALE'
           ? 'Wrap tape horizontally around the fullest apex of your bust over a non-padded everyday bra without compressing.'
@@ -113,6 +113,7 @@ function MeasurementFields({
     waistInches: {
       title: gender === 'FEMALE' ? 'NATURAL WAIST' : 'WAIST (TROUSER LINE)',
       color: '#22d3ee',
+      image: '/images/styles/guide-waist.svg',
       tip:
         gender === 'FEMALE'
           ? 'Measure around the narrowest part of your torso just above your belly button without sucking in.'
@@ -127,31 +128,37 @@ function MeasurementFields({
     shoulderInches: {
       title: 'SHOULDER WIDTH',
       color: '#10b981',
+      image: '/images/styles/guide-shoulders.jpg',
       tip: 'Measure straight across your upper back from the outer tip of one shoulder bone to the other.'
     },
     collarInches: {
       title: 'NECK / COLLAR CIRCUMFERENCE',
       color: '#a855f7',
+      image: '/images/styles/guide-neck-collar.jpg',
       tip: 'Wrap tape around the base of your neck where a shirt collar sits, leaving 1 finger of breathing room.'
     },
     kurtiLengthInches: {
-      title: 'KURTI / DRESS LENGTH',
+      title: 'KURTI / DRESS LENGTH (HPS TO HEM)',
       color: '#0284c7',
-      tip: 'Measure from the top shoulder seam straight down over the bust to your preferred knee or calf hem.'
+      image: '/images/styles/guide-kurti-length.svg',
+      tip: 'Measure from Highest Point of Shoulder (HPS) straight down over bust apex to desired hem: 34–36" Short Kurti, 40–42" Knee Kurti, 44–46" Calf, 52–56" Anarkali/Floor.'
     },
     thighInches: {
       title: 'THIGH CIRCUMFERENCE',
       color: '#38bdf8',
+      image: '/images/styles/guide-thigh.svg',
       tip: 'Measure around the fullest part of your upper thigh approximately 2 inches below the crotch.'
     },
     inseamInches: {
       title: 'INSEAM LENGTH',
       color: '#f43f5e',
+      image: '/images/styles/guide-inseam.jpg',
       tip: 'Measure straight down the inner leg from the crotch seam to your ankle bone.'
     },
     heightCm: {
       title: 'FULL HEIGHT & WEIGHT',
       color: '#94a3b8',
+      image: '/images/styles/guide-height.jpg',
       tip: 'Stand barefoot flat against a wall and measure straight from top of head to floor in cm.'
     },
     footLengthCm: {
