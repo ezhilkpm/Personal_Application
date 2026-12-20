@@ -114,96 +114,139 @@ function MeasurementFields({
 
   const guideImage =
     gender === 'FEMALE'
-      ? '/images/styles/measurement-guide-female.svg'
-      : '/images/styles/measurement-guide-male.svg';
+      ? '/images/styles/measurement-3d-female.svg'
+      : '/images/styles/measurement-3d-male.svg';
 
-  const guideSteps =
-    gender === 'FEMALE'
-      ? [
-          '1. Height (cm): Stand barefoot flat against a wall, top of head to floor.',
-          '2. Shoulder (in): Across the back from left shoulder bone tip to right shoulder bone tip.',
-          '3. Full Bust (in): Wrap tape around fullest part of bust over a non-padded bra.',
-          '4. Underbust (in): Snug around ribcage directly under the bustline (even band size).',
-          '5. Natural Waist (in): Narrowest part of torso just above the belly button.',
-          '6. Hip / Seat (in): Widest part around the hips & seat with feet together.',
-          '7. Kurti / Dress Length (in): From shoulder seam straight down to desired knee/calf hem.',
-          '8. Thigh & Inseam (in): Thigh 2" below crotch; Inseam from inner crotch down to ankle.',
-          '9. Foot Length (cm): Stand on paper, mark heel & longest toe, add 0.8 cm for shoes.'
-        ]
-      : [
-          '1. Height (cm): Stand barefoot flat against a wall, top of head to floor.',
-          '2. Collar / Neck (in): Around base of neck where shirt collar sits + 1 finger ease.',
-          '3. Shoulder (in): Across upper back from left shoulder bone tip to right shoulder bone tip.',
-          '4. Chest (in): Around fullest part of chest right under the armpits, breathing normally.',
-          '5. Waist (in): Around natural trouser line (~1.5" below navel) without sucking in.',
-          '6. Hip / Seat (in): Around fullest part of seat/hips with pockets empty.',
-          '7. Thigh (in): Around widest upper thigh ~2" below the crotch.',
-          '8. Inseam (in): From inner crotch seam straight down to the ankle bone.',
-          '9. Foot Length (cm): Stand on paper, mark heel & longest toe, add 0.8 cm for shoes.'
-        ];
+  const rowBox = (
+    numBadge: string,
+    color: string,
+    hint: string,
+    fields: React.ReactNode
+  ) => (
+    <div
+      style={{
+        display: 'grid',
+        gridTemplateColumns: '24px 1fr',
+        gap: 8,
+        alignItems: 'center',
+        background: '#ffffff',
+        border: '1px solid #e2e8f0',
+        borderLeft: `4px solid ${color}`,
+        borderRadius: 10,
+        padding: '6px 10px'
+      }}
+    >
+      <span
+        style={{
+          width: 22,
+          height: 22,
+          borderRadius: '50%',
+          background: color,
+          color: '#ffffff',
+          display: 'inline-flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          fontSize: 11,
+          fontWeight: 800
+        }}
+      >
+        {numBadge}
+      </span>
+      <div style={{ display: 'grid', gap: 4 }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(110px, 1fr))', gap: 8 }}>
+          {fields}
+        </div>
+        <div style={{ fontSize: 10.5, color: '#64748b' }}>{hint}</div>
+      </div>
+    </div>
+  );
 
   return (
-    <div style={{ padding: 12, borderRadius: 12, background: '#f8fafc', border: '1px solid #cbd5e1', display: 'grid', gap: 12 }}>
+    <div style={{ padding: 12, borderRadius: 12, background: '#f8fafc', border: '1px solid #cbd5e1', display: 'grid', gap: 10 }}>
       <div style={{ fontSize: 12, fontWeight: 800, color: '#0f172a' }}>
-        📐 Body Measurements &amp; Clothing Sizes ({gender === 'FEMALE' ? 'Female Fit Fields' : gender === 'MALE' ? 'Male Fit Fields' : 'General Fit Fields'})
+        📐 3D Body Measurement Guide &amp; Exact Form ({gender === 'FEMALE' ? 'Female Fit Fields' : gender === 'MALE' ? 'Male Fit Fields' : 'General Fit Fields'})
       </div>
 
-      {/* Selected Gender Full-Detail Measurement Guide Image & Steps */}
+      {/* Left: 3D Full-Body Measurement Figure | Right: Aligned Form Rows */}
       <div
         style={{
           display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))',
-          gap: 12,
-          alignItems: 'center',
-          background: '#ffffff',
-          border: '1px solid #e2e8f0',
-          borderRadius: 12,
-          padding: 10
+          gridTemplateColumns: 'minmax(220px, 260px) 1fr',
+          gap: 14,
+          alignItems: 'stretch'
         }}
       >
-        <div style={{ borderRadius: 10, overflow: 'hidden', border: '1px solid #e2e8f0', background: '#f8fafc' }}>
+        <div
+          style={{
+            borderRadius: 12,
+            overflow: 'hidden',
+            border: '1px solid #cbd5e1',
+            background: '#ffffff',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            padding: 6
+          }}
+        >
           <img
             src={guideImage}
-            alt={gender === 'FEMALE' ? 'Female Body Measurement Guide' : 'Male Body Measurement Guide'}
-            style={{ width: '100%', maxHeight: 280, objectFit: 'contain', display: 'block' }}
+            alt={gender === 'FEMALE' ? '3D Female Body Measurement Guide' : '3D Male Body Measurement Guide'}
+            style={{ width: '100%', height: 'auto', maxHeight: 580, objectFit: 'contain', display: 'block' }}
           />
         </div>
-        <div style={{ display: 'grid', gap: 4 }}>
-          <div style={{ fontSize: 12, fontWeight: 800, color: gender === 'FEMALE' ? '#9d174d' : '#1e3a8a', marginBottom: 2 }}>
-            📏 How to Measure ({gender === 'FEMALE' ? 'Female' : gender === 'MALE' ? 'Male' : 'General'} Full Guide)
-          </div>
-          {guideSteps.map((step) => (
-            <div key={step} style={{ fontSize: 11, color: '#334155', lineHeight: 1.35 }}>
-              {step}
-            </div>
-          ))}
-        </div>
-      </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(135px, 1fr))', gap: 8 }}>
-        {num('heightCm', 'Height (cm)', 1)}
-        {num('weightKg', 'Weight (kg)', 0.5)}
-        {gender === 'FEMALE' ? (
-          <>
-            {num('chestInches', 'Full Bust (in)')}
-            {num('underbustInches', 'Underbust (in)')}
-            {txt('braSize', 'Bra Size', 'e.g. 34B')}
-            {num('kurtiLengthInches', 'Kurti / Dress Length (in)')}
-          </>
-        ) : (
-          <>
-            {num('chestInches', 'Chest (in)')}
-            {num('collarInches', 'Collar / Neck (in)')}
-          </>
-        )}
-        {num('shoulderInches', 'Shoulder (in)')}
-        {num('waistInches', 'Waist (in)')}
-        {num('hipInches', 'Hip / Seat (in)')}
-        {num('inseamInches', 'Inseam (in)')}
-        {num('thighInches', 'Thigh (in)')}
-        {num('footLengthCm', 'Foot Length (cm)')}
-        {txt('shirtTag', gender === 'FEMALE' ? 'Top / Kurti Size' : 'Shirt Tag', gender === 'FEMALE' ? 'M / 36' : '40 / L')}
-        {txt('tshirtTag', 'T-Shirt Tag', 'M / L')}
+        <div style={{ display: 'grid', gap: 6, alignContent: 'space-between' }}>
+          {gender === 'FEMALE' ? (
+            <>
+              {rowBox('1', '#be185d', 'Stand barefoot against a wall, top of head to floor', (
+                <>
+                  {num('heightCm', '1. Height (cm)', 1)}
+                  {num('weightKg', 'Weight (kg)', 0.5)}
+                </>
+              ))}
+              {rowBox('2', '#7c3aed', 'Across upper back from left shoulder bone to right', num('shoulderInches', '2. Shoulder (in)'))}
+              {rowBox('3', '#be185d', 'Around fullest part of bust over a non-padded bra', num('chestInches', '3. Full Bust (in)'))}
+              {rowBox('4', '#dc2626', 'Snug ribcage directly below bust (even band size)', (
+                <>
+                  {num('underbustInches', '4. Underbust (in)')}
+                  {txt('braSize', 'Bra Size', 'e.g. 34B')}
+                </>
+              ))}
+              {rowBox('5', '#d97706', 'Narrowest part of torso just above belly button', num('waistInches', '5. Natural Waist (in)'))}
+              {rowBox('6', '#059669', 'Fullest part around hips & seat with feet together', num('hipInches', '6. Hip / Seat (in)'))}
+              {rowBox('7', '#0284c7', 'From shoulder seam straight down to knee/calf hem', num('kurtiLengthInches', '7. Kurti / Dress Length (in)'))}
+              {rowBox('8', '#16a34a', 'Thigh 2" below crotch; Inseam from crotch to ankle', (
+                <>
+                  {num('thighInches', '8. Thigh (in)')}
+                  {num('inseamInches', 'Inseam (in)')}
+                </>
+              ))}
+              {rowBox('9', '#0f172a', 'Heel to longest toe standing on paper (+0.8cm for shoes)', num('footLengthCm', '9. Foot Length (cm)'))}
+            </>
+          ) : (
+            <>
+              {rowBox('1', '#0284c7', 'Stand barefoot against a wall, top of head to floor', (
+                <>
+                  {num('heightCm', '1. Height (cm)', 1)}
+                  {num('weightKg', 'Weight (kg)', 0.5)}
+                </>
+              ))}
+              {rowBox('2', '#dc2626', 'Around base of neck where shirt collar sits + 1 finger ease', num('collarInches', '2. Collar / Neck (in)'))}
+              {rowBox('3', '#7c3aed', 'Across upper back from left shoulder bone to right', num('shoulderInches', '3. Shoulder (in)'))}
+              {rowBox('4', '#059669', 'Around fullest chest right under armpits, breathing normally', num('chestInches', '4. Chest (in)'))}
+              {rowBox('5', '#d97706', 'Natural trouser waist line (~1.5" below navel)', num('waistInches', '5. Waist (in)'))}
+              {rowBox('6', '#db2777', 'Fullest part of seat/hips with pockets empty', num('hipInches', '6. Hip / Seat (in)'))}
+              {rowBox('7', '#0284c7', 'Widest upper thigh ~2" below crotch', num('thighInches', '7. Thigh (in)'))}
+              {rowBox('8', '#16a34a', 'Inner crotch seam straight down to ankle bone', num('inseamInches', '8. Inseam (in)'))}
+              {rowBox('9', '#0f172a', 'Heel to longest toe standing on paper (+0.8cm for shoes)', num('footLengthCm', '9. Foot Length (cm)'))}
+            </>
+          )}
+
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, background: '#ffffff', border: '1px solid #e2e8f0', borderRadius: 10, padding: '6px 10px' }}>
+            {txt('shirtTag', gender === 'FEMALE' ? 'Top / Kurti Size' : 'Shirt Tag', gender === 'FEMALE' ? 'M / 36' : '40 / L')}
+            {txt('tshirtTag', 'T-Shirt Tag', 'M / L')}
+          </div>
+        </div>
       </div>
     </div>
   );
@@ -468,7 +511,7 @@ export default function ProfileFamilyModal({
         className="card"
         style={{
           width: '100%',
-          maxWidth: 760,
+          maxWidth: 880,
           maxHeight: '92vh',
           overflowY: 'auto',
           padding: 22,

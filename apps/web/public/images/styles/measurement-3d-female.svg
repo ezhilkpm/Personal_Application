@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 560" width="280" height="560">
+  <defs>
+    <linearGradient id="bg3df" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fdf2f8"/>
+      <stop offset="100%" stop-color="#fce7f3"/>
+    </linearGradient>
+    <radialGradient id="skin3df" cx="40%" cy="35%" r="65%">
+      <stop offset="0%" stop-color="#fde68a"/>
+      <stop offset="55%" stop-color="#f59e0b"/>
+      <stop offset="100%" stop-color="#b45309"/>
+    </radialGradient>
+    <linearGradient id="torso3df" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#9d174d"/>
+      <stop offset="40%" stop-color="#ec4899"/>
+      <stop offset="75%" stop-color="#db2777"/>
+      <stop offset="100%" stop-color="#831843"/>
+    </linearGradient>
+    <linearGradient id="leg3df" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#4c1d95"/>
+      <stop offset="45%" stop-color="#7c3aed"/>
+      <stop offset="100%" stop-color="#3b0764"/>
+    </linearGradient>
+    <filter id="shadowf" x="-15%" y="-10%" width="130%" height="125%">
+      <feDropShadow dx="4" dy="8" stdDeviation="6" flood-color="#831843" flood-opacity="0.24"/>
+    </filter>
+  </defs>
+  <rect width="280" height="560" rx="18" fill="url(#bg3df)" stroke="#f9a8d4" stroke-width="2"/>
+  <text x="140" y="24" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" font-weight="800" fill="#831843">3D FEMALE FIT MODEL</text>
+
+  <!-- 1. Height Ruler -->
+  <line x1="26" y1="42" x2="26" y2="528" stroke="#be185d" stroke-width="2.5"/>
+  <line x1="18" y1="42" x2="34" y2="42" stroke="#be185d" stroke-width="2.5"/>
+  <line x1="18" y1="528" x2="34" y2="528" stroke="#be185d" stroke-width="2.5"/>
+  <circle cx="26" cy="54" r="10" fill="#be185d"/>
+  <text x="26" y="58" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" font-weight="800" fill="#ffffff">1</text>
+
+  <!-- Floor 3D Shadow -->
+  <ellipse cx="140" cy="532" rx="60" ry="12" fill="#cbd5e1" opacity="0.55"/>
+
+  <!-- 3D Female Body -->
+  <g filter="url(#shadowf)">
+    <!-- Hair & Head -->
+    <ellipse cx="140" cy="68" rx="24" ry="28" fill="#334155"/>
+    <ellipse cx="140" cy="70" rx="20" ry="24" fill="url(#skin3df)"/>
+    <path d="M131 92 L149 92 L152 112 L128 112 Z" fill="url(#skin3df)"/>
+    <!-- Shoulders, Bust, Waist, Hip Silhouette -->
+    <path d="M92 120 Q140 108 188 120 L216 256 L198 262 L182 162 Q174 218 174 242 Q194 276 192 302 L88 302 Q86 276 106 242 Q106 218 98 162 L82 262 L64 256 Z" fill="url(#torso3df)"/>
+    <!-- Legs -->
+    <path d="M88 302 L192 302 L174 516 L150 516 L140 356 L130 516 L106 516 Z" fill="url(#leg3df)"/>
+    <!-- Shoes -->
+    <ellipse cx="118" cy="524" rx="18" ry="7" fill="#0f172a"/>
+    <ellipse cx="162" cy="524" rx="18" ry="7" fill="#0f172a"/>
+  </g>
+
+  <!-- Right-Aligned Measurement Rings & Numbered Connectors -->
+  <!-- 2. Shoulder (y=124) -->
+  <line x1="92" y1="124" x2="256" y2="124" stroke="#7c3aed" stroke-width="2.5"/>
+  <circle cx="92" cy="124" r="4" fill="#7c3aed"/>
+  <circle cx="188" cy="124" r="4" fill="#7c3aed"/>
+  <circle cx="256" cy="124" r="10" fill="#7c3aed"/>
+  <text x="256" y="128" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" font-weight="800" fill="#ffffff">2</text>
+
+  <!-- 3. Full Bust (y=172) -->
+  <ellipse cx="140" cy="172" rx="44" ry="8" fill="none" stroke="#be185d" stroke-width="2.5"/>
+  <line x1="184" y1="172" x2="256" y2="172" stroke="#be185d" stroke-width="2" stroke-dasharray="4,2"/>
+  <circle cx="256" cy="172" r="10" fill="#be185d"/>
+  <text x="256" y="176" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" font-weight="800" fill="#ffffff">3</text>
+
+  <!-- 4. Underbust (y=204) -->
+  <ellipse cx="140" cy="204" rx="38" ry="6" fill="none" stroke="#dc2626" stroke-width="2.5"/>
+  <line x1="178" y1="204" x2="256" y2="204" stroke="#dc2626" stroke-width="2" stroke-dasharray="4,2"/>
+  <circle cx="256" cy="204" r="10" fill="#dc2626"/>
+  <text x="256" y="208" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" font-weight="800" fill="#ffffff">4</text>
+
+  <!-- 5. Natural Waist (y=244) -->
+  <ellipse cx="140" cy="244" rx="34" ry="6" fill="none" stroke="#d97706" stroke-width="2.5"/>
+  <line x1="174" y1="244" x2="256" y2="244" stroke="#d97706" stroke-width="2" stroke-dasharray="4,2"/>
+  <circle cx="256" cy="244" r="10" fill="#d97706"/>
+  <text x="256" y="248" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" font-weight="800" fill="#ffffff">5</text>
+
+  <!-- 6. Hip / Seat (y=298) -->
+  <ellipse cx="140" cy="298" rx="52" ry="9" fill="none" stroke="#059669" stroke-width="2.5"/>
+  <line x1="192" y1="298" x2="256" y2="298" stroke="#059669" stroke-width="2" stroke-dasharray="4,2"/>
+  <circle cx="256" cy="298" r="10" fill="#059669"/>
+  <text x="256" y="302" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" font-weight="800" fill="#ffffff">6</text>
+
+  <!-- 7. Kurti / Dress Length (y=360) -->
+  <line x1="198" y1="124" x2="198" y2="412" stroke="#0284c7" stroke-width="2.5"/>
+  <line x1="198" y1="360" x2="256" y2="360" stroke="#0284c7" stroke-width="2" stroke-dasharray="4,2"/>
+  <circle cx="256" cy="360" r="10" fill="#0284c7"/>
+  <text x="256" y="364" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" font-weight="800" fill="#ffffff">7</text>
+
+  <!-- 8. Thigh & Inseam (y=432) -->
+  <line x1="140" y1="356" x2="140" y2="514" stroke="#16a34a" stroke-width="2.5"/>
+  <line x1="140" y1="432" x2="256" y2="432" stroke="#16a34a" stroke-width="2" stroke-dasharray="4,2"/>
+  <circle cx="256" cy="432" r="10" fill="#16a34a"/>
+  <text x="256" y="436" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" font-weight="800" fill="#ffffff">8</text>
+
+  <!-- 9. Foot Length (y=520) -->
+  <line x1="180" y1="520" x2="256" y2="520" stroke="#0f172a" stroke-width="2" stroke-dasharray="4,2"/>
+  <circle cx="256" cy="520" r="10" fill="#0f172a"/>
+  <text x="256" y="524" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" font-weight="800" fill="#ffffff">9</text>
+</svg>
