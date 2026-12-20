@@ -9,6 +9,6 @@
   <path d="M148 54 L252 54 L296 92 L278 130 L256 116 L256 208 L144 208 L144 116 L122 130 L104 92 Z" fill="#e0f2fe" stroke="#0369a1" stroke-width="2"/>
       <polygon points="194,54 206,54 210,168 200,180 190,168" fill="#0f172a"/>
       <path d="M144 208 L256 208 L258 348 L212 348 L200 264 L188 348 L142 348 Z" fill="#334155" stroke="#0f172a" stroke-width="2"/>
-  <text x="200" y="388" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" font-weight="800" fill="#0f172a">Corporate Office Shirt & Trouser Set</text>
+  <text x="200" y="388" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" font-weight="800" fill="#0f172a">Corporate Office Shirt &amp; Trouser Set</text>
   <text x="200" y="406" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10.5" fill="#0f172a">Non-Iron 2-Ply Shirt • Stretch Formal Trousers</text>
 </svg>

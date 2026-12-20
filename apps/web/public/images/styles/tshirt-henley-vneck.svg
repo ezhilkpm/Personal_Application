@@ -11,6 +11,6 @@
       <circle cx="200" cy="110" r="2.5" fill="#fef2f2"/>
       <circle cx="200" cy="126" r="2.5" fill="#fef2f2"/>
       <circle cx="200" cy="142" r="2.5" fill="#fef2f2"/>
-  <text x="200" y="388" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" font-weight="800" fill="#0f172a">Henley Button Placket & V-Neck Tee</text>
+  <text x="200" y="388" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" font-weight="800" fill="#0f172a">Henley Button Placket &amp; V-Neck Tee</text>
   <text x="200" y="406" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10.5" fill="#991b1b">3-Button Neckline • Soft Slub Cotton Knit</text>
 </svg>

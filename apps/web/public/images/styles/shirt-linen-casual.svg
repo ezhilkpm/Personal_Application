@@ -9,6 +9,6 @@
   <path d="M144 58 L256 58 L314 108 L292 154 L264 138 L264 318 L136 318 L136 138 L108 154 L86 108 Z" fill="#bae6fd" stroke="#0369a1" stroke-width="2"/>
       <rect x="172" y="48" width="56" height="16" rx="4" fill="#e0f2fe" stroke="#0369a1" stroke-width="1.5"/>
       <line x1="200" y1="64" x2="200" y2="318" stroke="#0284c7" stroke-width="1.5"/>
-  <text x="200" y="388" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" font-weight="800" fill="#0f172a">Linen & Mandarin Collar Casual Shirt</text>
+  <text x="200" y="388" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" font-weight="800" fill="#0f172a">Linen &amp; Mandarin Collar Casual Shirt</text>
   <text x="200" y="406" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10.5" fill="#0e7490">100% Breathable Linen • Roll-Up Sleeve Tabs</text>
 </svg>

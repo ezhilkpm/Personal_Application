@@ -13,7 +13,7 @@
   <path d="M500 295 L450 272 L442 372 L500 362 Z" fill="#7e22ce"/>
   <path d="M148 272 Q220 282 288 315 L288 374 Q215 395 154 370 Z" fill="url(#cup)" stroke="#581c87" stroke-width="2"/>
   <path d="M452 272 Q380 282 312 315 L312 374 Q385 395 446 370 Z" fill="url(#cup)" stroke="#581c87" stroke-width="2"/>
-  <!-- Vertical Balconette Seam & Scallop Trim -->
+  <!-- Vertical Balconette Seam &amp; Scallop Trim -->
   <path d="M218 282 L212 380" stroke="#e9d5ff" stroke-width="2" stroke-dasharray="4,3"/>
   <path d="M382 282 L388 380" stroke="#e9d5ff" stroke-width="2" stroke-dasharray="4,3"/>
   <rect x="288" y="315" width="24" height="58" rx="4" fill="#581c87"/>

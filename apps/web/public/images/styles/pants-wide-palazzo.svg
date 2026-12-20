@@ -8,6 +8,6 @@
   <rect width="400" height="420" rx="18" fill="url(#bg)"/>
   <path d="M132 56 L268 56 L308 346 L214 346 L200 175 L186 346 L92 346 Z" fill="#be185d" stroke="#831843" stroke-width="2"/>
       <rect x="132" y="56" width="136" height="20" fill="#9d174d"/>
-  <text x="200" y="388" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" font-weight="800" fill="#0f172a">Wide-Leg Palazzo & Culottes</text>
+  <text x="200" y="388" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" font-weight="800" fill="#0f172a">Wide-Leg Palazzo &amp; Culottes</text>
   <text x="200" y="406" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10.5" fill="#be185d">High-Rise Waist • Breezy 22"+ Flared Opening</text>
 </svg>

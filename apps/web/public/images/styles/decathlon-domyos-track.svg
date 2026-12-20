@@ -11,7 +11,7 @@
     </linearGradient>
   </defs>
   <rect width="400" height="420" rx="18" fill="url(#bgd)"/>
-  <!-- Elastic Waistband & Drawcord -->
+  <!-- Elastic Waistband &amp; Drawcord -->
   <path d="M132 52 L268 52 L270 76 L130 76 Z" fill="#020617" stroke="#334155" stroke-width="2"/>
   <path d="M192 64 Q186 95 190 112" fill="none" stroke="#38bdf8" stroke-width="3" stroke-linecap="round"/>
   <path d="M208 64 Q214 95 210 112" fill="none" stroke="#38bdf8" stroke-width="3" stroke-linecap="round"/>

@@ -9,6 +9,6 @@
   <path d="M148 64 Q200 84 252 64 L318 112 L292 158 L266 140 L266 318 L134 318 L134 140 L108 158 L82 112 Z" fill="#16a34a" stroke="#14532d" stroke-width="2"/>
       <line x1="148" y1="64" x2="134" y2="140" stroke="#86efac" stroke-width="2.5"/>
       <line x1="252" y1="64" x2="266" y2="140" stroke="#86efac" stroke-width="2.5"/>
-  <text x="200" y="388" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" font-weight="800" fill="#0f172a">Dry-Fit Sports & Gym Performance Tee</text>
+  <text x="200" y="388" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" font-weight="800" fill="#0f172a">Dry-Fit Sports &amp; Gym Performance Tee</text>
   <text x="200" y="406" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10.5" fill="#15803d">Moisture-Wicking Micro-Mesh • Athletic Raglan Cut</text>
 </svg>

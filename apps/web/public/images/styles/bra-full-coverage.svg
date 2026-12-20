@@ -17,7 +17,7 @@
   <!-- Full Coverage Cups -->
   <path d="M150 245 Q185 185 240 215 Q275 235 288 295 L288 372 Q215 395 155 365 Z" fill="url(#cup)" stroke="#881337" stroke-width="2"/>
   <path d="M450 245 Q415 185 360 215 Q325 235 312 295 L312 372 Q385 395 445 365 Z" fill="url(#cup)" stroke="#881337" stroke-width="2"/>
-  <!-- Seams & Center Gore -->
+  <!-- Seams &amp; Center Gore -->
   <path d="M165 312 Q220 295 282 325" fill="none" stroke="#fda4af" stroke-width="2" stroke-dasharray="4,3"/>
   <path d="M435 312 Q380 295 318 325" fill="none" stroke="#fda4af" stroke-width="2" stroke-dasharray="4,3"/>
   <rect x="286" y="295" width="28" height="78" rx="4" fill="#9f1239"/>

@@ -21,7 +21,7 @@
   <rect x="254" y="54" width="6" height="22" rx="2" fill="#6b4f2d"/>
   <!-- Tapered Chinos Legs -->
   <path d="M125 76 L275 76 L282 158 L262 362 L218 362 L200 176 L182 362 L138 362 L118 158 Z" fill="url(#chino)" stroke="#6b4f2d" stroke-width="2"/>
-  <!-- Slant Pockets & Coin Pocket -->
+  <!-- Slant Pockets &amp; Coin Pocket -->
   <path d="M127 80 L147 132" stroke="#6b4f2d" stroke-width="2"/>
   <path d="M273 80 L253 132" stroke="#6b4f2d" stroke-width="2"/>
   <rect x="242" y="88" width="16" height="6" rx="2" fill="#8c6a40"/>

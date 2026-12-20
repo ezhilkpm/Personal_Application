@@ -8,7 +8,7 @@
   <rect width="400" height="420" rx="18" fill="url(#bgu)"/>
   <!-- Crisp White School Shirt -->
   <path d="M108 58 L145 58 L160 80 L175 58 L212 58 L256 92 L240 132 L222 120 L222 214 L98 214 L98 120 L80 132 L64 92 Z" fill="#ffffff" stroke="#94a3b8" stroke-width="2"/>
-  <!-- Shirt Collar & Striped Tie -->
+  <!-- Shirt Collar &amp; Striped Tie -->
   <polygon points="145,58 160,82 135,78" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.5"/>
   <polygon points="175,58 160,82 185,78" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.5"/>
   <polygon points="154,78 166,78 170,185 160,198 150,185" fill="#1e3a8a"/>

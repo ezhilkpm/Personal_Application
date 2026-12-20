@@ -10,6 +10,6 @@
       <path d="M158 212 L242 212 Q278 278 240 342 L208 342 L200 264 L192 342 L160 342 Q122 278 158 212 Z" fill="#7c2d12" stroke="#451a03" stroke-width="2"/>
       <path d="M148 248 Q168 276 158 310" fill="none" stroke="#fed7aa" stroke-width="1.5"/>
       <path d="M252 248 Q232 276 242 310" fill="none" stroke="#fed7aa" stroke-width="1.5"/>
-  <text x="200" y="388" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" font-weight="800" fill="#0f172a">Patiala Salwar & Short Kurti Set</text>
+  <text x="200" y="388" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" font-weight="800" fill="#0f172a">Patiala Salwar &amp; Short Kurti Set</text>
   <text x="200" y="406" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10.5" fill="#92400e">34" Short Kurti • Deep-Pleated Patiala • Dupatta</text>
 </svg>

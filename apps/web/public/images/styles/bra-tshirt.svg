@@ -15,7 +15,7 @@
   <!-- Molded Foam Cups -->
   <path d="M155 255 Q195 200 250 245 Q282 272 292 330 L292 372 Q220 392 162 365 Z" fill="url(#foamL)" stroke="#a87c64" stroke-width="2"/>
   <path d="M445 255 Q405 200 350 245 Q318 272 308 330 L308 372 Q380 392 438 365 Z" fill="url(#foamR)" stroke="#a87c64" stroke-width="2"/>
-  <!-- Underwire curve & low center gore -->
+  <!-- Underwire curve &amp; low center gore -->
   <path d="M165 365 Q225 390 292 355" fill="none" stroke="#8c624c" stroke-width="3"/>
   <path d="M435 365 Q375 390 308 355" fill="none" stroke="#8c624c" stroke-width="3"/>
   <rect x="290" y="330" width="20" height="42" rx="4" fill="#b0846c"/>

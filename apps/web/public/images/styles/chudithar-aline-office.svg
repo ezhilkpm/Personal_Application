@@ -9,6 +9,6 @@
   <path d="M162 56 L238 56 L278 96 L264 148 L240 134 L252 252 L148 252 L160 134 L136 148 L122 96 Z" fill="#0f766e" stroke="#115e59" stroke-width="2"/>
       <line x1="200" y1="56" x2="200" y2="128" stroke="#ccfbf1" stroke-width="2.5"/>
       <path d="M158 252 L242 252 L236 346 L206 346 L200 282 L194 346 L164 346 Z" fill="#f8fafc" stroke="#475569" stroke-width="2"/>
-  <text x="200" y="388" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" font-weight="800" fill="#0f172a">A-Line Office Kurti & Cigarette Pants</text>
+  <text x="200" y="388" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" font-weight="800" fill="#0f172a">A-Line Office Kurti &amp; Cigarette Pants</text>
   <text x="200" y="406" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10.5" fill="#166534">Mandarin Collar • 3/4th Sleeves • Ankle Cigarette Pants</text>
 </svg>

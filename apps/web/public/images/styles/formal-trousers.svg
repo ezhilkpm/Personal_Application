@@ -20,7 +20,7 @@
   <rect x="256" y="52" width="6" height="22" rx="2" fill="#0f172a"/>
   <!-- Trouser Legs -->
   <path d="M123 74 L277 74 L286 155 L270 364 L216 364 L200 175 L184 364 L130 364 L114 155 Z" fill="url(#trouser)" stroke="#0f172a" stroke-width="2"/>
-  <!-- Fly & Button -->
+  <!-- Fly &amp; Button -->
   <path d="M200 74 L200 142 Q200 150 192 152" fill="none" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="3,3"/>
   <circle cx="204" cy="63" r="4" fill="#cbd5e1"/>
   <!-- Side Slash Pockets -->
